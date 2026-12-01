@@ -7,4 +7,6 @@ Run ops's `npm run target:add -- weather-star --into <this checkout>`, which cop
 ## Surfaces touched
 
 - `.github/workflows/evaluator-gate.yml`, `.github/workflows/claude-mention.yml` — the stubs.
+- `test-utils/workflow-stubs.test.ts` — holds both stubs to their `@v1` body, secrets and target.
+- `CLAUDE.md` — its CI line names the two new stubs.
 - cost — none: both call shared workflows already running for every target.

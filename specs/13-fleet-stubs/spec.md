@@ -1,6 +1,6 @@
 # Spec: add the fleet's Evaluator and @claude stubs
 
-Issue: #13. Ops half: chrisgriffin/ops#2680.
+Issue: #13. Ops half: the operator's add-target work.
 
 ## Overview
 

@@ -26,4 +26,10 @@ jobs:
       EVALUATOR_FIRE_TOKEN: ${{ secrets.EVALUATOR_FIRE_TOKEN }}
       AUTOFIX_FIRE_TOKEN: ${{ secrets.AUTOFIX_FIRE_TOKEN }}
       OPS_GH_TOKEN: ${{ secrets.OPS_GH_TOKEN }}
+      # cgio-agent's PAT, never an owner's: the gate replies on and resolves
+      # inline finding threads with it. Under an owner's token the gate would
+      # not know a reply as its own and post it again on every run, and each
+      # reply would wake the @claude responder. Passed as TARGET_TOKEN, the
+      # name the reusable at v1 declares; a secret the callee does not declare
+      # fails the run at parse time.
       TARGET_TOKEN: ${{ secrets.RELEASE_PR_TOKEN }}

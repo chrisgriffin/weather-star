@@ -9,7 +9,7 @@ The fleet rules (spec, branch, commit, PR, and how a CI stub on [chrisgriffin/wo
 
 `npm run verify`, the chain CI runs as `build / ci`, typecheck and the app's build included; run it before opening a PR. `storybook / ci` is the only check that builds this checkout's Storybook, and `deploy-pages.yml` builds the app and the Storybook again on a push to `main` to deploy them: the app at the site root, the Storybook under `storybook/`.
 
-CI here is the build, Storybook and release stubs plus GitHub's standard Pages deploy: no Evaluator, no `@claude` trigger, no branch ruleset.
+CI here is the build, Storybook and release stubs, the Evaluator gate (`evaluator-gate.yml`), the `@claude` mention stub (`claude-mention.yml`) and GitHub's standard Pages deploy; there is no branch ruleset. `test-utils/workflow-stubs.test.ts` holds the two fleet stubs to their callee, secrets and target.
 
 ## Integration branch
 

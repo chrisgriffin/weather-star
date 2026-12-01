@@ -35,7 +35,7 @@ The contract declares the props, the element structure and the tokens the styles
 
 ### The agent layer
 
-`.claude/settings.json` wires `hooks/design-delta-verify.mjs` after every edit, which `design-delta dock` generates and which runs the gate; the harness plugin adds the shared `bash-guard.sh` and `post-edit-check.sh`. `.claude/skills/` holds the dock's two skills: `design-delta/SKILL.md` is a stub pointing at the installed engine's own skill, and `design-delta-verify/SKILL.md` carries its own instructions: run `npx design-delta verify --json`, fix what it finds, and re-run until it passes. `scripts/scaffold-component.mjs` (`npm run scaffold -- <name>`) writes a new component directory in the shape of `badge` plus the contract the engine drafts from its props. `CLAUDE.md` is the rulebook an agent reads first.
+`.claude/settings.json` wires `hooks/design-delta-verify.mjs` after every edit, which `design-delta dock` generates and which runs the gate; it is the only hook wired here. `.claude/skills/` holds the dock's two skills: `design-delta/SKILL.md` is a stub pointing at the installed engine's own skill, and `design-delta-verify/SKILL.md` carries its own instructions: run `npx design-delta verify --json`, fix what it finds, and re-run until it passes. `scripts/scaffold-component.mjs` (`npm run scaffold -- <name>`) writes a new component directory in the shape of `badge` plus the contract the engine drafts from its props. `CLAUDE.md` is the rulebook an agent reads first.
 
 ### Everything else in the repo
 

@@ -32,9 +32,11 @@ public `chrisgriffin/workflows` repo. The same push to `main` also runs
   created by the built-in `GITHUB_TOKEN`: without it, the release PR's
   checks never run on their own. With the secret unset, the shared body
   falls back to `GITHUB_TOKEN`, which this repository does not let open a
-  pull request, so every push to `develop` fails the Release PR run at
-  `gh pr create` with "GitHub Actions is not permitted to create or approve
-  pull requests" (#16). The fix is the repository secret, not the workflow;
+  pull request. A push to `develop` that must open the release PR then fails
+  the Release PR run at `gh pr create` with "GitHub Actions is not permitted
+  to create or approve pull requests" (#16); with a release PR already open,
+  the run takes the `gh pr edit` path and passes, but that PR's checks never
+  run. The fix is the repository secret, not the workflow;
   `test-utils/workflow-stubs.test.ts` holds the stub to passing it.
 
 ## Hotfixes

@@ -8,6 +8,6 @@ The Release PR workflow failed on `develop` at 2026-12-01T00:50Z, and on every r
 
 ## Success criteria
 
-- [ ] The cause of the 2026-12-01 Release PR failure is named in the PR that closes this issue, and fixed if it is in weather-star's or the reusable workflow's control.
+- [x] The cause of the 2026-12-01 Release PR failure is named in the PR that closes this issue, and fixed if it is in weather-star's or the reusable workflow's control.
 - [ ] weather-star's Release PR workflow runs green on `develop` on every run after the fix.
 - [ ] **Runnable:** `gh run list --repo chrisgriffin/weather-star --workflow "Release PR" --branch develop --limit 5 --json conclusion --jq '[.[] | select(.conclusion == "failure")] | length'` prints `0` (the 2026-12-01 failure makes it at least 1 today).

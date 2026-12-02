@@ -4,11 +4,12 @@ import { readFileSync } from "node:fs"
 import { describe, expect, test } from "vitest"
 
 /**
- * Holds the two fleet stubs to what makes them work: each `uses:` its shared
- * body at `@v1`, the Evaluator gate is passed the four secrets it reads, and
- * the mention stub passes `OPS_GH_TOKEN` and names this repo's target. A later
- * edit that drops a secret or changes the target leaves every other check
- * green, so this test is what catches it.
+ * Holds the fleet stubs to what makes them work: each `uses:` its shared
+ * body at `@v1`, the Evaluator gate is passed the four secrets it reads, the
+ * mention stub passes `OPS_GH_TOKEN` and names this repo's target, and the
+ * Release PR stub passes `RELEASE_PR_TOKEN`. A later edit that drops a secret
+ * or changes the target leaves every other check green, so this test is what
+ * catches it.
  */
 const BODIES = "chrisgriffin/workflows/.github/workflows"
 
@@ -72,5 +73,23 @@ describe("claude-mention.yml", () => {
 
   test("names this repo as the target", () => {
     expect(mapUnder(source, "with")).toEqual({ target: "weather-star" })
+  })
+})
+
+describe("release-pr.yml", () => {
+  const source = read("release-pr.yml")
+
+  test("calls the shared Release PR body at @v1", () => {
+    expect(uses(source)).toEqual([`${BODIES}/_reusable-release-pr.yml@v1`])
+  })
+
+  // Without RELEASE_PR_TOKEN the body falls back to GITHUB_TOKEN, which this
+  // repository does not let open a pull request, so every push to develop
+  // fails at `gh pr create`.
+  test("#16 passes RELEASE_PR_TOKEN and OPS_GH_TOKEN", () => {
+    expect(mapUnder(source, "secrets")).toEqual({
+      RELEASE_PR_TOKEN: "${{ secrets.RELEASE_PR_TOKEN }}",
+      OPS_GH_TOKEN: "${{ secrets.OPS_GH_TOKEN }}",
+    })
   })
 })

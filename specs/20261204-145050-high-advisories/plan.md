@@ -44,8 +44,8 @@ Spec: [`spec.md`](./spec.md).
 - `docs/` — none: no directory is added, removed or renamed, and `docs/architecture.md` describes layers, not dependency versions.
 - `docs/adr/` — none: a dependency bump answering a published advisory is not a decision a future reader needs an ADR for.
 - Cost: none — no workflow trigger, cron, per-push job or agent fire changes.
-- Dependabot alerts — five are open on the public repo; the high and critical ones should close once this merges. An alert's state is readable only through the operator's daily advisory read (`incident-ledger`), so it is checked after merge, not in the PR.
-- ops after-merge issue — owed, filed once the PR opens. This repo is public, so the surface that cannot appear in a repo diff is recorded this way and names nothing private (`.agents/build.md` § Fleet surfaces). A dependency bump is an unlikely thing for a living doc to cover, but unlikely is not checked, and the check cannot run from the shift that planned this.
+- Dependabot alerts — five are open on the public repo; the high and critical ones should close once this merges, so they are checked after merge, not in the PR.
+- ops after-merge issue — owed, filed once the PR opens. This repo is public, so the surface that cannot appear in a repo diff is recorded this way and names nothing private. A dependency bump is an unlikely thing for a living doc to cover, but unlikely is not checked, and the check cannot run from the shift that planned this.
 
 ## Next step
 

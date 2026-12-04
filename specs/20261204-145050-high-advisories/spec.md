@@ -9,13 +9,13 @@ v0.1.0`), so the lockfile that ships with v0.1.0 is the one being audited now.
 
 Measured on `develop` this run:
 
-| Severity     | Package                   | Advisory                                                                                                    |
-| ------------ | ------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| **critical** | `cross-spawn` 7.0.0–7.0.6 | command injection on Windows spawning batch files; argument injection via backslashes before a double quote |
-| **high**     | `ws`                      | memory exhaustion DoS via unbounded automatic pong responses                                                |
-| **high**     | `zod`                     | memory exhaustion while validating oversized constrained collections                                        |
-| **high**     | `zod-validation-error`    | via `zod`                                                                                                   |
-| **high**     | `@figma/code-connect`     | via `glob`, `minimatch`                                                                                     |
+| Severity     | Package                   | Advisory                                                                                                                                                                                       |
+| ------------ | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **critical** | `cross-spawn` 7.0.0–7.1.0 | command injection on Windows spawning batch files; argument injection via backslashes before a double quote; command injection on Windows when the command is not a plain program name or path |
+| **high**     | `ws`                      | memory exhaustion DoS via unbounded automatic pong responses                                                                                                                                   |
+| **high**     | `zod`                     | memory exhaustion while validating oversized constrained collections                                                                                                                           |
+| **high**     | `zod-validation-error`    | via `zod`                                                                                                                                                                                      |
+| **high**     | `@figma/code-connect`     | via `glob`, `minimatch`                                                                                                                                                                        |
 
 `npm audit` reports a fix is available for `cross-spawn`.
 
@@ -30,9 +30,8 @@ shipped on 2026-12-04.
    levels.
 2. **v0.1.0 ships.** The release carries the lockfile as it stands. After this
    change the first public release does not ship a known critical advisory.
-3. **Dependabot reports on the public repo.** Five alerts are open
-   (`incident-ledger`, `generated_at` 2026-12-04T14:08:19Z). After this change the
-   high and critical ones close.
+3. **Dependabot reports on the public repo.** Five alerts are open on
+   2026-12-04. After this change the high and critical ones close.
 
 ## Functional requirements
 
@@ -60,4 +59,6 @@ shipped on 2026-12-04.
 - [ ] `npm audit --package-lock-only --json` reports `metadata.vulnerabilities.high` and `.critical` both `0` (they are `4` and `1` on `develop`).
 - [ ] Every `overrides` entry added carries a comment naming the advisory it answers.
 - [ ] `npm run verify` passes, the app's build included.
-- [ ] The diff touches only `package.json` and `package-lock.json`.
+- [ ] Outside this spec folder, the diff touches only `package.json` and `package-lock.json`.
+
+The last criterion was measured as the whole diff touching only those two files, which no spec PR can meet: every one carries its own spec folder. It now measures the dependency change alone.

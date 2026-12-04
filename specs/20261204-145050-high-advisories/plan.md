@@ -25,7 +25,7 @@ Spec: [`spec.md`](./spec.md).
    entry is correct rather than dropping the dependency: Code Connect is part of
    the design-system surface this repo exists to demonstrate.
 3. **`zod` and `zod-validation-error` move together.** The second's advisory is
-   *via* the first, so bumping `zod` alone can leave a peer mismatch; bump both and
+   _via_ the first, so bumping `zod` alone can leave a peer mismatch; bump both and
    let the lockfile settle.
 4. **Audit the lockfile, not an install.** The success criteria use
    `--package-lock-only` so the contract is the committed artifact. This also makes

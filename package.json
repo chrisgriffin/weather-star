@@ -35,7 +35,7 @@
   "prettier": "@chrisgriffin/config/prettier",
   "devDependencies": {
     "@chrisgriffin/config": "github:chrisgriffin/config#v1",
-    "@figma/code-connect": "^2.1.0",
+    "@figma/code-connect": "^2.1.1",
     "@storybook/addon-a11y": "^10.6.6",
     "@storybook/addon-docs": "^10.6.6",
     "@storybook/addon-themes": "^10.6.6",

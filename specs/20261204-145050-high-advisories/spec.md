@@ -9,13 +9,13 @@ v0.1.0`), so the lockfile that ships with v0.1.0 is the one being audited now.
 
 Measured on `develop` this run:
 
-| Severity | Package | Advisory |
-| --- | --- | --- |
+| Severity     | Package                   | Advisory                                                                                                    |
+| ------------ | ------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | **critical** | `cross-spawn` 7.0.0–7.0.6 | command injection on Windows spawning batch files; argument injection via backslashes before a double quote |
-| **high** | `ws` | memory exhaustion DoS via unbounded automatic pong responses |
-| **high** | `zod` | memory exhaustion while validating oversized constrained collections |
-| **high** | `zod-validation-error` | via `zod` |
-| **high** | `@figma/code-connect` | via `glob`, `minimatch` |
+| **high**     | `ws`                      | memory exhaustion DoS via unbounded automatic pong responses                                                |
+| **high**     | `zod`                     | memory exhaustion while validating oversized constrained collections                                        |
+| **high**     | `zod-validation-error`    | via `zod`                                                                                                   |
+| **high**     | `@figma/code-connect`     | via `glob`, `minimatch`                                                                                     |
 
 `npm audit` reports a fix is available for `cross-spawn`.
 

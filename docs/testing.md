@@ -26,12 +26,13 @@ The tests prove that the token build emits what the components may use and nothi
 
 `storybook-check.yml` is the Storybook gate, `storybook / ci`, and the only check that builds this checkout's Storybook: `npm run build:tokens && npm run build-storybook`, the Storybook build also running the engine's audit for the Design Drift page. Run it with `verify` before pushing a change to a component, a story or `.storybook/`.
 
-Narrower runs while working: `npx vitest run components/badge` for one component, `npx vitest` to watch, `node --test tokens/scripts/*.test.mjs` for the tokens alone.
+Narrower runs while working: `npx vitest run components/badge` for one component, `npx vitest` to watch, `node --test tokens/scripts/*.test.mjs` for the token tests and the workflow trigger test.
 
 ## What is tested
 
 - `tokens/scripts/tokens.test.mjs` — the built CSS declares no `--ws-primitive-*` property, has no `var()` left and declares more than 40 `--ws-*` properties, both themes are present and differ, and every manifest value is a literal.
 - `tokens/scripts/inline-primitives.test.mjs` — `inlinePrimitives` on its own, without running the build: a primitive reference becomes the primitive's value, primitive declarations are gone from the output, an undeclared primitive throws, a primitive aliasing another inlines to its final value, a reference cycle throws naming it (a self-reference and a cycle nothing references too), a reference with whitespace or a fallback is inlined, a semantic name containing `-primitive-` is left alone, a primitive declared in two blocks throws, and a primitive left in the output in any other form throws.
+- `tokens/scripts/build-triggers.test.mjs` — reads `build-check.yml`'s `on:` block and fails when it has a `push:` key or no `pull_request:` key, so the build never runs again on a push to `main`.
 
 - `app/app.test.tsx` — the placeholder screen renders the app's name in a top-level heading inside `main`, and `expectNoViolations` finds no violation in it.
 - `components/<name>/<name>.test.tsx` — each component renders its content and the class its stylesheet keys off, with Testing Library; CSS Module class names are unscoped in tests so an assertion can name them.

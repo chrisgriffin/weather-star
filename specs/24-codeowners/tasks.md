@@ -1,6 +1,6 @@
-# Tasks: Narrow CODEOWNERS to the paths that wait for the owner
+# Tasks: Own every path by default and list only what the merge lane may merge in CODEOWNERS
 
-- [x] T001 Failing test: `test-utils/codeowners.test.ts` holds CODEOWNERS to no `*`, every rule `@chrisgriffin`, every path existing, and the file listing itself
-- [x] T002 `.github/CODEOWNERS` names only the paths in the success criteria
-- [x] T003 Docs: `docs/testing.md` § What is tested
+- [x] T001 Failing test: `test-utils/codeowners.test.ts` pins the first `* @chrisgriffin` rule, the five unowned exceptions, and every other rule the owner's, after them, on a real path
+- [x] T002 `.github/CODEOWNERS` in the new shape
+- [x] T003 The surfaces the plan names, docs included
 - [x] T004 The verify gate green

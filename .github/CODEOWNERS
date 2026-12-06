@@ -1,7 +1,15 @@
-# Chris is the merge gate on this repo. Listing him here makes GitHub request
-# his review on every pull request automatically (and never re-request once he
-# has reviewed). GitHub reads this file from the branch a pull request merges
-# into, so it has to be on `develop` and `main`, not only on the branch that
-# opens the pull request. `test-utils/codeowners.test.ts` fails the gate if a
-# rule here stops naming him.
+# The owner owns every path here by default: the `*` rule (#24). The
+# unowned lines after it are the exceptions the operator's merge lane may
+# merge without him.
+# The last matching pattern wins, and GitHub reads this file from a pull
+# request's base branch.
+# `test-utils/codeowners.test.ts` holds the file to this shape.
+
 * @chrisgriffin
+
+# What the merge lane may merge without him.
+*.md
+/docs/
+/specs/
+package.json
+package-lock.json

@@ -1,7 +1,21 @@
-# Chris is the merge gate on this repo. Listing him here makes GitHub request
-# his review on every pull request automatically (and never re-request once he
-# has reviewed). GitHub reads this file from the branch a pull request merges
-# into, so it has to be on `develop` and `main`, not only on the branch that
-# opens the pull request. `test-utils/codeowners.test.ts` fails the gate if a
-# rule here stops naming him.
-* @chrisgriffin
+# What waits for the owner (#24). This file is the one list: GitHub requests
+# his review on a pull request that changes a path below, and the operator's
+# merge lane leaves that pull request for him. Every other pull request merges
+# itself once it passes review and its checks, docs and tests included. A path
+# not listed here is not his to merge, so a path whose change becomes his call
+# is added here in the same pull request.
+#
+# GitHub reads this file from the pull request's base branch, and the last
+# matching pattern wins. `test-utils/codeowners.test.ts` fails on a `*` rule, a rule
+# without him, a path that does not exist, or this file not listing itself.
+
+# This file, and the workflow that runs the review gate.
+/.github/CODEOWNERS @chrisgriffin
+/.github/workflows/evaluator-gate.yml @chrisgriffin
+
+# What visitors see in the deployed app: its screens, their components, the
+# token values and the page shell.
+/app/ @chrisgriffin
+/components/ @chrisgriffin
+/tokens/json/ @chrisgriffin
+/index.html @chrisgriffin

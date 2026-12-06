@@ -13,7 +13,7 @@ The issue's `Done means` (#24), verbatim:
 - [x] `.github/CODEOWNERS` has no `*` rule and gives `@chrisgriffin` only `/.github/CODEOWNERS`, `/.github/workflows/evaluator-gate.yml`, `/app/`, `/components/`, `/tokens/json/` and `/index.html`.
 - [x] A test fails when `.github/CODEOWNERS` gains a `*` rule, a rule without `@chrisgriffin` or a path that does not exist, or stops listing itself.
 - [x] `npm run verify` passes.
-- [x] **Runnable:** `grep -cE '^[*] ' .github/CODEOWNERS` prints `0` (it prints `1` on `develop`).
+- [x] **Runnable:** `test -f .github/CODEOWNERS && ! grep -qE '^[*] ' .github/CODEOWNERS` exits 0 (it exits 1 on `develop`, where the `*` rule is still there).
 
 ## Out of scope
 

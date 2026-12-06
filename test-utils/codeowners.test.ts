@@ -1,5 +1,6 @@
 // @vitest-environment node
 
+import { execFileSync } from "node:child_process"
 import { existsSync, readFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -10,6 +11,7 @@ import { expect, test } from "vitest"
  * through a first `*` rule, the unowned lines after it are exactly what the
  * merge lane may merge without him, and every other rule is his, comes after
  * those (the last matching pattern wins on GitHub) and names a path that exists.
+ * A glob is not checked for a path; an unanchored name matches at any depth.
  */
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..")
 const OWNER = "@chrisgriffin"
@@ -44,7 +46,39 @@ test(`every other CODEOWNERS rule is ${OWNER}'s and comes after the exceptions`,
   }
 })
 
+/**
+ * Whether a CODEOWNERS pattern names a path in `files` (repo-relative,
+ * tracked) or under `root`. A glob (`*`, `?`, `[`) is not checked and counts
+ * as found. A pattern with a slash before its end is anchored at the root; one
+ * without (`SKILL.md`, `dist/`) matches a file or directory of that name at
+ * any depth, as GitHub reads it.
+ */
+function patternExists(pattern: string, files: string[], root: string) {
+  if (/[*?[]/.test(pattern)) return true
+  const path = pattern.replace(/\/+$/, "")
+  if (path.includes("/")) return existsSync(join(root, path.replace(/^\//, "")))
+  return files.some(file => file.split("/").includes(path))
+}
+
+const tracked = execFileSync("git", ["ls-files"], {
+  cwd: ROOT,
+  encoding: "utf8",
+})
+  .split("\n")
+  .filter(Boolean)
+
 test("every path CODEOWNERS hands back exists", () => {
   for (const [pattern] of handedBack)
-    expect(existsSync(join(ROOT, pattern)), pattern).toBe(true)
+    expect(patternExists(pattern, tracked, ROOT), pattern).toBe(true)
+})
+
+test("a handed-back glob is not checked and an unanchored name matches at any depth", () => {
+  const files = ["a/b/SKILL.md", "src/app.ts"]
+  for (const glob of ["/.claude/**/*.md", "*.ts", "file?.md", "[ab].md"])
+    expect(patternExists(glob, files, ROOT), glob).toBe(true)
+  for (const name of ["SKILL.md", "b", "b/", "src/"])
+    expect(patternExists(name, files, ROOT), name).toBe(true)
+  for (const missing of ["NOPE.md", "c/", "/SKILL.md", "/no/such/path"])
+    expect(patternExists(missing, files, ROOT), missing).toBe(false)
+  expect(patternExists("/package.json", files, ROOT)).toBe(true)
 })

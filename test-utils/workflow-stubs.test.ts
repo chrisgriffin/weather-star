@@ -1,12 +1,13 @@
 // @vitest-environment node
 
-import { readFileSync } from "node:fs"
+import { readdirSync, readFileSync } from "node:fs"
 import { describe, expect, test } from "vitest"
 
 /**
- * Holds the fleet stubs to what makes them work: each `uses:` its shared
- * body at `@develop`, the Evaluator gate is passed the four secrets it reads
- * and listens on its five events, the
+ * Holds the fleet stubs to what makes them work: every workflow that calls a
+ * chrisgriffin/workflows body calls it at `@develop` and no file names `v1`,
+ * the Evaluator gate is passed the four secrets it reads, listens on its five
+ * events and grants its full permissions map, the
  * mention stub passes `OPS_GH_TOKEN` and names this repo's target, and the
  * Release PR stub passes `RELEASE_PR_TOKEN` alone. A later edit that drops a secret
  * or changes the target leaves every other check green, so this test is what
@@ -42,6 +43,50 @@ function uses(source: string) {
   return [...source.matchAll(/^\s*uses:\s*(\S+)\s*$/gm)].map(([, ref]) => ref)
 }
 
+const WORKFLOWS = readdirSync(
+  new URL("../.github/workflows/", import.meta.url),
+).filter(name => /\.ya?ml$/.test(name))
+
+/** Every ref to a chrisgriffin/workflows body, quoted or not, with its `@ref`. */
+function bodyRefs(source: string) {
+  return [...source.matchAll(/chrisgriffin\/workflows\/[^\s"'#]+/g)].map(
+    ([ref]) => ref,
+  )
+}
+
+describe("every workflow stub (#28)", () => {
+  test("the seven fleet stubs each call a chrisgriffin/workflows body", () => {
+    expect(
+      WORKFLOWS.filter(name => bodyRefs(read(name)).length > 0).sort(),
+    ).toEqual([
+      "build-check.yml",
+      "claude-mention.yml",
+      "create-github-release.yml",
+      "evaluator-gate.yml",
+      "release-pr.yml",
+      "storybook-check.yml",
+      "sync-main-to-develop.yml",
+    ])
+  })
+
+  test.each(WORKFLOWS)(
+    "%s calls every chrisgriffin/workflows body at @develop",
+    name => {
+      for (const ref of bodyRefs(read(name))) {
+        expect(ref).toMatch(
+          /^chrisgriffin\/workflows\/\.github\/workflows\/_reusable-[a-z-]+\.yml@develop$/,
+        )
+      }
+    },
+  )
+
+  // workflows#126 drops the v1 paths; a comment still naming v1 describes a
+  // pin the file no longer has.
+  test.each(WORKFLOWS)("%s names no v1, in a ref or a comment", name => {
+    expect(read(name)).not.toMatch(/\bv1\b/)
+  })
+})
+
 describe("evaluator-gate.yml", () => {
   const source = read("evaluator-gate.yml")
 
@@ -75,9 +120,36 @@ describe("evaluator-gate.yml's events (#28)", () => {
     expect(source).toMatch(/^ {2}issue_comment:\n {4}types: \[created\]$/m)
   })
 
+  test("a PR is gated when opened, reopened, readied, drafted, pushed or edited", () => {
+    const block = source.match(/^ {2}pull_request:\n {4}types:\s*\[([^\]]*)\]/m)
+    expect(block).not.toBeNull()
+    expect(
+      block![1]
+        .split(",")
+        .map(type => type.trim())
+        .filter(Boolean),
+    ).toEqual([
+      "opened",
+      "reopened",
+      "ready_for_review",
+      "converted_to_draft",
+      "synchronize",
+      "edited",
+    ])
+  })
+
   test("a push to develop re-gates every open PR, so the stub grants actions write", () => {
     expect(source).toMatch(/^ {2}push:\n {4}branches: \[develop\]$/m)
-    expect(mapUnder(source, "permissions")).toMatchObject({ actions: "write" })
+  })
+
+  test("grants the gate job's four permissions plus actions write, nothing more", () => {
+    expect(mapUnder(source, "permissions")).toEqual({
+      actions: "write",
+      contents: "read",
+      issues: "write",
+      "pull-requests": "write",
+      statuses: "write",
+    })
   })
 })
 

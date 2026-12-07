@@ -82,3 +82,8 @@ test("a handed-back glob is not checked and an unanchored name matches at any de
     expect(patternExists(missing, files, ROOT), missing).toBe(false)
   expect(patternExists("/package.json", files, ROOT)).toBe(true)
 })
+
+test(`#26 CODEOWNERS gives every CLAUDE.md to ${OWNER}, after the exceptions`, () => {
+  const at = rules.findIndex(rule => rule.join(" ") === `CLAUDE.md ${OWNER}`)
+  expect(at).toBeGreaterThan(lastUnowned)
+})

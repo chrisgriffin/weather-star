@@ -13,3 +13,6 @@
 /specs/
 package.json
 package-lock.json
+
+# Every CLAUDE.md, at any depth: the instructions agents follow here (#26).
+CLAUDE.md @chrisgriffin

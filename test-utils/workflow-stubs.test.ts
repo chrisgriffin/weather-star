@@ -100,8 +100,8 @@ describe("evaluator-gate.yml", () => {
     expect(mapUnder(source, "secrets")).toEqual({
       EVALUATOR_FIRE_TOKEN: "${{ secrets.EVALUATOR_FIRE_TOKEN }}",
       AUTOFIX_FIRE_TOKEN: "${{ secrets.AUTOFIX_FIRE_TOKEN }}",
-      OPS_GH_TOKEN: "${{ secrets.OPS_GH_TOKEN }}",
-      TARGET_TOKEN: "${{ secrets.RELEASE_PR_TOKEN }}",
+      LOOP_APP_ID: "${{ secrets.LOOP_APP_ID }}",
+      LOOP_APP_PRIVATE_KEY: "${{ secrets.LOOP_APP_PRIVATE_KEY }}",
     })
   })
 })

@@ -5,9 +5,10 @@ import { describe, expect, test } from "vitest"
 
 /**
  * Holds the fleet stubs to what makes them work: each `uses:` its shared
- * body at `@v1`, the Evaluator gate is passed the four secrets it reads, the
+ * body at `@develop`, the Evaluator gate is passed the four secrets it reads
+ * and listens on its five events, the
  * mention stub passes `OPS_GH_TOKEN` and names this repo's target, and the
- * Release PR stub passes `RELEASE_PR_TOKEN`. A later edit that drops a secret
+ * Release PR stub passes `RELEASE_PR_TOKEN` alone. A later edit that drops a secret
  * or changes the target leaves every other check green, so this test is what
  * catches it.
  */
@@ -44,8 +45,10 @@ function uses(source: string) {
 describe("evaluator-gate.yml", () => {
   const source = read("evaluator-gate.yml")
 
-  test("calls the shared Evaluator gate at @v1", () => {
-    expect(uses(source)).toEqual([`${BODIES}/_reusable-evaluator-gate.yml@v1`])
+  test("calls the shared Evaluator gate at @develop", () => {
+    expect(uses(source)).toEqual([
+      `${BODIES}/_reusable-evaluator-gate.yml@develop`,
+    ])
   })
 
   test("passes the gate its four secrets", () => {
@@ -58,11 +61,33 @@ describe("evaluator-gate.yml", () => {
   })
 })
 
+describe("evaluator-gate.yml's events (#28)", () => {
+  const source = read("evaluator-gate.yml")
+
+  test("a finished Build Check or Storybook Check run re-gates its PR", () => {
+    expect(source).toMatch(
+      /^ {2}workflow_run:\n {4}workflows: \[Build Check, Storybook Check\]\n {4}types: \[completed\]$/m,
+    )
+  })
+
+  test("a Routine answers with a dispatch, and only a created comment is heard", () => {
+    expect(source).toMatch(/^ {2}workflow_dispatch:\n {4}inputs:\n {6}pr:$/m)
+    expect(source).toMatch(/^ {2}issue_comment:\n {4}types: \[created\]$/m)
+  })
+
+  test("a push to develop re-gates every open PR, so the stub grants actions write", () => {
+    expect(source).toMatch(/^ {2}push:\n {4}branches: \[develop\]$/m)
+    expect(mapUnder(source, "permissions")).toMatchObject({ actions: "write" })
+  })
+})
+
 describe("claude-mention.yml", () => {
   const source = read("claude-mention.yml")
 
-  test("calls the shared mention responder at @v1", () => {
-    expect(uses(source)).toEqual([`${BODIES}/_reusable-claude-mention.yml@v1`])
+  test("calls the shared mention responder at @develop", () => {
+    expect(uses(source)).toEqual([
+      `${BODIES}/_reusable-claude-mention.yml@develop`,
+    ])
   })
 
   test("passes OPS_GH_TOKEN", () => {
@@ -79,17 +104,17 @@ describe("claude-mention.yml", () => {
 describe("release-pr.yml", () => {
   const source = read("release-pr.yml")
 
-  test("calls the shared Release PR body at @v1", () => {
-    expect(uses(source)).toEqual([`${BODIES}/_reusable-release-pr.yml@v1`])
+  test("calls the shared Release PR body at @develop", () => {
+    expect(uses(source)).toEqual([`${BODIES}/_reusable-release-pr.yml@develop`])
   })
 
   // Without RELEASE_PR_TOKEN the body falls back to GITHUB_TOKEN, which this
   // repository does not let open a pull request, so every push to develop
-  // fails at `gh pr create`.
-  test("#16 passes RELEASE_PR_TOKEN and OPS_GH_TOKEN", () => {
+  // fails at `gh pr create`. The body at develop declares no OPS_GH_TOKEN,
+  // and a name it does not declare fails the run at startup (#28).
+  test("#16 #28 passes RELEASE_PR_TOKEN alone", () => {
     expect(mapUnder(source, "secrets")).toEqual({
       RELEASE_PR_TOKEN: "${{ secrets.RELEASE_PR_TOKEN }}",
-      OPS_GH_TOKEN: "${{ secrets.OPS_GH_TOKEN }}",
     })
   })
 })

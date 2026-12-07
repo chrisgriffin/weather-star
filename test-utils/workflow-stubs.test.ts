@@ -142,9 +142,10 @@ describe("evaluator-gate.yml's events (#28)", () => {
     expect(source).toMatch(/^ {2}push:\n {4}branches: \[develop\]$/m)
   })
 
-  test("grants the gate job's four permissions plus actions write, nothing more", () => {
+  test("grants the gate job's five permissions plus actions write, nothing more", () => {
     expect(mapUnder(source, "permissions")).toEqual({
       actions: "write",
+      checks: "read",
       contents: "read",
       issues: "write",
       "pull-requests": "write",

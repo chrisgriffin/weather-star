@@ -13,3 +13,6 @@
 /specs/
 package.json
 package-lock.json
+
+# Handed back to him: what `*.md` would otherwise free (#26).
+CLAUDE.md @chrisgriffin

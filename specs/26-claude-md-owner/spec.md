@@ -10,7 +10,7 @@ The owner keeps every `CLAUDE.md`, the instructions agents follow in this repo. 
 
 The issue's `Done means` (#26), verbatim:
 
-- [x] `.github/CODEOWNERS` gives `@chrisgriffin` every `CLAUDE.md`, at any depth, through an unanchored `CLAUDE.md @chrisgriffin` rule after the unowned exceptions, so `*.md` no longer frees it.
+- [x] `.github/CODEOWNERS` gives `@chrisgriffin` every `CLAUDE.md`, at the root and in any subdirectory: the unowned `*.md` rule no longer frees it.
 - [x] A test fails when `.github/CODEOWNERS` has no unanchored `CLAUDE.md @chrisgriffin` rule, or has it before the unowned exceptions.
 - [x] `npm run verify` passes.
 - [x] **Runnable:** `grep -qxF 'CLAUDE.md @chrisgriffin' .github/CODEOWNERS` exits 0 (it exits 1 on `develop`).

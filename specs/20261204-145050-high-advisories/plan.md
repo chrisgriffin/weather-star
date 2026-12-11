@@ -4,36 +4,18 @@ Spec: [`spec.md`](./spec.md).
 
 ## Technical context
 
-- **Stack**: Vite + React + TypeScript app (`app/`) over its own design system
-  (`components/`, `tokens/`), audited by `design-delta`.
-- **Version**: `0.0.0` on `develop`; the release workflow owns the bump, so this
-  change never edits `version` (`CLAUDE.md` § Integration branch).
-- **Gate**: `npm run verify` = `build:tokens` → `typecheck` → `prettier:check` →
-  `lint` → `lint:styles` → `drift:verify` → `test` → `build`.
-- **Dependencies only**: nothing in `app/`, `components/` or `tokens/` changes, so
-  no contract, token or Figma surface is reached.
+- **Stack**: Vite + React + TypeScript app (`app/`) over its own design system (`components/`, `tokens/`), audited by `design-delta`.
+- **Version**: `0.0.0` on `develop`; the release workflow owns the bump, so this change never edits `version` (`CLAUDE.md` § Integration branch).
+- **Gate**: `npm run verify` = `build:tokens` → `typecheck` → `prettier:check` → `lint` → `lint:styles` → `drift:verify` → `test` → `build`.
+- **Dependencies only**: nothing in `app/`, `components/` or `tokens/` changes, so no contract, token or Figma surface is reached.
 
 ## Design decisions
 
-1. **Bump first, override only where a bump cannot reach.** `npm audit` reports a
-   fix available for `cross-spawn`, so the ordinary route is a dependency bump and
-   a regenerated lockfile. An `overrides` entry is the fallback for a transitive
-   package whose parent has no fixed release — it pins a version the parent did not
-   choose, so it is the more invasive of the two and goes second.
-2. **`@figma/code-connect` is a devDependency and its advisories are transitive**
-   (`glob`, `minimatch`). If no release of it carries fixed ranges, an `overrides`
-   entry is correct rather than dropping the dependency: Code Connect is part of
-   the design-system surface this repo exists to demonstrate.
-3. **`zod` and `zod-validation-error` move together.** The second's advisory is
-   _via_ the first, so bumping `zod` alone can leave a peer mismatch; bump both and
-   let the lockfile settle.
-4. **Audit the lockfile, not an install.** The success criteria use
-   `--package-lock-only` so the contract is the committed artifact. This also makes
-   the line runnable in a fresh checkout with no `node_modules`, which is what a
-   grooming pass and the Evaluator both have.
-5. **Moderates stay.** Fixing them would widen the diff and some have no fixed
-   release; silencing them would violate requirement 4. They are left visible and
-   named in the spec as out of scope.
+1. **Bump first, override only where a bump cannot reach.** `npm audit` reports a fix available for `cross-spawn`, so the ordinary route is a dependency bump and a regenerated lockfile. An `overrides` entry is the fallback for a transitive package whose parent has no fixed release — it pins a version the parent did not choose, so it is the more invasive of the two and goes second.
+2. **`@figma/code-connect` is a devDependency and its advisories are transitive** (`glob`, `minimatch`). If no release of it carries fixed ranges, an `overrides` entry is correct rather than dropping the dependency: Code Connect is part of the design-system surface this repo exists to demonstrate.
+3. **`zod` and `zod-validation-error` move together.** The second's advisory is _via_ the first, so bumping `zod` alone can leave a peer mismatch; bump both and let the lockfile settle.
+4. **Audit the lockfile, not an install.** The success criteria use `--package-lock-only` so the contract is the committed artifact. This also makes the line runnable in a fresh checkout with no `node_modules`, which is what a grooming pass and the Evaluator both have.
+5. **Moderates stay.** Fixing them would widen the diff and some have no fixed release; silencing them would violate requirement 4. They are left visible and named in the spec as out of scope.
 
 ## Surfaces touched
 

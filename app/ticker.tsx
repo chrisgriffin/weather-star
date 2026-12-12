@@ -1,4 +1,10 @@
-import { useEffect, useState, useSyncExternalStore } from "react"
+import {
+  type Dispatch,
+  type SetStateAction,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+} from "react"
 
 import { CONDITION_LABELS } from "../components/condition-icon"
 import { ADS } from "./ads"
@@ -113,16 +119,42 @@ const watchStill = (onChange: () => void) => {
 /** The gap between one ad and the next on the marquee. */
 const AD_GAP = "      "
 
+type Step<T> = [T, Dispatch<SetStateAction<T>>]
+
+/** Where each half of the bar is, kept while the other half shows. */
+type AdStep = { ad: number; page: number }
+type LineStep = { line: number; chars: number }
+
+/**
+ * How long the crawl has run, across every time it has shown. The crawl is
+ * a CSS animation, so a fresh one starts over off the right edge; a crawl
+ * mounted again starts this far in instead, and picks up where it left off.
+ */
+type Crawled = { ms: number }
+
 /**
  * The ads as the broadcasts ran them: right to left, one after another,
- * looping without a break. With reduced motion asked for, each ad pages
- * still through the bar instead.
+ * looping without a break, from wherever they stood when the bar last left
+ * them. With reduced motion asked for, each ad pages still through the bar
+ * instead.
  */
-function Marquee({ ads, still }: { ads: readonly string[]; still: boolean }) {
-  const [{ ad, page }, setStep] = useState({ ad: 0, page: 0 })
+function Marquee({
+  ads,
+  still,
+  step: [{ ad, page }, setStep],
+  crawled,
+}: {
+  ads: readonly string[]
+  still: boolean
+  step: Step<AdStep>
+  crawled: Crawled
+}) {
   const pages = still ? stillPages(ads[ad % ads.length]) : []
   const onPage = Math.min(page, pages.length - 1)
   const last = onPage >= pages.length - 1
+  const text = ads.join(AD_GAP)
+  const duration = crawlMs(text)
+  const [delay] = useState(() => -(crawled.ms % duration))
 
   useEffect(() => {
     if (!still) return
@@ -136,15 +168,25 @@ function Marquee({ ads, still }: { ads: readonly string[]; still: boolean }) {
       STILL_PAGE_MS,
     )
     return () => clearTimeout(timer)
-  }, [still, ad, onPage, last, ads.length])
+  }, [still, ad, onPage, last, ads.length, setStep])
+
+  useEffect(() => {
+    if (still) return
+    const started = Date.now()
+    return () => {
+      crawled.ms += Date.now() - started
+    }
+  }, [still, crawled])
 
   if (still) return <span className={styles.line}>{pages[onPage]}</span>
-  const text = ads.join(AD_GAP)
   return (
     <span className={styles.window}>
       <span
         className={styles.crawl}
-        style={{ animationDuration: `${crawlMs(text)}ms` }}
+        style={{
+          animationDuration: `${duration}ms`,
+          animationDelay: `${delay}ms`,
+        }}
       >
         {text}
       </span>
@@ -154,17 +196,19 @@ function Marquee({ ads, still }: { ads: readonly string[]; still: boolean }) {
 
 /**
  * Each of `lines` typed out left to right, a letter every `TYPE_MS` with no
- * cursor, held `LINE_MS`, then the next. With reduced motion asked for, a
- * line appears whole. A screen reader gets the whole line, not the letters.
+ * cursor, held `LINE_MS`, then the next, from wherever the bar last left
+ * them. With reduced motion asked for, a line appears whole. A screen reader
+ * gets the whole line, not the letters.
  */
 function TypedLines({
   lines,
   still,
+  step: [{ line, chars }, setStep],
 }: {
   lines: readonly string[]
   still: boolean
+  step: Step<LineStep>
 }) {
-  const [{ line, chars }, setStep] = useState({ line: 0, chars: 0 })
   const text = lines[line % lines.length]
   const shown = still ? text.length : Math.min(chars, text.length)
   const typing = shown < text.length
@@ -180,7 +224,7 @@ function TypedLines({
       typing ? TYPE_MS : LINE_MS,
     )
     return () => clearTimeout(timer)
-  }, [line, chars, typing, lines.length])
+  }, [line, chars, typing, lines.length, setStep])
 
   return (
     <span className={styles.line}>
@@ -194,7 +238,9 @@ function TypedLines({
  * The bar along the bottom, as the broadcasts ran it: on Current Conditions
  * (`mode` "conditions") the condition lines, typed out one at a time; on
  * every other screen, and before the conditions load, the ads' marquee.
- * Both follow the reduced-motion setting as it changes.
+ * Each picks up where it stood when the other took over, so over the cycle
+ * every condition line and every ad reaches the screen. Both follow the
+ * reduced-motion setting as it changes.
  */
 export function Ticker({
   mode,
@@ -206,9 +252,12 @@ export function Ticker({
   ads?: readonly string[]
 }) {
   const still = useSyncExternalStore(watchStill, prefersStill)
+  const lineStep = useState<LineStep>({ line: 0, chars: 0 })
+  const adStep = useState<AdStep>({ ad: 0, page: 0 })
+  const [crawled] = useState<Crawled>(() => ({ ms: 0 }))
   return mode === "conditions" && lines.length ? (
-    <TypedLines lines={lines} still={still} />
+    <TypedLines lines={lines} still={still} step={lineStep} />
   ) : (
-    <Marquee ads={ads} still={still} />
+    <Marquee ads={ads} still={still} step={adStep} crawled={crawled} />
   )
 }

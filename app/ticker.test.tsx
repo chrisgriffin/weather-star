@@ -216,3 +216,51 @@ test("has no accessibility violations, typing or crawling (#52)", async () => {
   )
   await expectNoViolations(container)
 })
+
+test("picks the condition lines up where it left them after the ads (#56)", () => {
+  const lines = ["One", "Two", "Three"]
+  const { container, rerender } = render(
+    <Ticker mode="conditions" lines={lines} />,
+  )
+  for (let i = 0; i < "One".length; i++) wait(TYPE_MS)
+  wait(LINE_MS)
+  wait(TYPE_MS)
+  expect(shown(container)).toBe("T")
+  rerender(<Ticker mode="ads" lines={lines} />)
+  wait(30_000)
+  rerender(<Ticker mode="conditions" lines={lines} />)
+  expect(shown(container)).toBe("T")
+  for (let i = 1; i < "Two".length; i++) wait(TYPE_MS)
+  wait(LINE_MS)
+  expect(screen.getByText("Three")).toHaveClass("hidden")
+})
+
+test("the marquee picks up where it left off, not off the right edge (#56)", () => {
+  const ads = ["First ad 555-0101", "Second ad 555-0102"]
+  const { container, rerender } = render(
+    <Ticker mode="ads" lines={["Clear"]} ads={ads} />,
+  )
+  const crawl = () => container.querySelector(".crawl") as HTMLElement
+  const duration = crawlMs(crawl().textContent!)
+  expect(crawl().style.animationDelay).toMatch(/^-?0ms$/)
+  wait(5_000)
+  rerender(<Ticker mode="conditions" lines={["Clear"]} ads={ads} />)
+  wait(10_000)
+  rerender(<Ticker mode="ads" lines={["Clear"]} ads={ads} />)
+  expect(crawl().style.animationDelay).toBe("-5000ms")
+  wait(duration)
+  rerender(<Ticker mode="conditions" lines={["Clear"]} ads={ads} />)
+  rerender(<Ticker mode="ads" lines={["Clear"]} ads={ads} />)
+  expect(crawl().style.animationDelay).toBe("-5000ms")
+})
+
+test("a still ad pages on from where it left off after the conditions (#56)", () => {
+  stubReducedMotion(true)
+  const ads = ["Still ad 555-0101", "Next ad 555-0102"]
+  const { rerender } = render(<Ticker mode="ads" lines={["Clear"]} ads={ads} />)
+  wait(STILL_PAGE_MS)
+  expect(screen.getByText("Next ad 555-0102")).toBeInTheDocument()
+  rerender(<Ticker mode="conditions" lines={["Clear"]} ads={ads} />)
+  rerender(<Ticker mode="ads" lines={["Clear"]} ads={ads} />)
+  expect(screen.getByText("Next ad 555-0102")).toBeInTheDocument()
+})

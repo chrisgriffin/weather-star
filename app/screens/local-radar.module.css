@@ -1,0 +1,99 @@
+/* The map fills the panel; everything on it is placed in its pixels. */
+.map {
+  position: relative;
+  width: 540px;
+  height: 292px;
+  margin: 0;
+  overflow: hidden;
+  background: var(--ws-color-broadcast-map-water);
+}
+
+.base {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.land {
+  fill: var(--ws-color-broadcast-map-land);
+}
+
+.borders {
+  fill: none;
+  stroke: var(--ws-color-broadcast-map-border);
+  stroke-width: 1;
+}
+
+/* Every frame is loaded at once, so the loop never waits on the network;
+   only the current one shows. */
+.frame {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
+.frame[data-active] {
+  visibility: visible;
+}
+
+.tile {
+  position: absolute;
+  width: 256px;
+  height: 256px;
+}
+
+.cities {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Anchored at the city: the name above, the temperature and icon below. */
+.city {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  transform: translate(-50%, -50%);
+  font-size: var(--ws-font-size-xl);
+  line-height: var(--ws-line-height-tight);
+  white-space: nowrap;
+}
+
+.name {
+  color: var(--ws-color-broadcast-text);
+}
+
+.reading {
+  display: flex;
+  gap: var(--ws-inline-xs);
+  align-items: center;
+  color: var(--ws-color-broadcast-title);
+}
+
+.icon {
+  width: 32px;
+  height: 32px;
+}
+
+.legend {
+  position: absolute;
+  inset: var(--ws-inset-xs) var(--ws-inset-xs) auto auto;
+  display: flex;
+  gap: var(--ws-inline-xs);
+  align-items: center;
+  padding: 0 var(--ws-inset-xs);
+  background: var(--ws-color-broadcast-ticker);
+  font-size: var(--ws-font-size-lg);
+}
+
+.scale {
+  width: 72px;
+  height: 12px;
+  background: linear-gradient(
+    to right,
+    var(--ws-color-broadcast-radar-light) 0 33%,
+    var(--ws-color-broadcast-radar-moderate) 33% 66%,
+    var(--ws-color-broadcast-radar-heavy) 66%
+  );
+}

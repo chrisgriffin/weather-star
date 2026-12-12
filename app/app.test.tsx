@@ -52,6 +52,11 @@ test("the arrow keys walk the cycle: local forecast, extended, travel (#47)", as
   step()
   step()
   expect(heading()).toBe("Atlanta Extended Forecast")
+  step()
+  expect(heading()).toBe("Local Radar")
+  expect(
+    screen.getByRole("figure", { name: "Radar around Atlanta" }),
+  ).toBeInTheDocument()
   await vi.waitFor(() => {
     step()
     expect(heading()).toMatch(/^Travel Forecast For /)

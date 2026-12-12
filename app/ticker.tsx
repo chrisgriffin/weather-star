@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useState, useSyncExternalStore } from "react"
 
 import { CONDITION_LABELS } from "../components/condition-icon"
 import { ADS } from "./ads"
@@ -7,17 +7,47 @@ import type { CurrentConditions } from "./weather/nws"
 
 /** How long each condition line holds. */
 export const LINE_MS = 4000
-/** How long an ad holds when it does not crawl. */
-export const STILL_AD_MS = 8000
+/** How long each page of a still ad holds. */
+export const STILL_PAGE_MS = 4000
 /** The crawl's speed, in pixels a second at the frame's size. */
 const CRAWL_PX_PER_S = 100
 /** About the width of one character of the bar's font, and of the bar. */
 const CHAR_PX = 12
 const BAR_PX = 640
+/**
+ * The most characters a still page holds: the bar's inner width, less its
+ * padding, at `CHAR_PX`, with room left for capitals, which run wider.
+ */
+export const STILL_CHARS = 40
 
 /** How long `text` takes to crawl in from the right and out at the left. */
 export const crawlMs = (text: string) =>
   Math.round(((text.length * CHAR_PX + BAR_PX) / CRAWL_PX_PER_S) * 1000)
+
+/**
+ * `text` cut into pages that each fit the bar, for an ad that cannot crawl.
+ * Breaks fall at a space or after a run of dots, so a word, a price or a
+ * phone number stays whole; a single word longer than a page is cut.
+ */
+export function stillPages(text: string, size = STILL_CHARS): string[] {
+  const words = text.match(/[^\s.]*(?:\.(?=[^\s.])[^\s.]*)*\.*\s*/g) ?? []
+  const pages: string[] = []
+  let page = ""
+  for (const word of words) {
+    if (!word) continue
+    if (page && (page + word).trimEnd().length > size) {
+      pages.push(page.trimEnd())
+      page = ""
+    }
+    page += word
+    while (page.trimEnd().length > size) {
+      pages.push(page.slice(0, size))
+      page = page.slice(size)
+    }
+  }
+  if (page.trim()) pages.push(page.trimEnd())
+  return pages.length ? pages : [text]
+}
 
 const TREND_LETTERS = { rising: " R", falling: " F", steady: " S" }
 
@@ -61,14 +91,28 @@ export function conditionLines(c: CurrentConditions): string[] {
   return lines
 }
 
-const prefersStill = () =>
-  typeof window.matchMedia === "function" &&
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)"
+
+const reducedMotion = () =>
+  typeof window.matchMedia === "function"
+    ? window.matchMedia(REDUCED_MOTION)
+    : null
+
+const prefersStill = () => reducedMotion()?.matches ?? false
+
+/** Calls `onChange` whenever the reduced-motion setting changes. */
+const watchStill = (onChange: () => void) => {
+  const query = reducedMotion()
+  if (typeof query?.addEventListener !== "function") return () => {}
+  query.addEventListener("change", onChange)
+  return () => query.removeEventListener("change", onChange)
+}
 
 /**
  * The bar along the bottom, as the broadcasts ran it: each of `lines` in
  * turn, then one ad crawling right to left, then the lines again and the
- * next ad. With reduced motion asked for, the ad holds still instead.
+ * next ad. With reduced motion asked for, the ad holds still instead, a
+ * bar's width at a time, and the bar follows the setting as it changes.
  */
 export function Ticker({
   lines,
@@ -77,24 +121,30 @@ export function Ticker({
   lines: readonly string[]
   ads?: readonly string[]
 }) {
-  const [{ pos, ad }, setStep] = useState({ pos: 0, ad: 0 })
+  const [{ pos, ad, page }, setStep] = useState({ pos: 0, ad: 0, page: 0 })
   const showingAd = pos >= lines.length
-  const text = showingAd ? ads[ad % ads.length] : lines[pos]
-  const still = prefersStill()
-  const holdMs = !showingAd ? LINE_MS : still ? STILL_AD_MS : crawlMs(text)
+  const still = useSyncExternalStore(watchStill, prefersStill)
+  const adText = ads[ad % ads.length]
+  const pages = still && showingAd ? stillPages(adText) : []
+  const onPage = Math.min(page, pages.length - 1)
+  const text = !showingAd ? lines[pos] : still ? pages[onPage] : adText
+  const lastPage = !still || onPage >= pages.length - 1
+  const holdMs = !showingAd ? LINE_MS : still ? STILL_PAGE_MS : crawlMs(adText)
 
   useEffect(() => {
     const timer = setTimeout(
       () =>
         setStep(step =>
-          step.pos >= lines.length
-            ? { pos: 0, ad: (step.ad + 1) % ads.length }
-            : { ...step, pos: step.pos + 1 },
+          step.pos < lines.length
+            ? { ...step, pos: step.pos + 1 }
+            : lastPage
+              ? { pos: 0, ad: (step.ad + 1) % ads.length, page: 0 }
+              : { ...step, page: onPage + 1 },
         ),
       holdMs,
     )
     return () => clearTimeout(timer)
-  }, [pos, ad, holdMs, lines.length, ads.length])
+  }, [pos, ad, onPage, lastPage, holdMs, lines.length, ads.length])
 
   if (!showingAd || still) return <span className={styles.line}>{text}</span>
   return (

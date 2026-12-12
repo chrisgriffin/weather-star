@@ -1,8 +1,17 @@
-/** Where the forecast is for: the address, then the browser, then a default. */
+/**
+ * Where the forecast is for: the address, then the place the viewer chose,
+ * then the browser's position whenever it answers, then a default.
+ */
 
 export interface Location {
   latitude: number
   longitude: number
+}
+
+/** A place the viewer can pick: a geocoder result, or the one they saved. */
+export interface Place extends Location {
+  /** "Portland, Oregon" */
+  name: string
 }
 
 /** Atlanta, Georgia: the default when no other location is known. */
@@ -56,14 +65,81 @@ export function locationFromBrowser(
   })
 }
 
-/** The address's `lat`/`lon`, else the browser's position, else the default. */
-export async function resolveLocation(
-  search: string,
-  geolocation: Geolocation | undefined,
-): Promise<Location> {
-  return (
-    locationFromQuery(search) ??
-    (await locationFromBrowser(geolocation)) ??
-    DEFAULT_LOCATION
+/**
+ * The window's local storage, or undefined where the browser blocks it: with
+ * site data blocked, or in a sandboxed frame, reading the property throws.
+ */
+export function browserStorage(win: Window = window): Storage | undefined {
+  try {
+    return win.localStorage
+  } catch {
+    return undefined
+  }
+}
+
+const SAVED_KEY = "weather-star:place"
+
+/** The place the viewer chose on an earlier visit, or null. */
+export function savedPlace(storage: Storage | undefined): Place | null {
+  try {
+    const value: unknown = JSON.parse(storage?.getItem(SAVED_KEY) ?? "null")
+    const place = value as Partial<Place> | null
+    if (
+      typeof place?.name === "string" &&
+      locationFromQuery(`?lat=${place.latitude}&lon=${place.longitude}`)
+    )
+      return place as Place
+  } catch {
+    // Storage that is blocked, full or holding junk is the same as none.
+  }
+  return null
+}
+
+/** Keeps the chosen place for the next visit; null forgets it. */
+export function savePlace(storage: Storage | undefined, place: Place | null) {
+  try {
+    if (place) storage?.setItem(SAVED_KEY, JSON.stringify(place))
+    else storage?.removeItem(SAVED_KEY)
+  } catch {
+    // A browser that refuses storage still shows the place this visit.
+  }
+}
+
+interface GeocodeResponse {
+  results?: {
+    name: string
+    admin1?: string
+    latitude: number
+    longitude: number
+  }[]
+}
+
+/**
+ * US places matching a city or ZIP, from Open-Meteo's keyless, CORS-enabled
+ * geocoder; the NWS covers the US only, so nothing else is offered.
+ */
+export async function searchPlaces(
+  query: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<Place[]> {
+  const name = query.trim()
+  if (!name) return []
+  const params = new URLSearchParams({
+    name,
+    count: "6",
+    countryCode: "US",
+    language: "en",
+    format: "json",
+  })
+  const response = await fetchImpl(
+    `https://geocoding-api.open-meteo.com/v1/search?${params}`,
   )
+  if (!response.ok)
+    throw new Error(`The place search answered ${response.status}`)
+  const { results = [] } = (await response.json()) as GeocodeResponse
+  return results.map(r => ({
+    name: [r.name, r.admin1].filter(Boolean).join(", "),
+    latitude: r.latitude,
+    longitude: r.longitude,
+  }))
 }

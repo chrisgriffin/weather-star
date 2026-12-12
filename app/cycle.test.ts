@@ -1,0 +1,84 @@
+import { act, renderHook } from "@testing-library/react"
+import { afterEach, beforeEach, expect, test, vi } from "vitest"
+
+import { useCycle } from "./cycle"
+
+beforeEach(() => {
+  vi.useFakeTimers()
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+})
+
+const press = (key: string) =>
+  act(() => {
+    window.dispatchEvent(new KeyboardEvent("keydown", { key }))
+  })
+
+test("moves on every page and wraps to the first (#47)", () => {
+  const { result } = renderHook(() => useCycle(3, 1000))
+  expect(result.current).toBe(0)
+  act(() => vi.advanceTimersByTime(1000))
+  expect(result.current).toBe(1)
+  act(() => vi.advanceTimersByTime(2000))
+  expect(result.current).toBe(0)
+})
+
+test("the arrow keys step both ways and restart the wait (#47)", () => {
+  const { result } = renderHook(() => useCycle(3, 1000))
+  press("ArrowLeft")
+  expect(result.current).toBe(2)
+  act(() => vi.advanceTimersByTime(900))
+  press("ArrowRight")
+  expect(result.current).toBe(0)
+  act(() => vi.advanceTimersByTime(900))
+  expect(result.current).toBe(0)
+  act(() => vi.advanceTimersByTime(100))
+  expect(result.current).toBe(1)
+})
+
+test("a page count that shrinks never points past the end, and one page holds", () => {
+  const { result, rerender } = renderHook(({ n }) => useCycle(n, 1000), {
+    initialProps: { n: 4 },
+  })
+  press("ArrowLeft")
+  expect(result.current).toBe(3)
+  rerender({ n: 2 })
+  expect(result.current).toBe(1)
+  rerender({ n: 1 })
+  act(() => vi.advanceTimersByTime(5000))
+  expect(result.current).toBe(0)
+})
+
+test("an arrow key a field, a dialog or the browser is using never steps (#48)", () => {
+  const { result } = renderHook(() => useCycle(4, 1000))
+  const field = document.createElement("input")
+  const dialog = document.createElement("div")
+  dialog.setAttribute("role", "dialog")
+  const button = document.createElement("button")
+  dialog.append(button)
+  document.body.append(field, dialog)
+  const from = (target: Element, init: KeyboardEventInit) =>
+    act(() => {
+      target.dispatchEvent(
+        new KeyboardEvent("keydown", { bubbles: true, ...init }),
+      )
+    })
+
+  from(field, { key: "ArrowRight" })
+  from(button, { key: "ArrowRight" })
+  from(document.body, { key: "ArrowRight", altKey: true })
+  from(document.body, { key: "ArrowRight", metaKey: true })
+  from(document.body, { key: "ArrowRight", shiftKey: true })
+  from(document.body, { key: "ArrowRight", ctrlKey: true })
+  expect(result.current).toBe(0)
+  // The wait was never restarted either: the page moves on time.
+  act(() => vi.advanceTimersByTime(1000))
+  expect(result.current).toBe(1)
+  // A bare arrow anywhere else still steps.
+  from(document.body, { key: "ArrowRight" })
+  expect(result.current).toBe(2)
+  field.remove()
+  dialog.remove()
+})

@@ -8,9 +8,9 @@
       "$type": "fontFamily",
       "$value": ["JetBrains Mono", "ui-monospace", "monospace"]
     },
-    "condensed": {
+    "pixel": {
       "$type": "fontFamily",
-      "$value": ["Roboto Condensed", "Arial Narrow", "sans-serif"]
+      "$value": ["VT323", "ui-monospace", "monospace"]
     }
   },
   "font-weight": {

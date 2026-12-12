@@ -9,6 +9,7 @@ const API = "https://api.weather.gov"
 const pointResponse = {
   properties: {
     observationStations: `${API}/gridpoints/FFC/51,87/stations`,
+    forecast: `${API}/gridpoints/FFC/51,87/forecast`,
     timeZone: "America/New_York",
     relativeLocation: { properties: { city: "Atlanta", state: "GA" } },
   },
@@ -80,10 +81,61 @@ export const currentConditions: CurrentConditions = {
   pressureTrend: "falling",
 }
 
-/** A fetch that answers the four NWS requests with the responses above. */
+/** A period on December `day`, 2026: the forecast starts Saturday the 12th. */
+const period = (
+  name: string,
+  day: number,
+  isDaytime: boolean,
+  temperature: number,
+  shortForecast: string,
+  icon: string,
+) => ({
+  name,
+  startTime: `2026-12-${day}T${isDaytime ? "06" : "18"}:00:00-05:00`,
+  isDaytime,
+  temperature,
+  temperatureUnit: "F",
+  shortForecast,
+  detailedForecast: `${shortForecast}, with a ${isDaytime ? "high" : "low"} near ${temperature}.`,
+  icon: `${API}/icons/land/${isDaytime ? "day" : "night"}/${icon}?size=medium`,
+})
+
+const forecastResponse = {
+  properties: {
+    periods: [
+      period("Today", 12, true, 57, "Partly Sunny", "bkn"),
+      period("Tonight", 12, false, 41, "Mostly Cloudy", "bkn"),
+      period(
+        "Sunday",
+        13,
+        true,
+        60,
+        "Chance Rain Showers",
+        "ovc/rain_showers,40",
+      ),
+      period("Sunday Night", 13, false, 54, "Rain Showers", "rain_showers,80"),
+      period("Monday", 14, true, 48, "Sunny", "skc"),
+      period("Monday Night", 14, false, 30, "Clear", "skc"),
+      period("Tuesday", 15, true, 45, "Snow Likely", "snow,60"),
+      period("Tuesday Night", 15, false, 28, "Snow", "snow"),
+    ],
+  },
+}
+
+const alertsResponse = {
+  features: [
+    { properties: { event: "Wind Chill Advisory" } },
+    { properties: { event: "Wind Chill Advisory" } },
+  ],
+}
+
+/** A fetch that answers every NWS request the app makes with the responses above. */
 export function fakeNwsFetch(
   overrides: Partial<
-    Record<"point" | "stations" | "observation" | "older", Response>
+    Record<
+      "point" | "stations" | "observation" | "older" | "forecast" | "alerts",
+      Response
+    >
   > = {},
 ): typeof fetch {
   return async input => {
@@ -97,6 +149,10 @@ export function fakeNwsFetch(
       return overrides.stations ?? json(stationsResponse)
     if (url.includes("/observations/latest"))
       return overrides.observation ?? json(observationResponse)
+    if (url.endsWith("/forecast"))
+      return overrides.forecast ?? json(forecastResponse)
+    if (url.includes("/alerts/active"))
+      return overrides.alerts ?? json(alertsResponse)
     if (url.includes("/observations?"))
       return overrides.older ?? json(olderObservationsResponse)
     return new Response("not found", { status: 404 })

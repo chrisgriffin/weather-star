@@ -17,9 +17,9 @@ import {
   toPercent,
 } from "./units"
 
-const API = "https://api.weather.gov"
+export const API = "https://api.weather.gov"
 
-type Fetch = typeof fetch
+export type Fetch = typeof fetch
 
 /** How many of the nearest stations to try before giving up. */
 const STATIONS_TRIED = 3
@@ -81,9 +81,10 @@ export class NwsError extends Error {
   }
 }
 
-interface PointResponse {
+export interface PointResponse {
   properties: {
     observationStations: string
+    forecast?: string
     timeZone?: string
     relativeLocation?: { properties?: { city?: string; state?: string } }
   }
@@ -123,7 +124,7 @@ interface ObservationsResponse {
   }[]
 }
 
-async function getJson<T>(url: string, fetchImpl: Fetch): Promise<T> {
+export async function getJson<T>(url: string, fetchImpl: Fetch): Promise<T> {
   const response = await fetchImpl(url, {
     headers: { Accept: "application/geo+json" },
   })
@@ -190,17 +191,34 @@ function localHour(iso: string, timeZone: string | null) {
   return Number(hour)
 }
 
+/**
+ * The sky an NWS icon URL draws: ".../land/day/ovc/rain_showers,40" is two
+ * conditions, and the more severe one (earlier in the list above) wins.
+ */
+export function skyFromIcon(
+  url: string | null | undefined,
+): CurrentConditions["sky"] {
+  const parts = url?.split("?")[0].split("/") ?? []
+  const at = parts.findIndex(p => p === "day" || p === "night")
+  if (at < 0) return null
+  const ranks = parts
+    .slice(at + 1)
+    .map(part => part.split(",")[0])
+    .map(code => ICON_CONDITIONS.findIndex(([pattern]) => pattern.test(code)))
+    .filter(rank => rank >= 0)
+  if (!ranks.length) return null
+  return {
+    condition: ICON_CONDITIONS[Math.min(...ranks)][1],
+    night: parts[at] === "night",
+  }
+}
+
 function skyOf(
   o: ObservationResponse["properties"],
   timeZone: string | null,
 ): CurrentConditions["sky"] {
-  const parts = o.icon?.split("?")[0].split("/") ?? []
-  const at = parts.findIndex(p => p === "day" || p === "night")
-  if (at >= 0 && parts[at + 1]) {
-    const code = parts[at + 1].split(",")[0]
-    const match = ICON_CONDITIONS.find(([pattern]) => pattern.test(code))
-    if (match) return { condition: match[1], night: parts[at] === "night" }
-  }
+  const fromIcon = skyFromIcon(o.icon)
+  if (fromIcon) return fromIcon
   // An hourly report often has no icon; its cloud layers still tell the sky.
   const densest = (o.cloudLayers ?? [])
     .map(l => l.amount ?? "")
@@ -251,16 +269,30 @@ async function pressureTrendOf(
   }
 }
 
+/** The forecast point: its stations, its forecast, its place and time zone. */
+export function loadPoint(
+  { latitude, longitude }: Location,
+  fetchImpl: Fetch = fetch,
+): Promise<PointResponse> {
+  // The API redirects a point with more than four decimals, so send four.
+  return getJson<PointResponse>(
+    `${API}/points/${latitude.toFixed(4)},${longitude.toFixed(4)}`,
+    fetchImpl,
+  )
+}
+
+/** "Atlanta, GA", or null when the point names no nearby place. */
+export function placeOf(point: PointResponse): string | null {
+  const near = point.properties.relativeLocation?.properties
+  return [near?.city, near?.state].filter(Boolean).join(", ") || null
+}
+
 /** The point, its nearest station and that station's latest observation. */
 export async function loadCurrentConditions(
   { latitude, longitude }: Location,
   fetchImpl: Fetch = fetch,
 ): Promise<CurrentConditions> {
-  // The API redirects a point with more than four decimals, so send four.
-  const point = await getJson<PointResponse>(
-    `${API}/points/${latitude.toFixed(4)},${longitude.toFixed(4)}`,
-    fetchImpl,
-  )
+  const point = await loadPoint({ latitude, longitude }, fetchImpl)
   const stations = await getJson<StationsResponse>(
     point.properties.observationStations,
     fetchImpl,
@@ -294,10 +326,9 @@ function toConditions(
   station: StationsResponse["features"][number]["properties"],
   o: ObservationResponse["properties"],
 ): Omit<CurrentConditions, "pressureTrend"> {
-  const near = point.properties.relativeLocation?.properties
   const timeZone = point.properties.timeZone ?? null
   return {
-    place: [near?.city, near?.state].filter(Boolean).join(", ") || station.name,
+    place: placeOf(point) ?? station.name,
     station: station.name,
     timeZone,
     observedAt: o.timestamp ?? null,

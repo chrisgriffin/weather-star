@@ -14,7 +14,7 @@
     },
     "broadcast": {
       "$type": "fontFamily",
-      "$value": "{font-family.condensed}"
+      "$value": "{font-family.pixel}"
     }
   },
   "font-weight": {

@@ -1,0 +1,17 @@
+.message {
+  display: grid;
+  place-content: center;
+  gap: var(--ws-stack-sm);
+  height: 100%;
+  margin: 0;
+  text-align: center;
+}
+
+.message p {
+  margin: 0;
+}
+
+.detail {
+  font-size: var(--ws-font-size-xl);
+  overflow-wrap: anywhere;
+}

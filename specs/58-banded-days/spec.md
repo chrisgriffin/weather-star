@@ -6,10 +6,11 @@ On the broadcasts, each Extended Forecast day column is a vertical gradient from
 
 ## Functional requirements
 
-- FR1: `.day` in `extended-forecast.module.css` is a `linear-gradient` of eight bands with hard stops, `color-mix` steps between two new semantic tokens, `color.broadcast.day-top` (`blue.400`) and `color.broadcast.day-bottom` (`blue.800`).
+- FR1: `.day` in `extended-forecast.module.css` is a `linear-gradient` of eight bands with hard stops, `color-mix` steps between two new semantic tokens, `color.broadcast.day-top` (`blue.600`) and `color.broadcast.day-bottom` (`blue.800`).
 
 ## Success criteria
 
 - [ ] Each Extended Forecast day column is a light-to-deep blue gradient in hard-edged bands, not a smooth fade.
 - [ ] The band colors come from `--ws-*` tokens; `npm run verify` passes.
+- [ ] The yellow day names and white text hold 4.5:1 on every band.
 - [ ] **Runnable:** `npx vitest run test-utils/banded-days.test.ts` exits 0.

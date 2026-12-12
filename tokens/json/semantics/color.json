@@ -515,11 +515,11 @@
       },
       "day-top": {
         "$type": "color",
-        "$value": "{color.blue.400}",
+        "$value": "{color.blue.600}",
         "$extensions": {
           "mode": {
-            "light": "{color.blue.400}",
-            "dark": "{color.blue.400}"
+            "light": "{color.blue.600}",
+            "dark": "{color.blue.600}"
           }
         }
       },

@@ -65,4 +65,5 @@
 
 .detail {
   font-size: var(--ws-font-size-xl);
+  overflow-wrap: anywhere;
 }

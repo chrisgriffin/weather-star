@@ -20,6 +20,9 @@ const API = "https://api.weather.gov"
 
 type Fetch = typeof fetch
 
+/** How many of the nearest stations to try before giving up. */
+const STATIONS_TRIED = 3
+
 /** What the Current Conditions screen shows, in US units. */
 export interface CurrentConditions {
   /** The forecast point's nearest place, "Atlanta, GA". */
@@ -45,8 +48,11 @@ export interface CurrentConditions {
   pressure: number | null
   /** miles */
   visibility: number | null
-  /** Feet to the lowest broken or overcast layer; null when unlimited. */
-  ceiling: number | null
+  /**
+   * Feet to the lowest broken or overcast layer, "unlimited" when there is
+   * none, and null when the station reports no sky at all.
+   */
+  ceiling: number | "unlimited" | null
   /** The heat index or the wind chill, whichever the station reports. */
   feelsLike: { label: "Heat Index" | "Wind Chill"; value: number } | null
 }
@@ -102,19 +108,22 @@ async function getJson<T>(url: string, fetchImpl: Fetch): Promise<T> {
   })
   if (!response.ok)
     throw new NwsError(
-      `The weather service answered ${response.status} for ${url}`,
+      `The weather service answered ${response.status}`,
       response.status,
     )
   return (await response.json()) as T
 }
 
-/** Feet to the lowest broken, overcast or obscured layer, or null. */
-function ceilingOf(layers: CloudLayer[] | null | undefined): number | null {
-  const bases = (layers ?? [])
+/** Feet to the lowest broken, overcast or obscured layer. */
+function ceilingOf(
+  layers: CloudLayer[] | null | undefined,
+): CurrentConditions["ceiling"] {
+  if (!layers?.length) return null
+  const bases = layers
     .filter(l => ["BKN", "OVC", "VV"].includes(l.amount ?? ""))
     .map(l => toFeet(l.base))
     .filter((f): f is number => f !== null)
-  return bases.length ? Math.min(...bases) : null
+  return bases.length ? Math.min(...bases) : "unlimited"
 }
 
 function feelsLikeOf(
@@ -141,12 +150,30 @@ export async function loadCurrentConditions(
     point.properties.observationStations,
     fetchImpl,
   )
-  const station = stations.features[0]?.properties
-  if (!station) throw new NwsError("No observation station near this point")
-  const { properties: o } = await getJson<ObservationResponse>(
-    `${API}/stations/${station.stationIdentifier}/observations/latest`,
-    fetchImpl,
-  )
+  const nearest = stations.features.slice(0, STATIONS_TRIED)
+  if (!nearest.length)
+    throw new NwsError("No observation station near this point")
+  // A station can be offline; the next nearest usually is not.
+  let failure: unknown
+  for (const { properties: station } of nearest) {
+    try {
+      const { properties: o } = await getJson<ObservationResponse>(
+        `${API}/stations/${station.stationIdentifier}/observations/latest`,
+        fetchImpl,
+      )
+      return toConditions(point, station, o)
+    } catch (error) {
+      failure = error
+    }
+  }
+  throw failure
+}
+
+function toConditions(
+  point: PointResponse,
+  station: StationsResponse["features"][number]["properties"],
+  o: ObservationResponse["properties"],
+): CurrentConditions {
   const near = point.properties.relativeLocation?.properties
   return {
     place: [near?.city, near?.state].filter(Boolean).join(", ") || station.name,

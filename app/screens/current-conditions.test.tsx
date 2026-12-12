@@ -36,7 +36,7 @@ describe("CurrentConditionsPanel", () => {
         state={ready({
           windSpeed: 0,
           windGust: 18,
-          ceiling: null,
+          ceiling: "unlimited",
           temperature: null,
           description: null,
           feelsLike: null,

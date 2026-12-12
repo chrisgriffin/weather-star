@@ -13,8 +13,11 @@ function wind({ windDirection, windSpeed }: CurrentConditions) {
   return [windDirection, windSpeed].filter(v => v !== null).join(" ")
 }
 
-const ceiling = (feet: number | null) =>
-  feet === null ? "Unlimited" : `${feet.toLocaleString("en-US")} ft.`
+const ceiling = (feet: CurrentConditions["ceiling"]) => {
+  if (feet === null) return MISSING
+  if (feet === "unlimited") return "Unlimited"
+  return `${feet.toLocaleString("en-US")} ft.`
+}
 
 const visibility = (miles: number | null) =>
   miles === null ? MISSING : `${miles} mi.`

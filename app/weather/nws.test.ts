@@ -51,7 +51,7 @@ describe("loadCurrentConditions", () => {
     )
   })
 
-  test("missing readings stay null, and clear skies mean no ceiling", async () => {
+  test("missing readings stay null, and clear skies mean an unlimited ceiling", async () => {
     const sparse = {
       properties: {
         ...observationResponse.properties,
@@ -70,9 +70,36 @@ describe("loadCurrentConditions", () => {
     expect(result).toMatchObject({
       description: null,
       temperature: null,
-      ceiling: null,
+      ceiling: "unlimited",
       feelsLike: null,
     })
+  })
+
+  test("a station with no cloud layers reports no ceiling, not an unlimited one (#44)", async () => {
+    const noSky = {
+      properties: { ...observationResponse.properties, cloudLayers: [] },
+    }
+    const result = await loadCurrentConditions(
+      atlanta,
+      fakeNwsFetch({ observation: new Response(JSON.stringify(noSky)) }),
+    )
+    expect(result.ceiling).toBeNull()
+  })
+
+  test("an offline nearest station falls through to the next (#44)", async () => {
+    const two = {
+      features: [
+        { properties: { stationIdentifier: "KOFF", name: "Offline" } },
+        ...stationsResponse.features,
+      ],
+    }
+    const base = fakeNwsFetch({ stations: new Response(JSON.stringify(two)) })
+    const fetchImpl: typeof fetch = (input, init) =>
+      String(input).includes("/KOFF/")
+        ? Promise.resolve(new Response("{}", { status: 404 }))
+        : base(input, init)
+    const result = await loadCurrentConditions(atlanta, fetchImpl)
+    expect(result.station).toBe(stationsResponse.features[0].properties.name)
   })
 
   test("the heat index wins over the wind chill, and the station names an unknown place", async () => {

@@ -1,9 +1,9 @@
-import { render, screen } from "@testing-library/react"
+import { act, fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { expect, test, vi } from "vitest"
 
 import { expectNoViolations } from "../test-utils/axe"
-import { LocationPicker } from "./location-picker"
+import { IDLE_MS, LocationPicker } from "./location-picker"
 
 const portland = {
   name: "Portland, Oregon",
@@ -76,4 +76,26 @@ test("has no accessibility violations, closed or open with matches", async () =>
   await user.type(screen.getByLabelText("City or ZIP"), "Portland{Enter}")
   await screen.findByRole("button", { name: "Portland, Oregon" })
   await expectNoViolations(document.body)
+})
+
+test("the opener steps out of the picture when idle and comes back on a move (#52)", () => {
+  vi.useFakeTimers()
+  try {
+    setup()
+    const box = screen.getByRole("button", {
+      name: "Change location",
+    }).parentElement!
+    expect(box).not.toHaveAttribute("data-idle")
+    act(() => vi.advanceTimersByTime(IDLE_MS))
+    expect(box).toHaveAttribute("data-idle")
+    fireEvent.pointerMove(window)
+    expect(box).not.toHaveAttribute("data-idle")
+    act(() => vi.advanceTimersByTime(IDLE_MS - 1))
+    expect(box).not.toHaveAttribute("data-idle")
+    fireEvent.keyDown(window, { key: "Tab" })
+    act(() => vi.advanceTimersByTime(IDLE_MS - 1))
+    expect(box).not.toHaveAttribute("data-idle")
+  } finally {
+    vi.useRealTimers()
+  }
 })

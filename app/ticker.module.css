@@ -1,0 +1,33 @@
+.line {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.window {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* Starts one bar's width to the right, so the text enters from the edge,
+   and ends wholly off the left. The duration is set inline from the ad's
+   length, so every ad crawls at one speed. */
+.crawl {
+  display: inline-block;
+  padding-inline-start: 100%;
+  animation-name: crawl;
+  animation-timing-function: var(--ws-easing-crawl);
+  animation-fill-mode: both;
+}
+
+@keyframes crawl {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-100%);
+  }
+}

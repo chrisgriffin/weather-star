@@ -57,7 +57,8 @@ test("the arrow keys walk the cycle: local forecast, extended, travel (#47)", as
     expect(heading()).toMatch(/^Travel Forecast For /)
   })
   expect(screen.getByRole("row", { name: /Boston/ })).toBeInTheDocument()
-  expect(screen.getByText(/^Humidity: 46%/)).toBeInTheDocument()
+  // The bar runs on its own clock, under every screen (#52).
+  expect(screen.getByText("Conditions at Atlanta, GA")).toBeInTheDocument()
 })
 
 test("a place chosen in the picker loads there and is kept for the next visit (#47)", async () => {

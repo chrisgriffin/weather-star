@@ -17,6 +17,32 @@ export interface LocationPickerProps {
  * The control that sets the place the screens are for: a city or ZIP to
  * search, the US places that match, and the browser's own position.
  */
+/** How long the opener stays after the pointer or a key last moved. */
+export const IDLE_MS = 3000
+
+/**
+ * False once the viewer has left the pointer and keys alone for `idleMs`, so
+ * the opener can step out of the picture; any move brings it back.
+ */
+function useAwake(idleMs: number) {
+  const [awake, setAwake] = useState(true)
+  useEffect(() => {
+    let timer = setTimeout(() => setAwake(false), idleMs)
+    const wake = () => {
+      setAwake(true)
+      clearTimeout(timer)
+      timer = setTimeout(() => setAwake(false), idleMs)
+    }
+    const events = ["pointermove", "pointerdown", "keydown"] as const
+    events.forEach(type => window.addEventListener(type, wake))
+    return () => {
+      clearTimeout(timer)
+      events.forEach(type => window.removeEventListener(type, wake))
+    }
+  }, [idleMs])
+  return awake
+}
+
 export function LocationPicker({
   onChoose,
   onAskBrowser,
@@ -30,6 +56,7 @@ export function LocationPicker({
   const input = useRef<HTMLInputElement>(null)
   const wasOpen = useRef(false)
   const opener = useRef<HTMLDivElement>(null)
+  const awake = useAwake(IDLE_MS)
 
   // Focus moves into the picker when it opens and back to its opener after.
   useEffect(() => {
@@ -70,7 +97,11 @@ export function LocationPicker({
 
   if (!open)
     return (
-      <div className={styles.opener} ref={opener}>
+      <div
+        className={styles.opener}
+        data-idle={awake ? undefined : ""}
+        ref={opener}
+      >
         <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
           Change location
         </Button>

@@ -10,6 +10,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  vi.restoreAllMocks()
   vi.unstubAllGlobals()
   vi.useRealTimers()
   localStorage.clear()
@@ -96,6 +97,15 @@ test("a place chosen in the picker loads there and is kept for the next visit (#
   expect(JSON.parse(localStorage.getItem("weather-star:place")!)).toMatchObject(
     { name: "Portland, Oregon" },
   )
+})
+
+test("blocked site data still shows the screens (#48)", async () => {
+  vi.spyOn(window, "localStorage", "get").mockImplementation(() => {
+    throw new DOMException("The operation is insecure.", "SecurityError")
+  })
+  render(<App />)
+  expect(heading()).toBe("Current Conditions")
+  expect(await screen.findByText("54°")).toBeInTheDocument()
 })
 
 test("a failed fetch says so on the panel", async () => {

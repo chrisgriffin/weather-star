@@ -65,6 +65,18 @@ export function locationFromBrowser(
   })
 }
 
+/**
+ * The window's local storage, or undefined where the browser blocks it: with
+ * site data blocked, or in a sandboxed frame, reading the property throws.
+ */
+export function browserStorage(win: Window = window): Storage | undefined {
+  try {
+    return win.localStorage
+  } catch {
+    return undefined
+  }
+}
+
 const SAVED_KEY = "weather-star:place"
 
 /** The place the viewer chose on an earlier visit, or null. */

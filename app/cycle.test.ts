@@ -50,3 +50,35 @@ test("a page count that shrinks never points past the end, and one page holds", 
   act(() => vi.advanceTimersByTime(5000))
   expect(result.current).toBe(0)
 })
+
+test("an arrow key a field, a dialog or the browser is using never steps (#48)", () => {
+  const { result } = renderHook(() => useCycle(4, 1000))
+  const field = document.createElement("input")
+  const dialog = document.createElement("div")
+  dialog.setAttribute("role", "dialog")
+  const button = document.createElement("button")
+  dialog.append(button)
+  document.body.append(field, dialog)
+  const from = (target: Element, init: KeyboardEventInit) =>
+    act(() => {
+      target.dispatchEvent(
+        new KeyboardEvent("keydown", { bubbles: true, ...init }),
+      )
+    })
+
+  from(field, { key: "ArrowRight" })
+  from(button, { key: "ArrowRight" })
+  from(document.body, { key: "ArrowRight", altKey: true })
+  from(document.body, { key: "ArrowRight", metaKey: true })
+  from(document.body, { key: "ArrowRight", shiftKey: true })
+  from(document.body, { key: "ArrowRight", ctrlKey: true })
+  expect(result.current).toBe(0)
+  // The wait was never restarted either: the page moves on time.
+  act(() => vi.advanceTimersByTime(1000))
+  expect(result.current).toBe(1)
+  // A bare arrow anywhere else still steps.
+  from(document.body, { key: "ArrowRight" })
+  expect(result.current).toBe(2)
+  field.remove()
+  dialog.remove()
+})

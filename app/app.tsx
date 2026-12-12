@@ -11,7 +11,7 @@ import { Status } from "./screens/status"
 import { TravelForecastPanel } from "./screens/travel-forecast"
 import { Stage } from "./stage"
 import { extendedDays, loadForecast, loadTravel } from "./weather/forecast"
-import { DEFAULT_LOCATION } from "./weather/location"
+import { browserStorage, DEFAULT_LOCATION } from "./weather/location"
 import { type CurrentConditions, loadCurrentConditions } from "./weather/nws"
 import { useLoad } from "./weather/use-load"
 import { useLocation } from "./weather/use-location"
@@ -60,7 +60,7 @@ const weekday = (timeZone: string | null | undefined) =>
 export function App() {
   const place = useLocation(
     window.location.search,
-    window.localStorage,
+    browserStorage(),
     navigator.geolocation,
   )
   const current = useLoad(place.location, loadCurrentConditions)

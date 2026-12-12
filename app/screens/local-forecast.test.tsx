@@ -7,6 +7,7 @@ import { LocalForecastPanel } from "./local-forecast"
 
 const tonight: Period = {
   name: "Tonight",
+  startTime: "2026-12-12T18:00:00-05:00",
   isDaytime: false,
   temperature: 41,
   shortForecast: "Mostly Cloudy",

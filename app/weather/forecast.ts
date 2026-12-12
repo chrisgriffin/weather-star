@@ -17,6 +17,8 @@ import {
 /** One forecast period: "Tonight", "Sunday", "Sunday Night". */
 export interface Period {
   name: string
+  /** ISO 8601 in the point's own offset: "2026-12-13T06:00:00-05:00" */
+  startTime: string
   isDaytime: boolean
   /** °F */
   temperature: number
@@ -58,6 +60,7 @@ interface ForecastResponse {
   properties: {
     periods: {
       name: string
+      startTime: string
       isDaytime: boolean
       temperature: number
       temperatureUnit?: string
@@ -88,6 +91,7 @@ async function periodsAt(
     place: placeOf(point),
     periods: properties.periods.map(p => ({
       name: p.name,
+      startTime: p.startTime,
       isDaytime: p.isDaytime,
       temperature: fahrenheit(p.temperature, p.temperatureUnit),
       shortForecast: p.shortForecast,
@@ -126,17 +130,28 @@ export async function loadForecast(
   return { place, periods, alerts }
 }
 
+/** The period's calendar date where the point is: "2026-12-13". */
+const dateOf = (period: Period) => period.startTime.slice(0, 10)
+
+/** "SUN", from the period's own date, whatever the period is named. */
+const weekdayOf = (period: Period) =>
+  new Date(`${dateOf(period)}T12:00:00Z`)
+    .toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" })
+    .toUpperCase()
+
 /**
  * The three days after today: each daytime period with the night after it.
- * Today is skipped, as the screens it recalls did, since Local Forecast has it.
+ * Today is the first period's date (after midnight, "Overnight" starts it), and
+ * is skipped, as the screens it recalls did, since Local Forecast has it.
  */
 export function extendedDays(periods: Period[], count = 3): ForecastDay[] {
+  const today = periods[0] && dateOf(periods[0])
   const days: ForecastDay[] = []
   periods.forEach((period, i) => {
-    if (!period.isDaytime || i === 0) return
+    if (!period.isDaytime || dateOf(period) === today) return
     const night = periods[i + 1]
     days.push({
-      name: period.name.slice(0, 3).toUpperCase(),
+      name: weekdayOf(period),
       sky: period.sky,
       shortForecast: period.shortForecast,
       high: period.temperature,

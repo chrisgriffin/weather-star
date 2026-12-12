@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 
 import {
   DEFAULT_LOCATION,
@@ -17,7 +17,10 @@ export interface LocationState {
   source: LocationSource
   /** Keeps `place` for the next visit and shows it now. */
   choose: (place: Place) => void
-  /** Forgets the chosen place and asks the browser; false if it would not say. */
+  /**
+   * Forgets the chosen place and asks the browser; false if it would not say.
+   * A place chosen while the browser was still deciding stands over its answer.
+   */
   askBrowser: () => Promise<boolean>
 }
 
@@ -41,6 +44,8 @@ export function useLocation(
   geolocation: Geolocation | undefined,
 ): LocationState {
   const [state, setState] = useState(() => initial(search, storage))
+  /** Counts the viewer's choices, so a browser answer can tell it came late. */
+  const choices = useRef(0)
 
   useEffect(() => {
     if (state.source !== "default" || !geolocation) return
@@ -74,6 +79,7 @@ export function useLocation(
 
   const choose = useCallback(
     (place: Place) => {
+      choices.current += 1
       savePlace(storage, place)
       setState({ location: place, source: "saved" })
     },
@@ -81,7 +87,10 @@ export function useLocation(
   )
 
   const askBrowser = useCallback(async () => {
+    const asked = choices.current
     const location = await locationFromBrowser(geolocation)
+    // The viewer chose a place while the browser decided: that choice stands.
+    if (choices.current !== asked) return true
     if (!location) return false
     savePlace(storage, null)
     setState({ location, source: "browser" })

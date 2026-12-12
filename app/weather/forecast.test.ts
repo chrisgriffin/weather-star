@@ -18,6 +18,7 @@ describe("loadForecast (#47)", () => {
     expect(forecast.periods).toHaveLength(8)
     expect(forecast.periods[0]).toEqual({
       name: "Today",
+      startTime: "2026-12-12T06:00:00-05:00",
       isDaytime: true,
       temperature: 57,
       shortForecast: "Partly Sunny",
@@ -53,12 +54,16 @@ describe("loadForecast (#47)", () => {
 })
 
 describe("extendedDays (#47)", () => {
+  /** A period starting on December `day`, 2026 (the 12th is a Saturday). */
   const p = (
     name: string,
     isDaytime: boolean,
     temperature: number,
+    day: number,
+    hour = isDaytime ? 6 : 18,
   ): Period => ({
     name,
+    startTime: `2026-12-${day}T${String(hour).padStart(2, "0")}:00:00-05:00`,
     isDaytime,
     temperature,
     shortForecast: name,
@@ -68,15 +73,15 @@ describe("extendedDays (#47)", () => {
 
   test("the three days after today, each with the night after it", () => {
     const days = extendedDays([
-      p("Today", true, 57),
-      p("Tonight", false, 41),
-      p("Sunday", true, 60),
-      p("Sunday Night", false, 54),
-      p("Monday", true, 48),
-      p("Monday Night", false, 30),
-      p("Tuesday", true, 45),
-      p("Tuesday Night", false, 28),
-      p("Wednesday", true, 50),
+      p("Today", true, 57, 12),
+      p("Tonight", false, 41, 12),
+      p("Sunday", true, 60, 13),
+      p("Sunday Night", false, 54, 13),
+      p("Monday", true, 48, 14),
+      p("Monday Night", false, 30, 14),
+      p("Tuesday", true, 45, 15),
+      p("Tuesday Night", false, 28, 15),
+      p("Wednesday", true, 50, 16),
     ])
     expect(days.map(d => [d.name, d.low, d.high])).toEqual([
       ["SUN", 54, 60],
@@ -87,15 +92,42 @@ describe("extendedDays (#47)", () => {
 
   test("a forecast that starts at night, and one that ends on a day", () => {
     const days = extendedDays([
-      p("Tonight", false, 41),
-      p("Sunday", true, 60),
-      p("Sunday Night", false, 54),
-      p("Monday", true, 48),
+      p("Tonight", false, 41, 12),
+      p("Sunday", true, 60, 13),
+      p("Sunday Night", false, 54, 13),
+      p("Monday", true, 48, 14),
     ])
     expect(days.map(d => [d.name, d.low, d.high])).toEqual([
       ["SUN", 54, 60],
       ["MON", null, 48],
     ])
+  })
+
+  test("after midnight, today's daytime period is still skipped (#48)", () => {
+    const days = extendedDays([
+      p("Overnight", false, 38, 12, 2),
+      p("Saturday", true, 57, 12),
+      p("Saturday Night", false, 41, 12),
+      p("Sunday", true, 60, 13),
+      p("Sunday Night", false, 54, 13),
+      p("Monday", true, 48, 14),
+      p("Monday Night", false, 30, 14),
+      p("Tuesday", true, 45, 15),
+    ])
+    expect(days.map(d => d.name)).toEqual(["SUN", "MON", "TUE"])
+  })
+
+  test("a holiday period is labelled with its weekday, not its name (#48)", () => {
+    const days = extendedDays([
+      p("Today", true, 50, 23),
+      p("Tonight", false, 35, 23),
+      p("Christmas Eve", true, 52, 24),
+      p("Christmas Eve Night", false, 36, 24),
+      p("Christmas Day", true, 49, 25),
+      p("Christmas Night", false, 33, 25),
+      p("Saturday", true, 47, 26),
+    ])
+    expect(days.map(d => d.name)).toEqual(["THU", "FRI", "SAT"])
   })
 })
 

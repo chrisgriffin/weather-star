@@ -91,3 +91,24 @@ test("asking the browser forgets the saved place", async () => {
   expect(result.current.source).toBe("browser")
   expect(localStorage.getItem("weather-star:place")).toBeNull()
 })
+
+test("a place chosen while the browser decides stands over its late answer (#48)", async () => {
+  const { geolocation, respond } = browser()
+  const { result } = renderHook(() =>
+    useLocation("?lat=1&lon=2", localStorage, geolocation),
+  )
+  let asked: Promise<boolean> = Promise.resolve(false)
+  act(() => {
+    asked = result.current.askBrowser()
+  })
+  act(() => result.current.choose(portland))
+  respond(40.7, -74)
+  await act(async () => {
+    expect(await asked).toBe(true)
+  })
+  expect(result.current.location).toEqual(portland)
+  expect(result.current.source).toBe("saved")
+  expect(JSON.parse(localStorage.getItem("weather-star:place")!)).toEqual(
+    portland,
+  )
+})

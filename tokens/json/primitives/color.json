@@ -333,6 +333,52 @@
           "alpha": 1
         }
       }
+    },
+    "slate": {
+      "400": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.475, 0.533, 0.62],
+          "alpha": 1
+        }
+      },
+      "700": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.235, 0.267, 0.314],
+          "alpha": 1
+        }
+      }
+    },
+    "sand": {
+      "100": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.882, 0.851, 0.78],
+          "alpha": 1
+        }
+      }
+    },
+    "brown": {
+      "500": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.549, 0.42, 0.29],
+          "alpha": 1
+        }
+      },
+      "700": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.361, 0.282, 0.2],
+          "alpha": 1
+        }
+      }
     }
   }
 }

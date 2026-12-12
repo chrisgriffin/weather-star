@@ -1,0 +1,106 @@
+/* Drawn at the 640 by 480 size of the frame, which the stage scales. */
+.card {
+  position: relative;
+  width: 640px;
+  height: 480px;
+  overflow: hidden;
+  background: var(--ws-color-broadcast-sky-top);
+  color: var(--ws-color-broadcast-text);
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.skyStop {
+  stop-color: var(--ws-color-broadcast-scene-sky);
+}
+
+.cloudStop {
+  stop-color: var(--ws-color-broadcast-scene-cloud);
+}
+
+.coolDarkStop {
+  stop-color: var(--ws-color-broadcast-sky-bottom);
+}
+
+.coolStop {
+  stop-color: var(--ws-color-broadcast-scene-arc-cool);
+}
+
+.clouds {
+  fill: var(--ws-color-broadcast-scene-cloud);
+}
+
+.ridge {
+  fill: var(--ws-color-broadcast-scene-ridge);
+}
+
+.ridgeShade {
+  fill: var(--ws-color-broadcast-scene-ridge-shade);
+}
+
+.water {
+  fill: var(--ws-color-broadcast-scene-water);
+}
+
+.warm {
+  fill: var(--ws-color-broadcast-scene-arc-warm);
+}
+
+/* The frame's logo box, larger, in the cool arc's corner. */
+.logo {
+  position: absolute;
+  inset: 48px 56px auto auto;
+  display: grid;
+  place-content: center;
+  box-sizing: border-box;
+  width: 144px;
+  height: 108px;
+  border: var(--ws-border-strong) solid var(--ws-color-broadcast-logo-edge);
+  border-radius: var(--ws-radius-lg);
+  background: var(--ws-color-broadcast-logo);
+  box-shadow: 3px 3px 0 var(--ws-color-broadcast-shadow);
+  font-family: var(--ws-font-family-broadcast);
+  font-size: var(--ws-font-size-3xl);
+  line-height: var(--ws-line-height-tight);
+  text-align: center;
+  text-shadow: 2px 2px 0 var(--ws-color-broadcast-shadow);
+  text-transform: uppercase;
+}
+
+.title {
+  position: absolute;
+  inset: 170px auto auto 84px;
+  display: grid;
+  margin: 0;
+  font-family: var(--ws-font-family-display);
+  font-size: var(--ws-font-size-7xl);
+  font-weight: var(--ws-font-weight-regular);
+  line-height: var(--ws-line-height-tight);
+  filter: drop-shadow(3px 4px 0 var(--ws-color-broadcast-shadow));
+}
+
+/* Silver: each line lit from the top, darker toward its foot. */
+.title > span {
+  background: linear-gradient(
+    to bottom,
+    var(--ws-color-broadcast-title-card-light) 30%,
+    var(--ws-color-broadcast-title-card-dark)
+  );
+  background-clip: text;
+  color: transparent;
+}
+
+/* Named for a screen reader, not shown. */
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

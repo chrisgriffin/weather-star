@@ -15,6 +15,10 @@
     "broadcast": {
       "$type": "fontFamily",
       "$value": "{font-family.pixel}"
+    },
+    "display": {
+      "$type": "fontFamily",
+      "$value": "{font-family.goudy}"
     }
   },
   "font-weight": {
@@ -75,6 +79,10 @@
     "6xl": {
       "$type": "dimension",
       "$value": "{font-size.64}"
+    },
+    "7xl": {
+      "$type": "dimension",
+      "$value": "{font-size.96}"
     }
   },
   "line-height": {

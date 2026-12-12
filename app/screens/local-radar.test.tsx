@@ -80,3 +80,25 @@ test("has no accessibility violations (#60)", async () => {
   const { container } = panel({ status: "ready", data: cities })
   await expectNoViolations(container)
 })
+
+test("keeps two same-named cities apart, each with its own label (#60)", () => {
+  const error = vi.spyOn(console, "error").mockImplementation(() => {})
+  panel({
+    status: "ready",
+    data: [
+      {
+        ...cities[1],
+        name: "Greenville",
+        location: { latitude: 34.85, longitude: -82.4 },
+      },
+      {
+        ...cities[1],
+        name: "Greenville",
+        location: { latitude: 35.61, longitude: -77.37 },
+      },
+    ],
+  })
+  expect(screen.getAllByText("Greenville")).toHaveLength(2)
+  expect(error).not.toHaveBeenCalled()
+  error.mockRestore()
+})

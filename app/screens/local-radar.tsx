@@ -105,7 +105,7 @@ export function LocalRadarPanel({
             const [x, y] = project(city.location)
             return (
               <li
-                key={city.name}
+                key={`${city.location.latitude},${city.location.longitude}`}
                 className={styles.city}
                 style={{ left: x, top: y }}
               >

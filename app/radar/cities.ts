@@ -20,17 +20,47 @@ export interface RadarCity {
   sky: { condition: Condition; night: boolean } | null
 }
 
-/** How far inside the map's edge a city must be, so its label fits. */
-const MARGIN = 28
-/** The least room between two labels' centers, across and down. */
-const GAP = { x: 130, y: 64 }
+/** The width of one character of a label's name: VT323 is monospaced at 0.4em, and labels are `--ws-font-size-xl`, 20px. */
+const CHAR = 8
+/** A label's size: the name's line over the reading's, whose 32px icon sets its height. */
+const LABEL = { height: 52, reading: 68 }
+/** The legend's box in the map's top right corner, `.legend` in `local-radar.module.css`. */
+export const LEGEND = {
+  left: MAP.width - 164,
+  right: MAP.width - 4,
+  top: 4,
+  bottom: 22,
+}
+/** The least room between a label and the map's edge, the legend or another label. */
+const ROOM = 4
 /** The most cities on one map. */
 export const MAX_CITIES = 7
 
+export interface Box {
+  left: number
+  right: number
+  top: number
+  bottom: number
+}
+
+/** The box the label of `name`, centered on (x, y), covers on the map. */
+export function labelBox(name: string, x: number, y: number): Box {
+  const half = Math.max(name.length * CHAR, LABEL.reading) / 2
+  const down = LABEL.height / 2
+  return { left: x - half, right: x + half, top: y - down, bottom: y + down }
+}
+
+/** Whether `a` and `b` come within `ROOM` of each other. */
+export const crowds = (a: Box, b: Box) =>
+  a.left < b.right + ROOM &&
+  b.left < a.right + ROOM &&
+  a.top < b.bottom + ROOM &&
+  b.top < a.bottom + ROOM
+
 /**
- * The cities to label on the map centered on `center`: the largest ones on
- * it, each far enough from those already taken that the labels never
- * overlap. `cities` is `us-cities.json`, built by
+ * The cities to label on the map centered on `center`: the largest ones
+ * whose whole label fits on it, clear of the legend and of the labels
+ * already taken. `cities` is `us-cities.json`, built by
  * `scripts/build-radar-cities.mjs`.
  */
 export function citiesOnMap(
@@ -38,19 +68,18 @@ export function citiesOnMap(
   cities: readonly KnownCity[] = US_CITIES,
 ): KnownCity[] {
   const { project } = projector(center)
-  const taken: [KnownCity, number, number][] = []
+  const taken: [KnownCity, Box][] = []
   for (const city of [...cities].sort((a, b) => b.population - a.population)) {
     if (taken.length === MAX_CITIES) break
-    const [x, y] = project(city)
+    const box = labelBox(city.name, ...project(city))
     const inside =
-      x >= MARGIN &&
-      x <= MAP.width - MARGIN &&
-      y >= MARGIN &&
-      y <= MAP.height - MARGIN
-    const clear = taken.every(
-      ([, tx, ty]) => Math.abs(tx - x) >= GAP.x || Math.abs(ty - y) >= GAP.y,
-    )
-    if (inside && clear) taken.push([city, x, y])
+      box.left >= ROOM &&
+      box.right <= MAP.width - ROOM &&
+      box.top >= ROOM &&
+      box.bottom <= MAP.height - ROOM
+    const clear =
+      !crowds(box, LEGEND) && taken.every(([, other]) => !crowds(box, other))
+    if (inside && clear) taken.push([city, box])
   }
   return taken.map(([city]) => city)
 }

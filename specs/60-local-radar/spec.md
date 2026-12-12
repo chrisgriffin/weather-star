@@ -14,7 +14,7 @@ The broadcasts' Local Radar screen showed a plain map of the region with the rad
 
 - FR1: `app/radar/map.ts` projects onto Web Mercator at zoom 7 for a 540 by 292 map, lists the covering tiles, and builds Iowa State NEXRAD (`nexrad-n0q-900913`) tile URLs for six frames, fifty minutes ago to now.
 - FR2: `app/radar/basemap.ts` draws the states near the view from `us-atlas` as land and border paths, loaded on demand.
-- FR3: `app/radar/cities.ts` picks up to seven cities from `us-cities.json`, largest first, inside the map's margin and never within 130 by 64 pixels of one already taken, and loads each one's latest observation; any without a temperature is dropped.
+- FR3: `app/radar/cities.ts` picks up to seven cities from `us-cities.json`, largest first, whose whole label (its name's width at 8 pixels a character, never narrower than its reading, by 52 pixels) sits inside the map, clear of the legend and of every label already taken, and loads each one's latest observation; any without a temperature is dropped.
 - FR4: `us-cities.json` is generated from `scripts/radar-city-names.txt` by `scripts/build-radar-cities.mjs` through Open-Meteo's geocoder, and committed.
 - FR5: `app/screens/local-radar.tsx` shows the map, loads every frame's tiles at once and shows one at a time (500 ms each, holding on now), labels the cities, and carries a Light to Heavy legend. Colors are tokens.
 

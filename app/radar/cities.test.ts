@@ -3,7 +3,10 @@ import { expect, test, vi } from "vitest"
 import { fakeNwsFetch, observationResponse } from "../weather/fixtures"
 import {
   citiesOnMap,
+  crowds,
   type KnownCity,
+  labelBox,
+  LEGEND,
   loadRadarCities,
   MAX_CITIES,
 } from "./cities"
@@ -33,19 +36,41 @@ test("never puts two labels on top of each other, nor off the map (#60)", () => 
     { latitude: 40.71, longitude: -74.0 },
     { latitude: 39.74, longitude: -104.99 },
   ]) {
-    const { project } = projector(center)
-    const spots = citiesOnMap(center).map(c => project(c))
-    expect(spots.length).toBeGreaterThan(2)
-    spots.forEach(([x, y], i) => {
-      expect(x).toBeGreaterThan(0)
-      expect(x).toBeLessThan(MAP.width)
-      expect(y).toBeGreaterThan(0)
-      expect(y).toBeLessThan(MAP.height)
-      spots.slice(i + 1).forEach(([ox, oy]) => {
-        expect(Math.abs(ox - x) >= 130 || Math.abs(oy - y) >= 64).toBe(true)
-      })
-    })
+    expect(citiesOnMap(center).length).toBeGreaterThan(2)
   }
+})
+
+test("keeps every label whole on the map, clear of the legend and the others, across the lower 48 (#60)", () => {
+  const center = { latitude: 34.6, longitude: -80.0 }
+  const names = citiesOnMap(center).map(c => c.name)
+  expect(names).not.toContain("Asheville")
+  expect(names.filter(n => n === "Greenville").length).toBeLessThanOrEqual(1)
+  for (let latitude = 25; latitude <= 49; latitude += 0.5) {
+    for (let longitude = -124.5; longitude <= -67; longitude += 0.5) {
+      const { project } = projector({ latitude, longitude })
+      const boxes = citiesOnMap({ latitude, longitude }).map(c =>
+        labelBox(c.name, ...project(c)),
+      )
+      boxes.forEach((box, i) => {
+        expect(box.left).toBeGreaterThanOrEqual(0)
+        expect(box.right).toBeLessThanOrEqual(MAP.width)
+        expect(box.top).toBeGreaterThanOrEqual(0)
+        expect(box.bottom).toBeLessThanOrEqual(MAP.height)
+        expect(crowds(box, LEGEND)).toBe(false)
+        boxes.slice(i + 1).forEach(other => {
+          expect(crowds(box, other)).toBe(false)
+        })
+      })
+    }
+  }
+})
+
+test("sizes a label by its name, never narrower than its reading (#60)", () => {
+  const short = labelBox("Rome", 100, 100)
+  const long = labelBox("Colorado Springs", 100, 100)
+  expect(short.right - short.left).toBe(68)
+  expect(long.right - long.left).toBe(128)
+  expect(long.bottom - long.top).toBe(52)
 })
 
 test("prefers the bigger of two crowded cities (#60)", () => {

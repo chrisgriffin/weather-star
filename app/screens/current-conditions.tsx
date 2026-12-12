@@ -1,6 +1,11 @@
+import {
+  CONDITION_LABELS,
+  ConditionIcon,
+} from "../../components/condition-icon"
 import type { CurrentConditions } from "../weather/nws"
-import type { ConditionsState } from "../weather/use-current-conditions"
+import type { LoadState } from "../weather/use-load"
 import styles from "./current-conditions.module.css"
+import { Status } from "./status"
 
 const MISSING = "N/A"
 
@@ -22,31 +27,43 @@ const ceiling = (feet: CurrentConditions["ceiling"]) => {
 const visibility = (miles: number | null) =>
   miles === null ? MISSING : `${miles} mi.`
 
-const pressure = (inches: number | null) =>
-  inches === null ? MISSING : inches.toFixed(2)
+const TREND_ARROWS = { rising: "↑", falling: "↓", steady: "" }
+
+const pressure = ({ pressure, pressureTrend }: CurrentConditions) =>
+  pressure === null
+    ? MISSING
+    : `${pressure.toFixed(2)}${pressureTrend ? TREND_ARROWS[pressureTrend] : ""}`
+
+/** The station's own words for the sky, else the icon's. */
+const sky = ({ description, sky }: CurrentConditions) =>
+  description ??
+  (sky ? CONDITION_LABELS[sky.condition][sky.night ? 1 : 0] : MISSING)
 
 const humidity = (percent: number | null) =>
   percent === null ? MISSING : `${percent}%`
 
 /** The Current Conditions screen's content, for the broadcast frame's panel. */
-export function CurrentConditionsPanel({ state }: { state: ConditionsState }) {
-  if (state.status === "loading")
-    return <p className={styles.message}>Getting the latest observation…</p>
-  if (state.status === "error")
+export function CurrentConditionsPanel({
+  state,
+}: {
+  state: LoadState<CurrentConditions>
+}) {
+  if (state.status !== "ready")
     return (
-      <div className={styles.message} role="alert">
-        <p>Conditions unavailable</p>
-        <p className={styles.detail}>{state.message}</p>
-      </div>
+      <Status
+        state={state}
+        loading="Getting the latest observation…"
+        unavailable="Conditions unavailable"
+      />
     )
 
-  const c = state.conditions
+  const c = state.data
   const rows: [string, string][] = [
     ["Humidity", humidity(c.humidity)],
     ["Dewpoint", degrees(c.dewpoint)],
     ["Ceiling", ceiling(c.ceiling)],
     ["Visibility", visibility(c.visibility)],
-    ["Pressure", pressure(c.pressure)],
+    ["Pressure", pressure(c)],
   ]
   if (c.feelsLike) rows.push([c.feelsLike.label, degrees(c.feelsLike.value)])
 
@@ -54,7 +71,15 @@ export function CurrentConditionsPanel({ state }: { state: ConditionsState }) {
     <div className={styles.conditions}>
       <div className={styles.now}>
         <p className={styles.temperature}>{degrees(c.temperature)}</p>
-        <p>{c.description ?? MISSING}</p>
+        <p>{sky(c)}</p>
+        {c.sky && (
+          <ConditionIcon
+            className={styles.icon}
+            condition={c.sky.condition}
+            night={c.sky.night}
+            aria-hidden="true"
+          />
+        )}
         <p>Wind: {wind(c)}</p>
         {c.windGust !== null && <p>Gusts to {c.windGust}</p>}
       </div>

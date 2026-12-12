@@ -1,10 +1,11 @@
 import { describe, expect, test, vi } from "vitest"
 
 import {
-  DEFAULT_LOCATION,
   locationFromBrowser,
   locationFromQuery,
-  resolveLocation,
+  savedPlace,
+  savePlace,
+  searchPlaces,
 } from "./location"
 
 const position = (latitude: number, longitude: number) =>
@@ -64,19 +65,82 @@ describe("locationFromBrowser", () => {
   })
 })
 
-describe("resolveLocation", () => {
-  test("the address wins without asking the browser", async () => {
-    const geo = geolocation(ok => ok(position(40.7, -74)))
-    await expect(resolveLocation("?lat=1&lon=2", geo)).resolves.toEqual({
-      latitude: 1,
-      longitude: 2,
-    })
-    expect(geo.getCurrentPosition).not.toHaveBeenCalled()
+describe("savedPlace and savePlace (#47)", () => {
+  const portland = {
+    name: "Portland, Oregon",
+    latitude: 45.52,
+    longitude: -122.68,
+  }
+
+  test("a saved place comes back on the next visit, and null forgets it", () => {
+    savePlace(localStorage, portland)
+    expect(savedPlace(localStorage)).toEqual(portland)
+    savePlace(localStorage, null)
+    expect(savedPlace(localStorage)).toBeNull()
   })
 
-  test("falls back to the default when nothing else answers", async () => {
-    await expect(resolveLocation("", undefined)).resolves.toEqual(
-      DEFAULT_LOCATION,
+  test("junk, a place off the globe and a storage that throws all read as none", () => {
+    localStorage.setItem("weather-star:place", "{not json")
+    expect(savedPlace(localStorage)).toBeNull()
+    localStorage.setItem(
+      "weather-star:place",
+      JSON.stringify({ ...portland, latitude: 200 }),
+    )
+    expect(savedPlace(localStorage)).toBeNull()
+    const broken = {
+      getItem: () => {
+        throw new Error("blocked")
+      },
+      setItem: () => {
+        throw new Error("blocked")
+      },
+    } as unknown as Storage
+    expect(savedPlace(broken)).toBeNull()
+    expect(() => savePlace(broken, portland)).not.toThrow()
+    localStorage.clear()
+  })
+})
+
+describe("searchPlaces (#47)", () => {
+  const answer = (body: unknown, status = 200) =>
+    vi.fn<typeof fetch>(
+      async () => new Response(JSON.stringify(body), { status }),
+    )
+
+  test("asks the geocoder for US places and names each with its state", async () => {
+    const fetchImpl = answer({
+      results: [
+        {
+          name: "Portland",
+          admin1: "Oregon",
+          latitude: 45.52,
+          longitude: -122.68,
+        },
+        {
+          name: "Portland",
+          admin1: "Maine",
+          latitude: 43.66,
+          longitude: -70.26,
+        },
+      ],
+    })
+    await expect(searchPlaces(" Portland ", fetchImpl)).resolves.toEqual([
+      { name: "Portland, Oregon", latitude: 45.52, longitude: -122.68 },
+      { name: "Portland, Maine", latitude: 43.66, longitude: -70.26 },
+    ])
+    const url = new URL(String(fetchImpl.mock.calls[0][0]))
+    expect(url.origin).toBe("https://geocoding-api.open-meteo.com")
+    expect(url.searchParams.get("name")).toBe("Portland")
+    expect(url.searchParams.get("countryCode")).toBe("US")
+  })
+
+  test("no match is an empty list, a blank query asks nothing, and a failure says so", async () => {
+    await expect(searchPlaces("Nowhere", answer({}))).resolves.toEqual([])
+    const unused = answer({})
+    await expect(searchPlaces("  ", unused)).resolves.toEqual([])
+    expect(unused).not.toHaveBeenCalled()
+    await expect(searchPlaces("Portland", answer({}, 500))).rejects.toThrow(
+      "500",
     )
   })
 })

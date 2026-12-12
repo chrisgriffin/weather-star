@@ -126,4 +126,134 @@ describe("loadCurrentConditions", () => {
     expect(result.place).toBe(stationsResponse.features[0].properties.name)
     expect(result.timeZone).toBeNull()
   })
+
+  const withObservation = (properties: Record<string, unknown>) =>
+    loadCurrentConditions(
+      atlanta,
+      fakeNwsFetch({
+        observation: new Response(
+          JSON.stringify({
+            properties: { ...observationResponse.properties, ...properties },
+          }),
+        ),
+      }),
+    )
+
+  const icon = (path: string) =>
+    `https://api.weather.gov/icons/land/${path}?size=medium`
+
+  test.each([
+    ["night/skc", { condition: "clear", night: true }],
+    ["day/few", { condition: "clear", night: false }],
+    ["day/bkn", { condition: "partly-cloudy", night: false }],
+    ["night/ovc", { condition: "cloudy", night: true }],
+    ["day/rain_showers,40", { condition: "rain", night: false }],
+    ["day/rain_snow", { condition: "snow", night: false }],
+    ["night/tsra_hi,20", { condition: "thunderstorm", night: true }],
+    ["day/fog", { condition: "fog", night: false }],
+  ])("the icon %s draws %o (#45)", async (path, sky) => {
+    expect((await withObservation({ icon: icon(path) })).sky).toEqual(sky)
+  })
+
+  test("with no icon, the densest cloud layer gives the sky, and the local hour the night (#45)", async () => {
+    const result = await withObservation({
+      icon: null,
+      // 04:52 UTC is 11:52 PM in Atlanta.
+      timestamp: "2026-12-12T04:52:00+00:00",
+      cloudLayers: [
+        { base: { unitCode: "wmoUnit:m", value: 1220 }, amount: "FEW" },
+        { base: { unitCode: "wmoUnit:m", value: 3000 }, amount: "OVC" },
+      ],
+    })
+    expect(result.sky).toEqual({ condition: "cloudy", night: true })
+  })
+
+  test("with no icon and no cloud layers there is no sky to draw (#45)", async () => {
+    expect((await withObservation({ icon: null, cloudLayers: [] })).sky).toBe(
+      null,
+    )
+  })
+
+  const withOlderPressure = (
+    pa: number | null,
+    timestamp = "2026-12-12T12:52:00+00:00",
+  ) =>
+    loadCurrentConditions(
+      atlanta,
+      fakeNwsFetch({
+        older: new Response(
+          JSON.stringify({
+            features: [
+              {
+                properties: {
+                  barometricPressure: { unitCode: "wmoUnit:Pa", value: pa },
+                  timestamp,
+                },
+              },
+            ],
+          }),
+        ),
+      }),
+    )
+
+  test("asks for a reading in the hour before three hours ago (#45)", async () => {
+    const fetchSpy = vi.fn(fakeNwsFetch())
+    await loadCurrentConditions(atlanta, fetchSpy)
+    expect(fetchSpy.mock.calls.map(([url]) => String(url))).toContain(
+      "https://api.weather.gov/stations/KATL/observations?start=2026-12-12T11:52:00.000Z&end=2026-12-12T12:52:00.000Z&limit=1",
+    )
+  })
+
+  test.each([
+    [101700, "rising"],
+    [101950, "steady"],
+    [102100, "falling"],
+    [null, null],
+  ])("an older pressure of %s Pa reads as %s (#45)", async (pa, trend) => {
+    expect((await withOlderPressure(pa)).pressureTrend).toBe(trend)
+  })
+
+  // The latest reads 30.10 inHg (101930 Pa); these older ones read 30.08,
+  // 30.07, 30.12 and 30.13 once rounded, as the screen shows them.
+  test.each([
+    [101860, "steady"],
+    [101830, "rising"],
+    [102000, "steady"],
+    [102030, "falling"],
+  ])(
+    "a move of exactly 0.02 inHg is steady; more is a trend: %s Pa reads as %s (#45)",
+    async (pa, trend) => {
+      expect((await withOlderPressure(pa)).pressureTrend).toBe(trend)
+    },
+  )
+
+  test.each([
+    ["2026-12-11T09:52:00+00:00", "a day older"],
+    ["2026-12-12T11:51:00+00:00", "a minute before the window"],
+    ["2026-12-12T15:00:00+00:00", "newer than the window"],
+    ["", "no timestamp"],
+  ])(
+    "an older reading at %s (%s) leaves the trend out (#45)",
+    async timestamp => {
+      expect(
+        (await withOlderPressure(101700, timestamp)).pressureTrend,
+      ).toBeNull()
+    },
+  )
+
+  test("a reading at the start of the window still counts (#45)", async () => {
+    expect(
+      (await withOlderPressure(101700, "2026-12-12T11:52:00+00:00"))
+        .pressureTrend,
+    ).toBe("rising")
+  })
+
+  test("a failed older reading leaves the trend out, not the conditions (#45)", async () => {
+    const result = await loadCurrentConditions(
+      atlanta,
+      fakeNwsFetch({ older: new Response("down", { status: 503 }) }),
+    )
+    expect(result.pressureTrend).toBeNull()
+    expect(result.temperature).toBe(currentConditions.temperature)
+  })
 })

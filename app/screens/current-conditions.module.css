@@ -17,8 +17,14 @@
   text-align: center;
 }
 
+/* The words above already name the sky, so the icon is a picture only. */
+.icon {
+  width: 96px;
+  height: 96px;
+}
+
 .temperature {
-  font-size: var(--ws-font-size-6xl);
+  font-size: var(--ws-font-size-5xl);
 }
 
 .readings {
@@ -36,7 +42,7 @@
 
 .list {
   display: grid;
-  gap: var(--ws-stack-xs);
+  gap: var(--ws-stack-sm);
   margin: 0;
 }
 
@@ -48,22 +54,4 @@
 
 .value {
   margin: 0;
-}
-
-.message {
-  display: grid;
-  place-content: center;
-  gap: var(--ws-stack-sm);
-  height: 100%;
-  margin: 0;
-  text-align: center;
-}
-
-.message p {
-  margin: 0;
-}
-
-.detail {
-  font-size: var(--ws-font-size-xl);
-  overflow-wrap: anywhere;
 }

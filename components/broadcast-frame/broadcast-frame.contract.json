@@ -3,7 +3,7 @@
   "id": "broadcast-frame",
   "title": "BroadcastFrame",
   "status": "published",
-  "_comment": "The fixed 640 by 480 frame every forecast screen shares. Its two gradients (the backdrop and the header band) bind tokens inside a linear-gradient(), which a style binding cannot express, so they live in the stylesheet only and Stylelint holds them to the --ws-* tier.",
+  "_comment": "The fixed 640 by 480 frame every forecast screen shares. Its gradients (the backdrop and the header band), the panel's bevel (a different color on each side) and its drop shadow are things a style binding cannot express, so they live in the stylesheet only and Stylelint holds them to the --ws-* tier.",
   "sources": {
     "code": {
       "path": "components/broadcast-frame/broadcast-frame.tsx",
@@ -11,6 +11,10 @@
     }
   },
   "props": {
+    "logo": {
+      "type": "slot",
+      "required": false
+    },
     "title": {
       "type": "string"
     },
@@ -42,7 +46,7 @@
       "type": "container",
       "element": "header",
       "codeClass": "header",
-      "children": ["title", "clock"]
+      "children": ["logo", "title", "clock"]
     },
     "title": {
       "type": "container",
@@ -87,6 +91,14 @@
       "content": {
         "$prop": "ticker"
       }
+    },
+    "logo": {
+      "type": "container",
+      "element": "div",
+      "codeClass": "logo",
+      "content": {
+        "$prop": "logo"
+      }
     }
   },
   "styles": {
@@ -99,7 +111,7 @@
           "token": "font-family.broadcast"
         },
         "fontSize": {
-          "token": "font-size.3xl"
+          "token": "font-size.2xl"
         },
         "lineHeight": {
           "token": "line-height.tight"
@@ -118,13 +130,40 @@
         }
       }
     },
+    "logo": {
+      "base": {
+        "background": {
+          "token": "color.broadcast.logo"
+        },
+        "borderRadius": {
+          "token": "radius.lg"
+        },
+        "border": {
+          "width": {
+            "token": "border.strong"
+          },
+          "color": {
+            "token": "color.broadcast.logo-edge"
+          }
+        },
+        "fontSize": {
+          "token": "font-size.md"
+        },
+        "fontWeight": {
+          "token": "font-weight.bold"
+        },
+        "lineHeight": {
+          "token": "line-height.tight"
+        }
+      }
+    },
     "title": {
       "base": {
         "color": {
           "token": "color.broadcast.title"
         },
         "fontSize": {
-          "token": "font-size.4xl"
+          "token": "font-size.3xl"
         },
         "fontWeight": {
           "token": "font-weight.regular"
@@ -140,7 +179,7 @@
     "clock": {
       "base": {
         "fontSize": {
-          "token": "font-size.2xl"
+          "token": "font-size.xl"
         }
       }
     },
@@ -156,15 +195,7 @@
         },
         "margin": {
           "inline": {
-            "token": "inset.lg"
-          }
-        },
-        "border": {
-          "width": {
-            "token": "border.strong"
-          },
-          "color": {
-            "token": "color.broadcast.panel-edge"
+            "token": "inset.xl"
           }
         }
       }
@@ -179,7 +210,7 @@
         },
         "padding": {
           "inline": {
-            "token": "inset.lg"
+            "token": "inset.xl"
           }
         },
         "margin": {

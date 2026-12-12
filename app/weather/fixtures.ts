@@ -9,6 +9,7 @@ const API = "https://api.weather.gov"
 const pointResponse = {
   properties: {
     observationStations: `${API}/gridpoints/FFC/51,87/stations`,
+    forecast: `${API}/gridpoints/FFC/51,87/forecast`,
     timeZone: "America/New_York",
     relativeLocation: { properties: { city: "Atlanta", state: "GA" } },
   },
@@ -29,6 +30,7 @@ export const observationResponse = {
   properties: {
     timestamp: "2026-12-12T15:52:00+00:00",
     textDescription: "Partly Cloudy",
+    icon: `${API}/icons/land/day/sct?size=medium`,
     temperature: { unitCode: "wmoUnit:degC", value: 12.2 },
     dewpoint: { unitCode: "wmoUnit:degC", value: 1.1 },
     relativeHumidity: { unitCode: "wmoUnit:percent", value: 46.3 },
@@ -46,7 +48,19 @@ export const observationResponse = {
   },
 }
 
-/** What `loadCurrentConditions` makes of the three responses above. */
+/** The reading nearest to three hours before the latest: the pressure fell. */
+const olderObservationsResponse = {
+  features: [
+    {
+      properties: {
+        barometricPressure: { unitCode: "wmoUnit:Pa", value: 102100 },
+        timestamp: "2026-12-12T12:52:00+00:00",
+      },
+    },
+  ],
+}
+
+/** What `loadCurrentConditions` makes of the responses above. */
 export const currentConditions: CurrentConditions = {
   place: "Atlanta, GA",
   station: "Hartsfield - Jackson Atlanta International Airport",
@@ -63,12 +77,65 @@ export const currentConditions: CurrentConditions = {
   visibility: 10,
   ceiling: 8000,
   feelsLike: { label: "Wind Chill", value: 51 },
+  sky: { condition: "partly-cloudy", night: false },
+  pressureTrend: "falling",
 }
 
-/** A fetch that answers the three NWS requests with the responses above. */
+/** A period on December `day`, 2026: the forecast starts Saturday the 12th. */
+const period = (
+  name: string,
+  day: number,
+  isDaytime: boolean,
+  temperature: number,
+  shortForecast: string,
+  icon: string,
+) => ({
+  name,
+  startTime: `2026-12-${day}T${isDaytime ? "06" : "18"}:00:00-05:00`,
+  isDaytime,
+  temperature,
+  temperatureUnit: "F",
+  shortForecast,
+  detailedForecast: `${shortForecast}, with a ${isDaytime ? "high" : "low"} near ${temperature}.`,
+  icon: `${API}/icons/land/${isDaytime ? "day" : "night"}/${icon}?size=medium`,
+})
+
+const forecastResponse = {
+  properties: {
+    periods: [
+      period("Today", 12, true, 57, "Partly Sunny", "bkn"),
+      period("Tonight", 12, false, 41, "Mostly Cloudy", "bkn"),
+      period(
+        "Sunday",
+        13,
+        true,
+        60,
+        "Chance Rain Showers",
+        "ovc/rain_showers,40",
+      ),
+      period("Sunday Night", 13, false, 54, "Rain Showers", "rain_showers,80"),
+      period("Monday", 14, true, 48, "Sunny", "skc"),
+      period("Monday Night", 14, false, 30, "Clear", "skc"),
+      period("Tuesday", 15, true, 45, "Snow Likely", "snow,60"),
+      period("Tuesday Night", 15, false, 28, "Snow", "snow"),
+    ],
+  },
+}
+
+const alertsResponse = {
+  features: [
+    { properties: { event: "Wind Chill Advisory" } },
+    { properties: { event: "Wind Chill Advisory" } },
+  ],
+}
+
+/** A fetch that answers every NWS request the app makes with the responses above. */
 export function fakeNwsFetch(
   overrides: Partial<
-    Record<"point" | "stations" | "observation", Response>
+    Record<
+      "point" | "stations" | "observation" | "older" | "forecast" | "alerts",
+      Response
+    >
   > = {},
 ): typeof fetch {
   return async input => {
@@ -82,6 +149,12 @@ export function fakeNwsFetch(
       return overrides.stations ?? json(stationsResponse)
     if (url.includes("/observations/latest"))
       return overrides.observation ?? json(observationResponse)
+    if (url.endsWith("/forecast"))
+      return overrides.forecast ?? json(forecastResponse)
+    if (url.includes("/alerts/active"))
+      return overrides.alerts ?? json(alertsResponse)
+    if (url.includes("/observations?"))
+      return overrides.older ?? json(olderObservationsResponse)
     return new Response("not found", { status: 404 })
   }
 }

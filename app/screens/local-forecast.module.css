@@ -1,0 +1,19 @@
+.forecast {
+  display: grid;
+  align-content: start;
+  gap: var(--ws-stack-md);
+  height: 100%;
+  overflow: hidden;
+}
+
+.forecast p {
+  margin: 0;
+}
+
+.alert {
+  text-align: center;
+}
+
+.text {
+  overflow-wrap: break-word;
+}

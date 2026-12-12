@@ -1,0 +1,42 @@
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--ws-font-size-3xl);
+}
+
+.table th,
+.table td {
+  padding: 0;
+  font-weight: var(--ws-font-weight-regular);
+  text-align: end;
+}
+
+.table thead th {
+  color: var(--ws-color-broadcast-title);
+  font-size: var(--ws-font-size-xl);
+}
+
+.city {
+  color: var(--ws-color-broadcast-title);
+}
+
+.table .city {
+  text-align: start;
+}
+
+.icon {
+  display: inline-block;
+  width: 56px;
+  height: 56px;
+  vertical-align: middle;
+}
+
+/* Named for a screen reader, not shown. */
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

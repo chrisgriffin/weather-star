@@ -1,19 +1,26 @@
 /* Drawn at the 640 by 480 size of the screens it recalls; the app scales it. */
 .frame {
   display: grid;
+
+  /* One column that never grows past the frame, whatever a row holds. */
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 96px 1fr 56px;
   box-sizing: border-box;
   width: 640px;
   height: 480px;
   overflow: hidden;
+
+  /* Blue at the top to an orange glow at the bottom: the sides beside the
+     panel glow, as the screens it recalls did. */
   background: linear-gradient(
     to bottom,
     var(--ws-color-broadcast-sky-top),
-    var(--ws-color-broadcast-sky-bottom)
+    var(--ws-color-broadcast-sky-bottom) 45%,
+    var(--ws-color-broadcast-glow)
   );
   color: var(--ws-color-broadcast-text);
   font-family: var(--ws-font-family-broadcast);
-  font-size: var(--ws-font-size-3xl);
+  font-size: var(--ws-font-size-2xl);
   line-height: var(--ws-line-height-tight);
   text-shadow: 2px 2px 0 var(--ws-color-broadcast-shadow);
 }
@@ -22,44 +29,85 @@
   display: flex;
   gap: var(--ws-inline-lg);
   align-items: center;
-  justify-content: space-between;
   padding-inline: var(--ws-inset-lg);
+
+  /* Orange to magenta, ending on a diagonal short of the clock. */
   background: linear-gradient(
-    to right,
-    var(--ws-color-broadcast-band-start),
-    var(--ws-color-broadcast-band-end) 35%,
-    transparent 70%
+    100deg,
+    var(--ws-color-broadcast-band-start) 10%,
+    var(--ws-color-broadcast-band-end) 70%,
+    transparent 70.5%
   );
+}
+
+.logo {
+  display: grid;
+  flex: none;
+  place-content: center;
+  box-sizing: border-box;
+  width: 84px;
+  height: 68px;
+  border: var(--ws-border-strong) solid var(--ws-color-broadcast-logo-edge);
+  border-radius: var(--ws-radius-lg);
+  background: var(--ws-color-broadcast-logo);
+  box-shadow: 2px 2px 0 var(--ws-color-broadcast-shadow);
+  font-size: var(--ws-font-size-md);
+  font-weight: var(--ws-font-weight-bold);
+  line-height: var(--ws-line-height-tight);
+  text-align: center;
+  text-transform: uppercase;
 }
 
 .title {
   display: grid;
+  flex: 1;
   margin: 0;
   color: var(--ws-color-broadcast-title);
-  font-size: var(--ws-font-size-4xl);
+  font-size: var(--ws-font-size-3xl);
   font-weight: var(--ws-font-weight-regular);
   line-height: var(--ws-line-height-tight);
 }
 
 .clock {
-  font-size: var(--ws-font-size-2xl);
+  font-size: var(--ws-font-size-xl);
   text-align: end;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
+/* Beveled: lit from the top left, with a drop shadow. */
 .panel {
-  margin-inline: var(--ws-inset-lg);
+  margin-inline: var(--ws-inset-xl);
   padding: var(--ws-inset-md);
-  border: var(--ws-border-strong) solid var(--ws-color-broadcast-panel-edge);
+  border: var(--ws-border-strong) solid;
+  border-color: var(--ws-color-broadcast-panel-light)
+    var(--ws-color-broadcast-panel-shade) var(--ws-color-broadcast-panel-shade)
+    var(--ws-color-broadcast-panel-light);
   background: var(--ws-color-broadcast-panel);
+  box-shadow: 6px 6px 8px var(--ws-color-broadcast-shadow);
 }
 
+/* A block, not a flex box: a plain string is a text node, which only a block
+   container's own overflow can end in an ellipsis. */
 .ticker {
-  display: flex;
-  align-items: center;
+  display: block;
+  align-content: center;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   margin-block-start: var(--ws-stack-sm);
-  padding-inline: var(--ws-inset-lg);
+  padding-inline: var(--ws-inset-xl);
   border-block-start: var(--ws-border-strong) solid
-    var(--ws-color-broadcast-panel-edge);
+    var(--ws-color-broadcast-panel-light);
   background: var(--ws-color-broadcast-ticker);
   font-size: var(--ws-font-size-2xl);
+}
+
+/* An overlong line ends in an ellipsis instead of widening the frame, whether
+   the ticker is text, an inline element or a block one. */
+.ticker > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

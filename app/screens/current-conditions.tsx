@@ -3,8 +3,9 @@ import {
   ConditionIcon,
 } from "../../components/condition-icon"
 import type { CurrentConditions } from "../weather/nws"
-import type { ConditionsState } from "../weather/use-current-conditions"
+import type { WeatherState } from "../weather/use-weather"
 import styles from "./current-conditions.module.css"
+import { ScreenMessage } from "./screen-message"
 
 const MISSING = "N/A"
 
@@ -42,18 +43,21 @@ const humidity = (percent: number | null) =>
   percent === null ? MISSING : `${percent}%`
 
 /** The Current Conditions screen's content, for the broadcast frame's panel. */
-export function CurrentConditionsPanel({ state }: { state: ConditionsState }) {
+export function CurrentConditionsPanel({
+  state,
+}: {
+  state: WeatherState<CurrentConditions>
+}) {
   if (state.status === "loading")
-    return <p className={styles.message}>Getting the latest observation…</p>
+    return <ScreenMessage>Getting the latest observation…</ScreenMessage>
   if (state.status === "error")
     return (
-      <div className={styles.message} role="alert">
-        <p>Conditions unavailable</p>
-        <p className={styles.detail}>{state.message}</p>
-      </div>
+      <ScreenMessage error={state.message}>
+        Conditions unavailable
+      </ScreenMessage>
     )
 
-  const c = state.conditions
+  const c = state.data
   const rows: [string, string][] = [
     ["Humidity", humidity(c.humidity)],
     ["Dewpoint", degrees(c.dewpoint)],

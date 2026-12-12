@@ -1,0 +1,28 @@
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--ws-font-size-3xl);
+  text-align: center;
+}
+
+.table td,
+.table th {
+  padding: 0;
+}
+
+.table thead th {
+  color: var(--ws-color-broadcast-title);
+  font-size: var(--ws-font-size-xl);
+  font-weight: inherit;
+}
+
+.city {
+  text-align: left;
+  font-weight: inherit;
+}
+
+.icon {
+  width: 56px;
+  height: 56px;
+  vertical-align: middle;
+}

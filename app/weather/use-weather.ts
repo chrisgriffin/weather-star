@@ -1,11 +1,8 @@
 import { useEffect, useState } from "react"
 
-import type { Location } from "./location"
-import { type CurrentConditions, loadCurrentConditions } from "./nws"
-
-export type ConditionsState =
+export type WeatherState<T> =
   | { status: "loading" }
-  | { status: "ready"; conditions: CurrentConditions }
+  | { status: "ready"; data: T }
   | { status: "error"; message: string }
 
 const messageOf = (error: unknown) =>
@@ -15,54 +12,45 @@ const messageOf = (error: unknown) =>
 const REFRESH_MS = 10 * 60 * 1000
 
 /**
- * Resolves the location once, loads its current conditions, and reloads them
- * every ten minutes. A failed reload keeps the last good conditions on screen.
- * `locate` and `load` are effect dependencies, so pass stable functions.
+ * Runs `load`, then again every `refreshMs`. A failed reload keeps the last
+ * good data on screen. A new `load` (a new place) starts over from loading,
+ * so one place's weather never shows under another's; pass a stable one.
  */
-export function useCurrentConditions(
-  locate: () => Promise<Location>,
-  load: (
-    location: Location,
-  ) => Promise<CurrentConditions> = loadCurrentConditions,
+export function useWeather<T>(
+  load: () => Promise<T>,
   refreshMs = REFRESH_MS,
-): ConditionsState {
-  const [state, setState] = useState<ConditionsState>({ status: "loading" })
+): WeatherState<T> {
+  const [state, setState] = useState<{
+    load: () => Promise<T>
+    value: WeatherState<T>
+  }>({ load, value: { status: "loading" } })
+
+  // A new loader shows loading at once, before its effect has run.
+  if (state.load !== load) setState({ load, value: { status: "loading" } })
 
   useEffect(() => {
     let cancelled = false
-    let timer: ReturnType<typeof setInterval> | undefined
-
-    const refresh = (location: Location) =>
-      load(location).then(
-        conditions => {
-          if (!cancelled) setState({ status: "ready", conditions })
+    const refresh = () =>
+      load().then(
+        data => {
+          if (!cancelled) setState({ load, value: { status: "ready", data } })
         },
         (error: unknown) => {
           if (cancelled) return
           setState(previous =>
-            previous.status === "ready"
+            previous.value.status === "ready"
               ? previous
-              : { status: "error", message: messageOf(error) },
+              : { load, value: { status: "error", message: messageOf(error) } },
           )
         },
       )
-
-    locate().then(
-      location => {
-        if (cancelled) return
-        void refresh(location)
-        timer = setInterval(() => void refresh(location), refreshMs)
-      },
-      (error: unknown) => {
-        if (!cancelled) setState({ status: "error", message: messageOf(error) })
-      },
-    )
-
+    void refresh()
+    const timer = setInterval(() => void refresh(), refreshMs)
     return () => {
       cancelled = true
       clearInterval(timer)
     }
-  }, [locate, load, refreshMs])
+  }, [load, refreshMs])
 
-  return state
+  return state.value
 }

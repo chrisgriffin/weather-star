@@ -1,0 +1,22 @@
+.forecast {
+  display: grid;
+  align-content: start;
+  gap: var(--ws-stack-md);
+  height: 100%;
+  overflow: hidden;
+}
+
+.forecast p {
+  margin: 0;
+}
+
+.alert {
+  color: var(--ws-color-broadcast-title);
+  text-align: center;
+}
+
+.text {
+  font-size: var(--ws-font-size-3xl);
+  line-height: var(--ws-line-height-snug);
+  overflow-wrap: anywhere;
+}

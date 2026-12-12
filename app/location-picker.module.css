@@ -1,0 +1,83 @@
+/* Outside the 640 by 480 screen, in the window's top right corner. */
+.picker {
+  position: fixed;
+  top: 0;
+  right: 0;
+  display: grid;
+  justify-items: end;
+  gap: var(--ws-stack-sm);
+  max-width: 20rem;
+  padding: var(--ws-inset-sm);
+  color: var(--ws-color-fg-default);
+  font-family: var(--ws-font-family-body);
+  font-size: var(--ws-font-size-sm);
+}
+
+.actions {
+  display: flex;
+  gap: var(--ws-inline-sm);
+}
+
+.button,
+.match {
+  padding: var(--ws-inset-xs) var(--ws-inset-sm);
+  border: 1px solid var(--ws-color-border-strong);
+  border-radius: var(--ws-radius-sm);
+  background: var(--ws-color-bg-surface);
+  color: var(--ws-color-fg-default);
+  font: inherit;
+  cursor: pointer;
+}
+
+.form {
+  display: grid;
+  gap: var(--ws-stack-sm);
+  width: 100%;
+  padding: var(--ws-inset-sm);
+  border: 1px solid var(--ws-color-border-default);
+  border-radius: var(--ws-radius-md);
+  background: var(--ws-color-bg-surface-raised);
+}
+
+.form p {
+  margin: 0;
+}
+
+.label {
+  display: grid;
+  gap: var(--ws-stack-xs);
+}
+
+.input {
+  padding: var(--ws-inset-xs);
+  border: 1px solid var(--ws-color-border-strong);
+  border-radius: var(--ws-radius-sm);
+  background: var(--ws-color-bg-canvas);
+  color: var(--ws-color-fg-default);
+  font: inherit;
+}
+
+.matches {
+  display: grid;
+  gap: var(--ws-stack-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.match {
+  width: 100%;
+  text-align: left;
+}
+
+.button:hover,
+.match:hover {
+  background: var(--ws-color-bg-muted);
+}
+
+.button:focus-visible,
+.match:focus-visible,
+.input:focus-visible {
+  outline: 2px solid var(--ws-color-border-focus);
+  outline-offset: 2px;
+}

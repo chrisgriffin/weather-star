@@ -3,10 +3,19 @@ import { describe, expect, test, vi } from "vitest"
 import {
   currentConditions,
   fakeNwsFetch,
+  forecastResponse,
+  localForecast,
   observationResponse,
   stationsResponse,
 } from "./fixtures"
-import { loadCurrentConditions, NwsError } from "./nws"
+import {
+  extendedDays,
+  loadCurrentConditions,
+  loadLocalForecast,
+  loadTravelForecast,
+  NwsError,
+  TRAVEL_CITIES,
+} from "./nws"
 
 const atlanta = { latitude: 33.749, longitude: -84.388 }
 
@@ -255,5 +264,122 @@ describe("loadCurrentConditions", () => {
     )
     expect(result.pressureTrend).toBeNull()
     expect(result.temperature).toBe(currentConditions.temperature)
+  })
+})
+
+const json = (body: unknown) => Response.json(body)
+
+describe("loadLocalForecast", () => {
+  test("reads the point's forecast periods and its active alerts, each event once (#47)", async () => {
+    const fetchSpy = vi.fn(fakeNwsFetch())
+    await expect(loadLocalForecast(atlanta, fetchSpy)).resolves.toEqual(
+      localForecast,
+    )
+    const urls = fetchSpy.mock.calls.map(([url]) => String(url))
+    expect(urls).toContain(
+      "https://api.weather.gov/alerts/active?point=33.7490,-84.3880",
+    )
+    expect(urls).toContain(
+      "https://api.weather.gov/gridpoints/FFC/51,87/forecast",
+    )
+  })
+
+  test("a failed alert request leaves the forecast without alerts", async () => {
+    const fetchImpl = fakeNwsFetch({
+      alerts: new Response("", { status: 500 }),
+    })
+    const forecast = await loadLocalForecast(atlanta, fetchImpl)
+    expect(forecast.alerts).toEqual([])
+    expect(forecast.periods).toHaveLength(7)
+  })
+
+  test("a failed forecast fails with its status", async () => {
+    const fetchImpl = fakeNwsFetch({
+      forecast: new Response("", { status: 503 }),
+    })
+    await expect(loadLocalForecast(atlanta, fetchImpl)).rejects.toThrow("503")
+  })
+
+  test("a Celsius period is turned into Fahrenheit", async () => {
+    const [first] = forecastResponse.properties.periods
+    const fetchImpl = fakeNwsFetch({
+      forecast: json({
+        properties: {
+          periods: [{ ...first, temperature: 10, temperatureUnit: "C" }],
+        },
+      }),
+    })
+    const { periods } = await loadLocalForecast(atlanta, fetchImpl)
+    expect(periods[0].temperature).toBe(50)
+  })
+})
+
+describe("extendedDays", () => {
+  test("is the three days after today, each with the night before's low", () => {
+    expect(extendedDays(localForecast.periods)).toEqual([
+      {
+        day: "SUN",
+        shortForecast: "Cloudy then Chance Rain Showers",
+        sky: { condition: "cloudy", night: false },
+        low: 41,
+        high: 60,
+      },
+      {
+        day: "MON",
+        shortForecast: "Showers And Thunderstorms",
+        sky: { condition: "thunderstorm", night: false },
+        low: 54,
+        high: 67,
+      },
+      {
+        day: "TUE",
+        shortForecast: "Sunny",
+        sky: { condition: "clear", night: false },
+        low: 38,
+        high: 50,
+      },
+    ])
+  })
+
+  test("starting at night, tomorrow is the first day", () => {
+    const [first, ...rest] = extendedDays(localForecast.periods.slice(1))
+    expect(first).toMatchObject({ day: "SUN", low: 41, high: 60 })
+    expect(rest).toHaveLength(2)
+  })
+
+  test("a day with no night before it has no low", () => {
+    const [today, , sunday] = localForecast.periods
+    expect(extendedDays([today, sunday])).toEqual([
+      expect.objectContaining({ day: "SUN", low: null, high: 60 }),
+    ])
+  })
+})
+
+describe("loadTravelForecast", () => {
+  test("gives each city an icon, the next night's low and the next day's high", async () => {
+    const cities = await loadTravelForecast(fakeNwsFetch())
+    expect(cities).toHaveLength(TRAVEL_CITIES.length)
+    expect(cities[0]).toEqual({
+      name: "New York",
+      sky: { condition: "partly-cloudy", night: false },
+      low: 41,
+      high: 57,
+    })
+  })
+
+  test("a city whose forecast fails comes back empty and the rest still load", async () => {
+    const ok = fakeNwsFetch()
+    const fetchImpl: typeof fetch = async (input, init) =>
+      String(input).includes("/points/40.7128,-74.0060")
+        ? new Response("", { status: 500 })
+        : ok(input, init)
+    const [newYork, boston] = await loadTravelForecast(fetchImpl)
+    expect(newYork).toEqual({
+      name: "New York",
+      sky: null,
+      low: null,
+      high: null,
+    })
+    expect(boston).toMatchObject({ name: "Boston", low: 41, high: 57 })
   })
 })

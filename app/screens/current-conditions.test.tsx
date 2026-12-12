@@ -8,7 +8,7 @@ import { CurrentConditionsPanel } from "./current-conditions"
 const ready = (overrides = {}) =>
   ({
     status: "ready",
-    conditions: { ...currentConditions, ...overrides },
+    data: { ...currentConditions, ...overrides },
   }) as const
 
 const reading = (label: string) =>

@@ -1,0 +1,50 @@
+.days {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ws-inline-md);
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.day {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  justify-items: center;
+  gap: var(--ws-stack-xs);
+  text-align: center;
+}
+
+.name {
+  margin: 0;
+  color: var(--ws-color-broadcast-title);
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+/* The words under it name the sky, so the icon is a picture only. */
+.icon {
+  width: 80px;
+  height: 80px;
+}
+
+.short {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.temperatures {
+  display: flex;
+  gap: var(--ws-inline-lg);
+  margin: 0;
+}
+
+.temperatures dd {
+  margin: 0;
+  font-size: var(--ws-font-size-4xl);
+}
+
+.label {
+  color: var(--ws-color-broadcast-title);
+}

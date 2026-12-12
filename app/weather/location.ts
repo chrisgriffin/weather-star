@@ -30,17 +30,27 @@ export function locationFromQuery(search: string): Location | null {
   return { latitude, longitude }
 }
 
-/** The browser's position, or null if it is unavailable, refused or slow. */
+/**
+ * The browser's position, or null if it is unavailable, refused or slow. The
+ * Geolocation API's own timeout starts only once permission is granted, so a
+ * prompt left unanswered (or dismissed, in browsers that then call neither
+ * callback) would wait forever; a timer of our own settles it as null.
+ */
 export function locationFromBrowser(
   geolocation: Geolocation | undefined,
-  timeoutMs = 5000,
+  timeoutMs = 8000,
 ): Promise<Location | null> {
   if (!geolocation) return Promise.resolve(null)
   return new Promise(resolve => {
+    const timer = setTimeout(() => resolve(null), timeoutMs)
+    const settle = (location: Location | null) => {
+      clearTimeout(timer)
+      resolve(location)
+    }
     geolocation.getCurrentPosition(
       ({ coords }) =>
-        resolve({ latitude: coords.latitude, longitude: coords.longitude }),
-      () => resolve(null),
+        settle({ latitude: coords.latitude, longitude: coords.longitude }),
+      () => settle(null),
       { timeout: timeoutMs, maximumAge: 30 * 60 * 1000 },
     )
   })

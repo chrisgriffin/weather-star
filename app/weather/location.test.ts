@@ -47,6 +47,15 @@ describe("locationFromBrowser", () => {
     })
   })
 
+  test("is null when the prompt is never answered (#44)", async () => {
+    vi.useFakeTimers()
+    const geo = geolocation(() => {})
+    const pending = locationFromBrowser(geo, 8000)
+    await vi.advanceTimersByTimeAsync(8000)
+    await expect(pending).resolves.toBeNull()
+    vi.useRealTimers()
+  })
+
   test("is null when the person refuses", async () => {
     const geo = geolocation((_, fail) =>
       fail({ code: 1 } as GeolocationPositionError),

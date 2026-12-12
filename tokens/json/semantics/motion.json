@@ -25,6 +25,10 @@
     "exit": {
       "$type": "cubicBezier",
       "$value": "{curve.exit}"
+    },
+    "crawl": {
+      "$type": "cubicBezier",
+      "$value": "{curve.linear}"
     }
   }
 }

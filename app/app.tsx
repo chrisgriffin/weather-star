@@ -12,6 +12,7 @@ import { Status } from "./screens/status"
 import { TitleCard } from "./screens/title-card"
 import { TravelForecastPanel } from "./screens/travel-forecast"
 import { Stage } from "./stage"
+import { conditionLines, Ticker } from "./ticker"
 import { extendedDays, loadForecast, loadTravel } from "./weather/forecast"
 import { browserStorage, DEFAULT_LOCATION } from "./weather/location"
 import { type CurrentConditions, loadCurrentConditions } from "./weather/nws"
@@ -24,7 +25,6 @@ interface Page {
   title: string
   subtitle?: string
   panel: ReactNode
-  ticker?: string
 }
 
 /** The Local Forecast's pages: today, tonight and tomorrow, one each. */
@@ -41,12 +41,6 @@ const chunks = <T,>(items: T[], size: number) =>
   Array.from({ length: Math.ceil(items.length / size) }, (_, i) =>
     items.slice(i * size, i * size + size),
   )
-
-/** The bar under the forecast screens: the current humidity and dewpoint. */
-const readings = (c: CurrentConditions | null) =>
-  c && c.humidity !== null && c.dewpoint !== null
-    ? `Humidity: ${c.humidity}%   Dewpoint: ${c.dewpoint}°F`
-    : "Local forecast"
 
 /** The placeholder in the logo box, until there is a real logo. */
 const LOGO = (
@@ -71,10 +65,10 @@ const weekday = (timeZone: string | null | undefined) =>
  */
 function Rotation({
   pages,
-  timeZone,
+  conditions,
 }: {
   pages: Page[]
-  timeZone: string | null | undefined
+  conditions: CurrentConditions | null
 }) {
   const page = pages[useCycle(pages.length)]
   return (
@@ -82,8 +76,8 @@ function Rotation({
       logo={LOGO}
       title={page.title}
       subtitle={page.subtitle}
-      clock={<Clock timeZone={timeZone} />}
-      ticker={page.ticker ?? "Local forecast"}
+      clock={<Clock timeZone={conditions?.timeZone} />}
+      ticker={<Ticker lines={conditions ? conditionLines(conditions) : []} />}
     >
       {page.panel}
     </BroadcastFrame>
@@ -109,7 +103,6 @@ export function App({ introMs = INTRO_MS }: { introMs?: number }) {
   const intro = useIntro(current.status === "loading", introMs)
 
   const conditions = current.status === "ready" ? current.data : null
-  const ticker = readings(conditions)
   const city = (
     forecast.status === "ready" ? forecast.data.place : conditions?.place
   )?.split(",")[0]
@@ -120,7 +113,6 @@ export function App({ introMs = INTRO_MS }: { introMs?: number }) {
       title: "Current",
       subtitle: "Conditions",
       panel: <CurrentConditionsPanel state={current} />,
-      ticker: conditions ? `Conditions at ${conditions.place}` : undefined,
     },
   ]
 
@@ -132,7 +124,6 @@ export function App({ introMs = INTRO_MS }: { introMs?: number }) {
         title: "Local",
         subtitle: "Forecast",
         panel: <LocalForecastPanel period={period} alerts={i ? [] : alerts} />,
-        ticker,
       }),
     )
     pages.push({
@@ -140,7 +131,6 @@ export function App({ introMs = INTRO_MS }: { introMs?: number }) {
       title: city ?? "Extended",
       subtitle: city ? "Extended Forecast" : "Forecast",
       panel: <ExtendedForecastPanel days={extendedDays(periods)} />,
-      ticker,
     })
   } else {
     pages.push({
@@ -154,7 +144,6 @@ export function App({ introMs = INTRO_MS }: { introMs?: number }) {
           unavailable="Forecast unavailable"
         />
       ),
-      ticker,
     })
   }
 
@@ -165,7 +154,6 @@ export function App({ introMs = INTRO_MS }: { introMs?: number }) {
         title: "Travel Forecast",
         subtitle: `For ${weekday(conditions?.timeZone)}`,
         panel: <TravelForecastPanel cities={cities} />,
-        ticker,
       }),
     )
 
@@ -175,7 +163,7 @@ export function App({ introMs = INTRO_MS }: { introMs?: number }) {
         {intro ? (
           <TitleCard logo={LOGO} status="Getting the weather…" />
         ) : (
-          <Rotation pages={pages} timeZone={conditions?.timeZone} />
+          <Rotation pages={pages} conditions={conditions} />
         )}
       </Stage>
       <aside aria-label="Location">

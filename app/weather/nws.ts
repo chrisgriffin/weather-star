@@ -27,8 +27,11 @@ const STATIONS_TRIED = 3
 /** The pressure trend compares the latest reading with one this much older. */
 const TREND_HOURS = 3
 
-/** A change smaller than this, in inHg, is steady. */
-const TREND_THRESHOLD = 0.02
+/** The older reading counts only if it is at most this much earlier still. */
+const TREND_WINDOW_HOURS = 1
+
+/** A change of this many hundredths of an inHg or less is steady. */
+const TREND_THRESHOLD_HUNDREDTHS = 2
 
 /** What the Current Conditions screen shows, in US units. */
 export interface CurrentConditions {
@@ -115,7 +118,9 @@ interface ObservationResponse {
 }
 
 interface ObservationsResponse {
-  features: { properties: { barometricPressure?: Quantity } }[]
+  features: {
+    properties: { barometricPressure?: Quantity; timestamp?: string }
+  }[]
 }
 
 async function getJson<T>(url: string, fetchImpl: Fetch): Promise<T> {
@@ -210,7 +215,8 @@ function skyOf(
 
 /**
  * Rising or falling when the pressure moved more than the threshold since the
- * reading nearest to three hours earlier; null when that reading is missing.
+ * reading nearest to three hours earlier; null when no reading falls in the
+ * hour before that mark (a station that was offline has none to compare).
  */
 async function pressureTrendOf(
   stationId: string,
@@ -219,19 +225,25 @@ async function pressureTrendOf(
 ): Promise<CurrentConditions["pressureTrend"]> {
   const now = toInchesOfMercury(latest.barometricPressure)
   if (now === null || !latest.timestamp) return null
-  const end = new Date(
-    Date.parse(latest.timestamp) - TREND_HOURS * 3_600_000,
-  ).toISOString()
+  const endMs = Date.parse(latest.timestamp) - TREND_HOURS * 3_600_000
+  const startMs = endMs - TREND_WINDOW_HOURS * 3_600_000
+  const start = new Date(startMs).toISOString()
+  const end = new Date(endMs).toISOString()
   try {
     const { features } = await getJson<ObservationsResponse>(
-      `${API}/stations/${stationId}/observations?end=${end}&limit=1`,
+      `${API}/stations/${stationId}/observations?start=${start}&end=${end}&limit=1`,
       fetchImpl,
     )
-    const then = toInchesOfMercury(features[0]?.properties.barometricPressure)
+    const older = features[0]?.properties
+    // The service may still answer with an older reading; never compare it.
+    const at = Date.parse(older?.timestamp ?? "")
+    if (!(at >= startMs && at <= endMs)) return null
+    const then = toInchesOfMercury(older?.barometricPressure)
     if (then === null) return null
-    const change = now - then
-    if (change > TREND_THRESHOLD) return "rising"
-    if (change < -TREND_THRESHOLD) return "falling"
+    // Both are rounded to hundredths; compare whole hundredths, not floats.
+    const change = Math.round((now - then) * 100)
+    if (change > TREND_THRESHOLD_HUNDREDTHS) return "rising"
+    if (change < -TREND_THRESHOLD_HUNDREDTHS) return "falling"
     return "steady"
   } catch {
     // The trend is a nicety; the conditions stand without it.

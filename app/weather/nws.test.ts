@@ -174,7 +174,10 @@ describe("loadCurrentConditions", () => {
     )
   })
 
-  const withOlderPressure = (pa: number | null) =>
+  const withOlderPressure = (
+    pa: number | null,
+    timestamp = "2026-12-12T12:52:00+00:00",
+  ) =>
     loadCurrentConditions(
       atlanta,
       fakeNwsFetch({
@@ -184,6 +187,7 @@ describe("loadCurrentConditions", () => {
               {
                 properties: {
                   barometricPressure: { unitCode: "wmoUnit:Pa", value: pa },
+                  timestamp,
                 },
               },
             ],
@@ -192,11 +196,11 @@ describe("loadCurrentConditions", () => {
       }),
     )
 
-  test("asks for the reading three hours before the latest (#45)", async () => {
+  test("asks for a reading in the hour before three hours ago (#45)", async () => {
     const fetchSpy = vi.fn(fakeNwsFetch())
     await loadCurrentConditions(atlanta, fetchSpy)
     expect(fetchSpy.mock.calls.map(([url]) => String(url))).toContain(
-      "https://api.weather.gov/stations/KATL/observations?end=2026-12-12T12:52:00.000Z&limit=1",
+      "https://api.weather.gov/stations/KATL/observations?start=2026-12-12T11:52:00.000Z&end=2026-12-12T12:52:00.000Z&limit=1",
     )
   })
 
@@ -207,6 +211,41 @@ describe("loadCurrentConditions", () => {
     [null, null],
   ])("an older pressure of %s Pa reads as %s (#45)", async (pa, trend) => {
     expect((await withOlderPressure(pa)).pressureTrend).toBe(trend)
+  })
+
+  // The latest reads 30.10 inHg (101930 Pa); these older ones read 30.08,
+  // 30.07, 30.12 and 30.13 once rounded, as the screen shows them.
+  test.each([
+    [101860, "steady"],
+    [101830, "rising"],
+    [102000, "steady"],
+    [102030, "falling"],
+  ])(
+    "a move of exactly 0.02 inHg is steady; more is a trend: %s Pa reads as %s (#45)",
+    async (pa, trend) => {
+      expect((await withOlderPressure(pa)).pressureTrend).toBe(trend)
+    },
+  )
+
+  test.each([
+    ["2026-12-11T09:52:00+00:00", "a day older"],
+    ["2026-12-12T11:51:00+00:00", "a minute before the window"],
+    ["2026-12-12T15:00:00+00:00", "newer than the window"],
+    ["", "no timestamp"],
+  ])(
+    "an older reading at %s (%s) leaves the trend out (#45)",
+    async timestamp => {
+      expect(
+        (await withOlderPressure(101700, timestamp)).pressureTrend,
+      ).toBeNull()
+    },
+  )
+
+  test("a reading at the start of the window still counts (#45)", async () => {
+    expect(
+      (await withOlderPressure(101700, "2026-12-12T11:52:00+00:00"))
+        .pressureTrend,
+    ).toBe("rising")
   })
 
   test("a failed older reading leaves the trend out, not the conditions (#45)", async () => {

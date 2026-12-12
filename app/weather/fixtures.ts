@@ -53,6 +53,7 @@ const olderObservationsResponse = {
     {
       properties: {
         barometricPressure: { unitCode: "wmoUnit:Pa", value: 102100 },
+        timestamp: "2026-12-12T12:52:00+00:00",
       },
     },
   ],

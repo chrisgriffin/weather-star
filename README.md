@@ -24,7 +24,8 @@ Four components under `components/`, each a directory of the same seven files: `
 | `badge` | The minimal component, the one to copy. |
 | `button` | Enum props with defaults, an icon slot, and a design-only `state` axis the code must not carry. |
 | `card` | Composition: `Card` and `Card.Header` are two contracts in one directory, each against its file. |
-| `broadcast-frame` | The app's own: the 640 by 480 frame every forecast screen shares, a header band with a two-line title and a clock slot, the content panel and a bottom bar. |
+| `broadcast-frame` | The app's own: the 640 by 480 frame every forecast screen shares, a header band with a logo box, a two-line title and a clock slot, the beveled content panel and a bottom bar. |
+| `condition-icon` | The app's own: a large outlined picture of the sky, clear, partly cloudy or cloudy by day or night, rain, snow, thunderstorms or fog. |
 
 A **contract** (`*.contract.json`) is the source of truth for a component: its props, its element structure and the tokens its styles bind. `npm run drift:verify` runs [design-delta](https://github.com/chrisgriffin/design-delta) over `design-delta.json` and fails when the code or a stylesheet disagrees with a contract, or when a component has no contract: `design-delta.json` raises `coverage/uncontracted-component` to `error`, and `test-utils/contract-coverage.test.ts` holds it there. Styles use only `--ws-*` custom properties; Stylelint refuses a literal where a token belongs.
 

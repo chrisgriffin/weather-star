@@ -18,6 +18,17 @@ test("names the screen in a two-line top-level heading", () => {
   expect(heading.children).toHaveLength(2)
 })
 
+test("places the logo in the box at the left of the header band", () => {
+  render(
+    <BroadcastFrame title="Current" logo={<span data-testid="logo" />}>
+      Body
+    </BroadcastFrame>,
+  )
+  const box = screen.getByTestId("logo").parentElement
+  expect(box).toHaveClass("logo")
+  expect(box?.parentElement?.firstElementChild).toBe(box)
+})
+
 test("places the clock in the header, the content on the panel and the ticker in the bottom bar", () => {
   render(
     <BroadcastFrame
@@ -50,6 +61,7 @@ test.each([
     <BroadcastFrame
       title="Current"
       subtitle={subtitle}
+      logo={full ? "Your logo here" : undefined}
       clock={full ? "10:32 AM" : undefined}
       ticker={full ? "Conditions at Atlanta, GA" : undefined}
     >

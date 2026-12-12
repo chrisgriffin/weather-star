@@ -20,9 +20,8 @@ test("shows the Current Conditions screen for the default place from live data",
   ).toBeInTheDocument()
   expect(await screen.findByText("54°")).toBeInTheDocument()
   expect(screen.getByText("Atlanta, GA")).toBeInTheDocument()
-  expect(
-    screen.getByText(/^Conditions at Hartsfield - Jackson/),
-  ).toBeInTheDocument()
+  expect(screen.getByText("Conditions at Atlanta, GA")).toBeInTheDocument()
+  expect(document.querySelector(".logo")).toHaveTextContent("YourLogoHere")
   expect(fetch).toHaveBeenCalledWith(
     "https://api.weather.gov/points/33.7490,-84.3880",
     expect.anything(),

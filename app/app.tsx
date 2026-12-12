@@ -1,5 +1,4 @@
 import { BroadcastFrame } from "../components/broadcast-frame"
-import styles from "./app.module.css"
 import { Clock } from "./clock"
 import { CurrentConditionsPanel } from "./screens/current-conditions"
 import { Stage } from "./stage"
@@ -16,13 +15,22 @@ export function App() {
   return (
     <Stage>
       <BroadcastFrame
+        logo={
+          <>
+            Your
+            <br />
+            Logo
+            <br />
+            Here
+          </>
+        }
         title="Current"
         subtitle="Conditions"
         clock={<Clock timeZone={conditions?.timeZone} />}
         ticker={
-          <span className={styles.ticker}>
+          <span>
             {conditions
-              ? `Conditions at ${conditions.station}`
+              ? `Conditions at ${conditions.place}`
               : "Local forecast"}
           </span>
         }

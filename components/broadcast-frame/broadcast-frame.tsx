@@ -7,6 +7,8 @@ export interface BroadcastFrameProps extends HTMLAttributes<HTMLDivElement> {
   title: string
   /** The title's second line, "Conditions"; a one-line title leaves it out. */
   subtitle?: string
+  /** Rendered in the box at the left of the header band, for a logo. */
+  logo?: ReactNode
   /** Rendered at the right of the header band, for the clock. */
   clock?: ReactNode
   /** Rendered in the bar along the bottom. */
@@ -17,10 +19,11 @@ export interface BroadcastFrameProps extends HTMLAttributes<HTMLDivElement> {
 
 /**
  * The 640 by 480 frame every forecast screen shares: a header band with a
- * two-line title and a clock, the content panel, and a bar along the bottom.
+ * logo box, a two-line title and a clock, the content panel, and a bar along the bottom.
  * It is drawn at that fixed size; whoever places it scales it to fit.
  */
 export function BroadcastFrame({
+  logo,
   title,
   subtitle,
   clock,
@@ -35,6 +38,7 @@ export function BroadcastFrame({
       {...rest}
     >
       <header className={styles.header}>
+        <div className={styles.logo}>{logo}</div>
         <h1 className={styles.title}>
           <span>{title}</span> <span>{subtitle}</span>
         </h1>

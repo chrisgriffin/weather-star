@@ -1,0 +1,53 @@
+.days {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ws-inline-lg);
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.day {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  justify-items: center;
+  padding: var(--ws-inset-sm);
+  border: var(--ws-border-strong) solid var(--ws-color-broadcast-panel-light);
+  background: var(--ws-color-broadcast-ticker);
+  text-align: center;
+}
+
+.day p {
+  margin: 0;
+}
+
+.name {
+  color: var(--ws-color-broadcast-title);
+}
+
+.icon {
+  width: 72px;
+  height: 72px;
+}
+
+.words {
+  font-size: var(--ws-font-size-xl);
+  overflow-wrap: break-word;
+}
+
+.temperatures {
+  display: flex;
+  gap: var(--ws-inline-lg);
+  margin: 0;
+}
+
+.temperatures dt {
+  color: var(--ws-color-broadcast-title);
+  font-size: var(--ws-font-size-xl);
+}
+
+.temperatures dd {
+  margin: 0;
+  font-size: var(--ws-font-size-4xl);
+}

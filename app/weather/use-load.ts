@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react"
 
 import type { Location } from "./location"
-import { type CurrentConditions, loadCurrentConditions } from "./nws"
 
-export type ConditionsState =
+export type LoadState<T> =
   | { status: "loading" }
-  | { status: "ready"; conditions: CurrentConditions }
+  | { status: "ready"; data: T }
   | { status: "error"; message: string }
 
 const messageOf = (error: unknown) =>
@@ -15,27 +14,27 @@ const messageOf = (error: unknown) =>
 const REFRESH_MS = 10 * 60 * 1000
 
 /**
- * Resolves the location once, loads its current conditions, and reloads them
- * every ten minutes. A failed reload keeps the last good conditions on screen.
- * `locate` and `load` are effect dependencies, so pass stable functions.
+ * Loads `load(location)` and reloads it every `refreshMs`. A failed reload
+ * keeps the last good data on screen; a new location starts over. `load` is
+ * an effect dependency, so pass a stable function.
  */
-export function useCurrentConditions(
-  locate: () => Promise<Location>,
-  load: (
-    location: Location,
-  ) => Promise<CurrentConditions> = loadCurrentConditions,
+export function useLoad<T>(
+  location: Location,
+  load: (location: Location) => Promise<T>,
   refreshMs = REFRESH_MS,
-): ConditionsState {
-  const [state, setState] = useState<ConditionsState>({ status: "loading" })
+): LoadState<T> {
+  const [state, setState] = useState<LoadState<T>>({ status: "loading" })
+  const { latitude, longitude } = location
 
   useEffect(() => {
     let cancelled = false
-    let timer: ReturnType<typeof setInterval> | undefined
+    const here = { latitude, longitude }
+    setState({ status: "loading" })
 
-    const refresh = (location: Location) =>
-      load(location).then(
-        conditions => {
-          if (!cancelled) setState({ status: "ready", conditions })
+    const refresh = () =>
+      load(here).then(
+        data => {
+          if (!cancelled) setState({ status: "ready", data })
         },
         (error: unknown) => {
           if (cancelled) return
@@ -47,22 +46,13 @@ export function useCurrentConditions(
         },
       )
 
-    locate().then(
-      location => {
-        if (cancelled) return
-        void refresh(location)
-        timer = setInterval(() => void refresh(location), refreshMs)
-      },
-      (error: unknown) => {
-        if (!cancelled) setState({ status: "error", message: messageOf(error) })
-      },
-    )
-
+    void refresh()
+    const timer = setInterval(() => void refresh(), refreshMs)
     return () => {
       cancelled = true
       clearInterval(timer)
     }
-  }, [locate, load, refreshMs])
+  }, [latitude, longitude, load, refreshMs])
 
   return state
 }

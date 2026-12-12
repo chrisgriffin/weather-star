@@ -1,6 +1,6 @@
 {
   "name": "weather-star",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "A browser weather app in the style of 1990s local cable forecasts, built on its own design system: DTCG tokens, component contracts, Storybook, and the design-delta gate.",
   "license": "MIT",

@@ -61,7 +61,7 @@ The contract declares the props, the element structure and the tokens the styles
 npm install
 npm run dev               # the app, served by Vite
 npm run build             # the app → dist/
-npm run build:tokens      # tokens/json → tokens/css/tokens.css
+npm run build:tokens      # tokens/json → tokens/css/tokens.css; dev, build and both Storybook scripts run it first
 npm run storybook         # the stories and the two system pages
 npm run drift:verify      # every contract against its code and styles
 npm run scaffold -- name  # a new component directory plus a draft contract

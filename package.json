@@ -13,7 +13,9 @@
     "node": ">=22"
   },
   "scripts": {
+    "predev": "npm run build:tokens",
     "dev": "vite",
+    "prebuild": "npm run build:tokens",
     "build": "vite build",
     "build:tokens": "node tokens/scripts/build-css.mjs",
     "prettier:check": "prettier --check .",
@@ -29,7 +31,9 @@
     "drift:lint": "design-delta lint",
     "drift:scaffold": "design-delta scaffold",
     "drift:verify": "design-delta verify",
+    "prestorybook": "npm run build:tokens",
     "storybook": "storybook dev -p 6006",
+    "prebuild-storybook": "npm run build:tokens",
     "build-storybook": "storybook build"
   },
   "prettier": "@chrisgriffin/config/prettier",

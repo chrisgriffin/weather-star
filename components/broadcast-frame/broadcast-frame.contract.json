@@ -1,0 +1,193 @@
+{
+  "$schema": "../../node_modules/design-delta/schema/contract.schema.json",
+  "id": "broadcast-frame",
+  "title": "BroadcastFrame",
+  "status": "published",
+  "_comment": "The fixed 640 by 480 frame every forecast screen shares. Its two gradients (the backdrop and the header band) bind tokens inside a linear-gradient(), which a style binding cannot express, so they live in the stylesheet only and Stylelint holds them to the --ws-* tier.",
+  "sources": {
+    "code": {
+      "path": "components/broadcast-frame/broadcast-frame.tsx",
+      "styles": "components/broadcast-frame/broadcast-frame.module.css"
+    }
+  },
+  "props": {
+    "title": {
+      "type": "string"
+    },
+    "subtitle": {
+      "type": "string",
+      "required": false
+    },
+    "clock": {
+      "type": "slot",
+      "required": false
+    },
+    "ticker": {
+      "type": "slot",
+      "required": false
+    },
+    "children": {
+      "type": "slot",
+      "_comment": "React's implicit children slot: the screen's content, on the panel."
+    }
+  },
+  "anatomy": {
+    "root": {
+      "type": "container",
+      "element": "div",
+      "codeClass": "frame",
+      "children": ["header", "panel", "ticker"]
+    },
+    "header": {
+      "type": "container",
+      "element": "header",
+      "codeClass": "header",
+      "children": ["title", "clock"]
+    },
+    "title": {
+      "type": "container",
+      "element": "h1",
+      "codeClass": "title",
+      "children": ["titleLine", "subtitleLine"]
+    },
+    "titleLine": {
+      "type": "text",
+      "element": "span",
+      "content": {
+        "$prop": "title"
+      }
+    },
+    "subtitleLine": {
+      "type": "text",
+      "element": "span",
+      "content": {
+        "$prop": "subtitle"
+      }
+    },
+    "clock": {
+      "type": "container",
+      "element": "div",
+      "codeClass": "clock",
+      "content": {
+        "$prop": "clock"
+      }
+    },
+    "panel": {
+      "type": "container",
+      "element": "div",
+      "codeClass": "panel",
+      "content": {
+        "$prop": "children"
+      }
+    },
+    "ticker": {
+      "type": "container",
+      "element": "div",
+      "codeClass": "ticker",
+      "content": {
+        "$prop": "ticker"
+      }
+    }
+  },
+  "styles": {
+    "root": {
+      "base": {
+        "color": {
+          "token": "color.broadcast.text"
+        },
+        "fontFamily": {
+          "token": "font-family.broadcast"
+        },
+        "fontSize": {
+          "token": "font-size.3xl"
+        },
+        "lineHeight": {
+          "token": "line-height.tight"
+        }
+      }
+    },
+    "header": {
+      "base": {
+        "gap": {
+          "token": "inline.lg"
+        },
+        "padding": {
+          "inline": {
+            "token": "inset.lg"
+          }
+        }
+      }
+    },
+    "title": {
+      "base": {
+        "color": {
+          "token": "color.broadcast.title"
+        },
+        "fontSize": {
+          "token": "font-size.4xl"
+        },
+        "fontWeight": {
+          "token": "font-weight.regular"
+        },
+        "lineHeight": {
+          "token": "line-height.tight"
+        },
+        "margin": {
+          "all": "raw(0)"
+        }
+      }
+    },
+    "clock": {
+      "base": {
+        "fontSize": {
+          "token": "font-size.2xl"
+        }
+      }
+    },
+    "panel": {
+      "base": {
+        "background": {
+          "token": "color.broadcast.panel"
+        },
+        "padding": {
+          "all": {
+            "token": "inset.md"
+          }
+        },
+        "margin": {
+          "inline": {
+            "token": "inset.lg"
+          }
+        },
+        "border": {
+          "width": {
+            "token": "border.strong"
+          },
+          "color": {
+            "token": "color.broadcast.panel-edge"
+          }
+        }
+      }
+    },
+    "ticker": {
+      "base": {
+        "background": {
+          "token": "color.broadcast.ticker"
+        },
+        "fontSize": {
+          "token": "font-size.2xl"
+        },
+        "padding": {
+          "inline": {
+            "token": "inset.lg"
+          }
+        },
+        "margin": {
+          "blockStart": {
+            "token": "stack.sm"
+          }
+        }
+      }
+    }
+  }
+}

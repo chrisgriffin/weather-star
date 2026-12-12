@@ -11,6 +11,10 @@
     "pixel": {
       "$type": "fontFamily",
       "$value": ["VT323", "ui-monospace", "monospace"]
+    },
+    "goudy": {
+      "$type": "fontFamily",
+      "$value": ["Goudy Bookletter 1911", "Georgia", "serif"]
     }
   },
   "font-weight": {
@@ -99,6 +103,13 @@
       "$type": "dimension",
       "$value": {
         "value": 64,
+        "unit": "px"
+      }
+    },
+    "96": {
+      "$type": "dimension",
+      "$value": {
+        "value": 96,
         "unit": "px"
       }
     }

@@ -18,10 +18,12 @@ afterEach(() => {
 
 const heading = () => screen.getByRole("heading", { level: 1 }).textContent
 
-test("shows the Current Conditions screen for the default place from live data", async () => {
-  render(<App />)
-  expect(heading()).toBe("Current Conditions")
+test("opens on the title card, then Current Conditions for the default place from live data", async () => {
+  render(<App introMs={0} />)
+  expect(heading()).toBe("Local Forecast")
+  expect(screen.getByRole("status")).toHaveTextContent("Getting the weather…")
   expect(await screen.findByText("54°")).toBeInTheDocument()
+  expect(heading()).toBe("Current Conditions")
   expect(screen.getByText("Conditions at Atlanta, GA")).toBeInTheDocument()
   expect(document.querySelector(".logo")).toHaveTextContent("YourLogoHere")
   expect(fetch).toHaveBeenCalledWith(
@@ -31,7 +33,7 @@ test("shows the Current Conditions screen for the default place from live data",
 })
 
 test("the arrow keys walk the cycle: local forecast, extended, travel (#47)", async () => {
-  render(<App />)
+  render(<App introMs={0} />)
   await screen.findByText("54°")
   await screen.findAllByText(/Atlanta/)
   const step = () =>
@@ -82,7 +84,7 @@ test("a place chosen in the picker loads there and is kept for the next visit (#
         : fakeNwsFetch()(input, init),
     ),
   )
-  render(<App />)
+  render(<App introMs={0} />)
   await user.click(screen.getByRole("button", { name: "Change location" }))
   await user.type(screen.getByLabelText("City or ZIP"), "Portland{Enter}")
   await user.click(
@@ -103,9 +105,9 @@ test("blocked site data still shows the screens (#48)", async () => {
   vi.spyOn(window, "localStorage", "get").mockImplementation(() => {
     throw new DOMException("The operation is insecure.", "SecurityError")
   })
-  render(<App />)
-  expect(heading()).toBe("Current Conditions")
+  render(<App introMs={0} />)
   expect(await screen.findByText("54°")).toBeInTheDocument()
+  expect(heading()).toBe("Current Conditions")
 })
 
 test("a failed fetch says so on the panel", async () => {
@@ -113,14 +115,64 @@ test("a failed fetch says so on the panel", async () => {
     "fetch",
     vi.fn(fakeNwsFetch({ point: new Response("{}", { status: 500 }) })),
   )
-  render(<App />)
+  render(<App introMs={0} />)
   expect(await screen.findByRole("alert")).toHaveTextContent(
     "Conditions unavailable",
   )
 })
 
 test("has no accessibility violations once the conditions load", async () => {
-  const { container } = render(<App />)
+  const { container } = render(<App introMs={0} />)
   await screen.findByText("54°")
   await expectNoViolations(container)
+})
+
+test("the title card holds its time even when the data is quick (#50)", async () => {
+  render(<App introMs={300} />)
+  await vi.waitFor(() => expect(fetch).toHaveBeenCalled())
+  await new Promise(resolve => setTimeout(resolve, 100))
+  expect(heading()).toBe("Local Forecast")
+  expect(
+    await screen.findByText("54°", {}, { timeout: 2000 }),
+  ).toBeInTheDocument()
+  expect(heading()).toBe("Current Conditions")
+})
+
+test("a new place puts the title card up while it loads (#50)", async () => {
+  const { userEvent } = await import("@testing-library/user-event")
+  const user = userEvent.setup()
+  let release = () => {}
+  const held = new Promise<void>(resolve => (release = resolve))
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input)
+      if (url.includes("geocoding-api"))
+        return new Response(
+          JSON.stringify({
+            results: [
+              {
+                name: "Portland",
+                admin1: "Oregon",
+                latitude: 45.52,
+                longitude: -122.68,
+              },
+            ],
+          }),
+        )
+      if (url.includes("45.5200")) await held
+      return fakeNwsFetch()(input, init)
+    }),
+  )
+  render(<App introMs={0} />)
+  await screen.findByText("54°")
+  await user.click(screen.getByRole("button", { name: "Change location" }))
+  await user.type(screen.getByLabelText("City or ZIP"), "Portland{Enter}")
+  await user.click(
+    await screen.findByRole("button", { name: "Portland, Oregon" }),
+  )
+  expect(heading()).toBe("Local Forecast")
+  expect(screen.getByRole("status")).toHaveTextContent("Getting the weather…")
+  release()
+  await vi.waitFor(() => expect(heading()).toBe("Current Conditions"))
 })

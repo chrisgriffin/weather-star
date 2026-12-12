@@ -3,11 +3,13 @@ import type { ReactNode } from "react"
 import { BroadcastFrame } from "../components/broadcast-frame"
 import { Clock } from "./clock"
 import { useCycle } from "./cycle"
+import { INTRO_MS, useIntro } from "./intro"
 import { LocationPicker } from "./location-picker"
 import { CurrentConditionsPanel } from "./screens/current-conditions"
 import { ExtendedForecastPanel } from "./screens/extended-forecast"
 import { LocalForecastPanel } from "./screens/local-forecast"
 import { Status } from "./screens/status"
+import { TitleCard } from "./screens/title-card"
 import { TravelForecastPanel } from "./screens/travel-forecast"
 import { Stage } from "./stage"
 import { extendedDays, loadForecast, loadTravel } from "./weather/forecast"
@@ -46,6 +48,17 @@ const readings = (c: CurrentConditions | null) =>
     ? `Humidity: ${c.humidity}%   Dewpoint: ${c.dewpoint}°F`
     : "Local forecast"
 
+/** The placeholder in the logo box, until there is a real logo. */
+const LOGO = (
+  <>
+    Your
+    <br />
+    Logo
+    <br />
+    Here
+  </>
+)
+
 const weekday = (timeZone: string | null | undefined) =>
   new Intl.DateTimeFormat("en-US", {
     weekday: "long",
@@ -53,11 +66,38 @@ const weekday = (timeZone: string | null | undefined) =>
   }).format(new Date())
 
 /**
- * The local forecast, cycling as the broadcasts did: Current Conditions,
- * Local Forecast, Extended Forecast and Travel Forecast, for the place the
- * viewer chose, the browser's position, or the default.
+ * The pages in turn, in the broadcast frame. Mounted after the title card,
+ * so the cycle always starts on Current Conditions.
  */
-export function App() {
+function Rotation({
+  pages,
+  timeZone,
+}: {
+  pages: Page[]
+  timeZone: string | null | undefined
+}) {
+  const page = pages[useCycle(pages.length)]
+  return (
+    <BroadcastFrame
+      logo={LOGO}
+      title={page.title}
+      subtitle={page.subtitle}
+      clock={<Clock timeZone={timeZone} />}
+      ticker={page.ticker ?? "Local forecast"}
+    >
+      {page.panel}
+    </BroadcastFrame>
+  )
+}
+
+/**
+ * The local forecast, opening on the title card while the first conditions
+ * load, then cycling as the broadcasts did: Current Conditions, Local
+ * Forecast, Extended Forecast and Travel Forecast, for the place the viewer
+ * chose, the browser's position, or the default. `introMs` is the least time
+ * the title card holds.
+ */
+export function App({ introMs = INTRO_MS }: { introMs?: number }) {
   const place = useLocation(
     window.location.search,
     browserStorage(),
@@ -66,6 +106,7 @@ export function App() {
   const current = useLoad(place.location, loadCurrentConditions)
   const forecast = useLoad(place.location, loadForecast)
   const travel = useLoad(DEFAULT_LOCATION, loadTravelCities, TRAVEL_REFRESH_MS)
+  const intro = useIntro(current.status === "loading", introMs)
 
   const conditions = current.status === "ready" ? current.data : null
   const ticker = readings(conditions)
@@ -128,28 +169,14 @@ export function App() {
       }),
     )
 
-  const page = pages[useCycle(pages.length)]
-
   return (
     <>
       <Stage>
-        <BroadcastFrame
-          logo={
-            <>
-              Your
-              <br />
-              Logo
-              <br />
-              Here
-            </>
-          }
-          title={page.title}
-          subtitle={page.subtitle}
-          clock={<Clock timeZone={conditions?.timeZone} />}
-          ticker={page.ticker ?? "Local forecast"}
-        >
-          {page.panel}
-        </BroadcastFrame>
+        {intro ? (
+          <TitleCard logo={LOGO} status="Getting the weather…" />
+        ) : (
+          <Rotation pages={pages} timeZone={conditions?.timeZone} />
+        )}
       </Stage>
       <aside aria-label="Location">
         <LocationPicker

@@ -13,3 +13,7 @@ dist/
 # Laid over a checkout at runtime by the build loop that runs this repo.
 .agents/
 .specify/
+
+# Written by `design-delta dock`, which overwrites them in its own format.
+.claude/hooks/
+.claude/skills/

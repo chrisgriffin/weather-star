@@ -201,6 +201,108 @@
           }
         }
       }
+    },
+    "broadcast": {
+      "sky-top": {
+        "$type": "color",
+        "$value": "{color.navy.900}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.navy.900}",
+            "dark": "{color.navy.900}"
+          }
+        }
+      },
+      "sky-bottom": {
+        "$type": "color",
+        "$value": "{color.violet.800}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.violet.800}",
+            "dark": "{color.violet.800}"
+          }
+        }
+      },
+      "band-start": {
+        "$type": "color",
+        "$value": "{color.orange.700}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.orange.700}",
+            "dark": "{color.orange.700}"
+          }
+        }
+      },
+      "band-end": {
+        "$type": "color",
+        "$value": "{color.amber.400}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.amber.400}",
+            "dark": "{color.amber.400}"
+          }
+        }
+      },
+      "panel": {
+        "$type": "color",
+        "$value": "{color.navy.700}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.navy.700}",
+            "dark": "{color.navy.700}"
+          }
+        }
+      },
+      "panel-edge": {
+        "$type": "color",
+        "$value": "{color.navy.500}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.navy.500}",
+            "dark": "{color.navy.500}"
+          }
+        }
+      },
+      "ticker": {
+        "$type": "color",
+        "$value": "{color.navy.800}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.navy.800}",
+            "dark": "{color.navy.800}"
+          }
+        }
+      },
+      "title": {
+        "$type": "color",
+        "$value": "{color.yellow.300}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.yellow.300}",
+            "dark": "{color.yellow.300}"
+          }
+        }
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{color.white}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.white}",
+            "dark": "{color.white}"
+          }
+        }
+      },
+      "shadow": {
+        "$type": "color",
+        "$value": "{color.black}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.black}",
+            "dark": "{color.black}"
+          }
+        }
+      }
     }
   }
 }

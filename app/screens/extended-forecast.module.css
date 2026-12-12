@@ -14,7 +14,49 @@
   justify-items: center;
   padding: var(--ws-inset-sm);
   border: var(--ws-border-strong) solid var(--ws-color-broadcast-panel-light);
-  background: var(--ws-color-broadcast-ticker);
+
+  /* Light to deep blue in eight hard bands, not a smooth fade: the
+     broadcasts' 8-bit graphics could not draw a smooth one. */
+  background: linear-gradient(
+    var(--ws-color-broadcast-day-top) 0% 12.5%,
+    color-mix(
+        in srgb,
+        var(--ws-color-broadcast-day-bottom) 14%,
+        var(--ws-color-broadcast-day-top)
+      )
+      12.5% 25%,
+    color-mix(
+        in srgb,
+        var(--ws-color-broadcast-day-bottom) 29%,
+        var(--ws-color-broadcast-day-top)
+      )
+      25% 37.5%,
+    color-mix(
+        in srgb,
+        var(--ws-color-broadcast-day-bottom) 43%,
+        var(--ws-color-broadcast-day-top)
+      )
+      37.5% 50%,
+    color-mix(
+        in srgb,
+        var(--ws-color-broadcast-day-bottom) 57%,
+        var(--ws-color-broadcast-day-top)
+      )
+      50% 62.5%,
+    color-mix(
+        in srgb,
+        var(--ws-color-broadcast-day-bottom) 71%,
+        var(--ws-color-broadcast-day-top)
+      )
+      62.5% 75%,
+    color-mix(
+        in srgb,
+        var(--ws-color-broadcast-day-bottom) 86%,
+        var(--ws-color-broadcast-day-top)
+      )
+      75% 87.5%,
+    var(--ws-color-broadcast-day-bottom) 87.5% 100%
+  );
   text-align: center;
 }
 

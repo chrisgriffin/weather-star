@@ -512,6 +512,26 @@
             "dark": "{color.neutral.400}"
           }
         }
+      },
+      "day-top": {
+        "$type": "color",
+        "$value": "{color.blue.400}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.blue.400}",
+            "dark": "{color.blue.400}"
+          }
+        }
+      },
+      "day-bottom": {
+        "$type": "color",
+        "$value": "{color.blue.800}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.blue.800}",
+            "dark": "{color.blue.800}"
+          }
+        }
       }
     }
   }

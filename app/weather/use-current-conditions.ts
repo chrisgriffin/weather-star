@@ -8,6 +8,9 @@ export type ConditionsState =
   | { status: "ready"; conditions: CurrentConditions }
   | { status: "error"; message: string }
 
+const messageOf = (error: unknown) =>
+  error instanceof Error ? error.message : String(error)
+
 /** Ten minutes: stations report about hourly, and some more often. */
 const REFRESH_MS = 10 * 60 * 1000
 
@@ -39,20 +42,21 @@ export function useCurrentConditions(
           setState(previous =>
             previous.status === "ready"
               ? previous
-              : {
-                  status: "error",
-                  message:
-                    error instanceof Error ? error.message : String(error),
-                },
+              : { status: "error", message: messageOf(error) },
           )
         },
       )
 
-    void locate().then(location => {
-      if (cancelled) return
-      void refresh(location)
-      timer = setInterval(() => void refresh(location), refreshMs)
-    })
+    locate().then(
+      location => {
+        if (cancelled) return
+        void refresh(location)
+        timer = setInterval(() => void refresh(location), refreshMs)
+      },
+      (error: unknown) => {
+        if (!cancelled) setState({ status: "error", message: messageOf(error) })
+      },
+    )
 
     return () => {
       cancelled = true

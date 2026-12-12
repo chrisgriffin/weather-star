@@ -35,6 +35,17 @@ test("a first load that fails reports the error", async () => {
   })
 })
 
+test("a location that cannot be found reports the error (#44)", async () => {
+  const load = vi.fn()
+  const { result } = renderHook(() =>
+    useCurrentConditions(() => Promise.reject(new Error("No location")), load),
+  )
+  await waitFor(() => {
+    expect(result.current).toEqual({ status: "error", message: "No location" })
+  })
+  expect(load).not.toHaveBeenCalled()
+})
+
 test("reloads on the interval and keeps the last good conditions when a reload fails", async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true })
   const load = vi

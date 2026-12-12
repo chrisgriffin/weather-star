@@ -43,11 +43,7 @@ export const Bare: Story = {
 /** A station name too long for the bottom bar ends in an ellipsis. */
 export const LongTicker: Story = {
   args: {
-    ticker: (
-      <span>
-        Conditions at Atlanta, Hartsfield - Jackson Atlanta International
-        Airport
-      </span>
-    ),
+    ticker:
+      "Conditions at Atlanta, Hartsfield - Jackson Atlanta International Airport",
   },
 }

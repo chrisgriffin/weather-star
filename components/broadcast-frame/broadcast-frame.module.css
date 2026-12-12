@@ -87,10 +87,15 @@
   box-shadow: 6px 6px 8px var(--ws-color-broadcast-shadow);
 }
 
+/* A block, not a flex box: a plain string is a text node, which only a block
+   container's own overflow can end in an ellipsis. */
 .ticker {
-  display: flex;
-  align-items: center;
+  display: block;
+  align-content: center;
   min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   margin-block-start: var(--ws-stack-sm);
   padding-inline: var(--ws-inset-xl);
   border-block-start: var(--ws-border-strong) solid
@@ -99,7 +104,8 @@
   font-size: var(--ws-font-size-2xl);
 }
 
-/* An overlong line ends in an ellipsis instead of widening the frame. */
+/* An overlong line ends in an ellipsis instead of widening the frame, whether
+   the ticker is text, an inline element or a block one. */
 .ticker > * {
   overflow: hidden;
   text-overflow: ellipsis;

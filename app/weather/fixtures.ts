@@ -29,6 +29,7 @@ export const observationResponse = {
   properties: {
     timestamp: "2026-12-12T15:52:00+00:00",
     textDescription: "Partly Cloudy",
+    icon: `${API}/icons/land/day/sct?size=medium`,
     temperature: { unitCode: "wmoUnit:degC", value: 12.2 },
     dewpoint: { unitCode: "wmoUnit:degC", value: 1.1 },
     relativeHumidity: { unitCode: "wmoUnit:percent", value: 46.3 },
@@ -46,7 +47,18 @@ export const observationResponse = {
   },
 }
 
-/** What `loadCurrentConditions` makes of the three responses above. */
+/** The reading nearest to three hours before the latest: the pressure fell. */
+const olderObservationsResponse = {
+  features: [
+    {
+      properties: {
+        barometricPressure: { unitCode: "wmoUnit:Pa", value: 102100 },
+      },
+    },
+  ],
+}
+
+/** What `loadCurrentConditions` makes of the responses above. */
 export const currentConditions: CurrentConditions = {
   place: "Atlanta, GA",
   station: "Hartsfield - Jackson Atlanta International Airport",
@@ -63,12 +75,14 @@ export const currentConditions: CurrentConditions = {
   visibility: 10,
   ceiling: 8000,
   feelsLike: { label: "Wind Chill", value: 51 },
+  sky: { condition: "partly-cloudy", night: false },
+  pressureTrend: "falling",
 }
 
-/** A fetch that answers the three NWS requests with the responses above. */
+/** A fetch that answers the four NWS requests with the responses above. */
 export function fakeNwsFetch(
   overrides: Partial<
-    Record<"point" | "stations" | "observation", Response>
+    Record<"point" | "stations" | "observation" | "older", Response>
   > = {},
 ): typeof fetch {
   return async input => {
@@ -82,6 +96,8 @@ export function fakeNwsFetch(
       return overrides.stations ?? json(stationsResponse)
     if (url.includes("/observations/latest"))
       return overrides.observation ?? json(observationResponse)
+    if (url.includes("/observations?"))
+      return overrides.older ?? json(olderObservationsResponse)
     return new Response("not found", { status: 404 })
   }
 }

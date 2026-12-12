@@ -4,6 +4,7 @@
  * forecast point, the point names its nearest observation stations, and the
  * first station's latest observation is the current conditions.
  */
+import type { Condition } from "../../components/condition-icon"
 import type { Location } from "./location"
 import {
   type Quantity,
@@ -22,6 +23,12 @@ type Fetch = typeof fetch
 
 /** How many of the nearest stations to try before giving up. */
 const STATIONS_TRIED = 3
+
+/** The pressure trend compares the latest reading with one this much older. */
+const TREND_HOURS = 3
+
+/** A change smaller than this, in inHg, is steady. */
+const TREND_THRESHOLD = 0.02
 
 /** What the Current Conditions screen shows, in US units. */
 export interface CurrentConditions {
@@ -55,6 +62,10 @@ export interface CurrentConditions {
   ceiling: number | "unlimited" | null
   /** The heat index or the wind chill, whichever the station reports. */
   feelsLike: { label: "Heat Index" | "Wind Chill"; value: number } | null
+  /** The sky to draw: from the observation's icon, else its cloud layers. */
+  sky: { condition: Condition; night: boolean } | null
+  /** Which way the pressure moved over the last three hours. */
+  pressureTrend: "rising" | "falling" | "steady" | null
 }
 
 export class NwsError extends Error {
@@ -99,7 +110,12 @@ interface ObservationResponse {
     heatIndex?: Quantity
     windChill?: Quantity
     cloudLayers?: CloudLayer[] | null
+    icon?: string | null
   }
+}
+
+interface ObservationsResponse {
+  features: { properties: { barometricPressure?: Quantity } }[]
 }
 
 async function getJson<T>(url: string, fetchImpl: Fetch): Promise<T> {
@@ -136,6 +152,93 @@ function feelsLikeOf(
   return null
 }
 
+/** NWS icon codes, "skc" in ".../icons/land/night/skc?size=medium". */
+const ICON_CONDITIONS: [RegExp, Condition][] = [
+  [/^(tsra|tornado|hurricane|tropical_storm)/, "thunderstorm"],
+  [/snow|blizzard/, "snow"],
+  [/rain|fzra|sleet/, "rain"],
+  [/^(fog|haze|smoke|dust)/, "fog"],
+  [/ovc$/, "cloudy"],
+  [/(sct|bkn)$/, "partly-cloudy"],
+  [/(skc|few|hot|cold)$/, "clear"],
+]
+
+/** The densest layer's cover, as the icon it would have had. */
+const LAYER_CONDITIONS: Record<string, Condition> = {
+  SKC: "clear",
+  CLR: "clear",
+  FEW: "clear",
+  SCT: "partly-cloudy",
+  BKN: "partly-cloudy",
+  OVC: "cloudy",
+  VV: "fog",
+}
+const COVER = ["SKC", "CLR", "FEW", "SCT", "BKN", "OVC", "VV"]
+
+/** The hour, 0 to 23, at `iso` in `timeZone`. */
+function localHour(iso: string, timeZone: string | null) {
+  const hour = new Intl.DateTimeFormat("en-US", {
+    hour: "numeric",
+    hourCycle: "h23",
+    timeZone: timeZone ?? undefined,
+  }).format(new Date(iso))
+  return Number(hour)
+}
+
+function skyOf(
+  o: ObservationResponse["properties"],
+  timeZone: string | null,
+): CurrentConditions["sky"] {
+  const parts = o.icon?.split("?")[0].split("/") ?? []
+  const at = parts.findIndex(p => p === "day" || p === "night")
+  if (at >= 0 && parts[at + 1]) {
+    const code = parts[at + 1].split(",")[0]
+    const match = ICON_CONDITIONS.find(([pattern]) => pattern.test(code))
+    if (match) return { condition: match[1], night: parts[at] === "night" }
+  }
+  // An hourly report often has no icon; its cloud layers still tell the sky.
+  const densest = (o.cloudLayers ?? [])
+    .map(l => l.amount ?? "")
+    .sort((a, b) => COVER.indexOf(b) - COVER.indexOf(a))[0]
+  const condition = densest && LAYER_CONDITIONS[densest]
+  if (!condition || !o.timestamp) return null
+  // ponytail: night is 6 PM to 6 AM local, not the real sunset; the icon,
+  // when the station sends one, is right.
+  const hour = localHour(o.timestamp, timeZone)
+  return { condition, night: hour < 6 || hour >= 18 }
+}
+
+/**
+ * Rising or falling when the pressure moved more than the threshold since the
+ * reading nearest to three hours earlier; null when that reading is missing.
+ */
+async function pressureTrendOf(
+  stationId: string,
+  latest: ObservationResponse["properties"],
+  fetchImpl: Fetch,
+): Promise<CurrentConditions["pressureTrend"]> {
+  const now = toInchesOfMercury(latest.barometricPressure)
+  if (now === null || !latest.timestamp) return null
+  const end = new Date(
+    Date.parse(latest.timestamp) - TREND_HOURS * 3_600_000,
+  ).toISOString()
+  try {
+    const { features } = await getJson<ObservationsResponse>(
+      `${API}/stations/${stationId}/observations?end=${end}&limit=1`,
+      fetchImpl,
+    )
+    const then = toInchesOfMercury(features[0]?.properties.barometricPressure)
+    if (then === null) return null
+    const change = now - then
+    if (change > TREND_THRESHOLD) return "rising"
+    if (change < -TREND_THRESHOLD) return "falling"
+    return "steady"
+  } catch {
+    // The trend is a nicety; the conditions stand without it.
+    return null
+  }
+}
+
 /** The point, its nearest station and that station's latest observation. */
 export async function loadCurrentConditions(
   { latitude, longitude }: Location,
@@ -161,7 +264,12 @@ export async function loadCurrentConditions(
         `${API}/stations/${station.stationIdentifier}/observations/latest`,
         fetchImpl,
       )
-      return toConditions(point, station, o)
+      const trend = await pressureTrendOf(
+        station.stationIdentifier,
+        o,
+        fetchImpl,
+      )
+      return { ...toConditions(point, station, o), pressureTrend: trend }
     } catch (error) {
       failure = error
     }
@@ -173,12 +281,13 @@ function toConditions(
   point: PointResponse,
   station: StationsResponse["features"][number]["properties"],
   o: ObservationResponse["properties"],
-): CurrentConditions {
+): Omit<CurrentConditions, "pressureTrend"> {
   const near = point.properties.relativeLocation?.properties
+  const timeZone = point.properties.timeZone ?? null
   return {
     place: [near?.city, near?.state].filter(Boolean).join(", ") || station.name,
     station: station.name,
-    timeZone: point.properties.timeZone ?? null,
+    timeZone,
     observedAt: o.timestamp ?? null,
     description: o.textDescription?.trim() || null,
     temperature: toFahrenheit(o.temperature),
@@ -191,5 +300,6 @@ function toConditions(
     visibility: toMiles(o.visibility),
     ceiling: ceilingOf(o.cloudLayers),
     feelsLike: feelsLikeOf(o),
+    sky: skyOf(o, timeZone),
   }
 }

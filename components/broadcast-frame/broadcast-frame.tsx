@@ -1,0 +1,47 @@
+import type { HTMLAttributes, ReactNode } from "react"
+
+import styles from "./broadcast-frame.module.css"
+
+export interface BroadcastFrameProps extends HTMLAttributes<HTMLDivElement> {
+  /** The title's first line, "Current". */
+  title: string
+  /** The title's second line, "Conditions"; a one-line title leaves it out. */
+  subtitle?: string
+  /** Rendered at the right of the header band, for the clock. */
+  clock?: ReactNode
+  /** Rendered in the bar along the bottom. */
+  ticker?: ReactNode
+  /** The screen's content, on the panel. */
+  children: ReactNode
+}
+
+/**
+ * The 640 by 480 frame every forecast screen shares: a header band with a
+ * two-line title and a clock, the content panel, and a bar along the bottom.
+ * It is drawn at that fixed size; whoever places it scales it to fit.
+ */
+export function BroadcastFrame({
+  title,
+  subtitle,
+  clock,
+  ticker,
+  children,
+  className,
+  ...rest
+}: BroadcastFrameProps) {
+  return (
+    <div
+      className={[styles.frame, className].filter(Boolean).join(" ")}
+      {...rest}
+    >
+      <header className={styles.header}>
+        <h1 className={styles.title}>
+          <span>{title}</span> <span>{subtitle}</span>
+        </h1>
+        <div className={styles.clock}>{clock}</div>
+      </header>
+      <div className={styles.panel}>{children}</div>
+      <div className={styles.ticker}>{ticker}</div>
+    </div>
+  )
+}

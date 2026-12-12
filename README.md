@@ -1,6 +1,6 @@
 # weather-star
 
-A browser weather app in the style of 1990s local cable forecasts. A one-off, built for fun on its own design system, which a design system template's `create` command made in one run. The app is a shell today: `npm run dev` serves one placeholder screen from `app/`, and the forecast screens are not built yet. It is published at [chrisgriffin.github.io/weather-star](https://chrisgriffin.github.io/weather-star/) on every push to `main`. What follows describes the design system the screens will be built from.
+A browser weather app in the style of 1990s local cable forecasts. A one-off, built for fun on its own design system, which a design system template's `create` command made in one run. `npm run dev` serves the first screen of the sequence from `app/`: Current Conditions, in a 640 by 480 broadcast frame scaled to the window, filled from the National Weather Service's free, keyless API ([api.weather.gov](https://www.weather.gov/documentation/services-web-api)). The location comes from `?lat=&lon=` in the address, then the browser's geolocation, then Atlanta. The other screens are still to come. It is published at [chrisgriffin.github.io/weather-star](https://chrisgriffin.github.io/weather-star/) on every push to `main`. What follows describes the design system the screens will be built from.
 
 A design system an agent can build in and keep honest: design tokens in the [DTCG](https://www.designtokens.org/tr/2025.10/format/) format, built into CSS custom properties by [Terrazzo](https://terrazzo.app); React components with CSS Modules, each with a contract, a story and a test; Storybook; and the [design-delta](https://github.com/chrisgriffin/design-delta) gate, which fails CI when code and contracts disagree, or when a component has no contract at all.
 
@@ -8,8 +8,8 @@ A design system an agent can build in and keep honest: design tokens in the [DTC
 
 ## Tokens
 
-- `tokens/json/primitives/` holds literal values (a neutral ramp, one accent ramp, a space scale, two font families, a type scale, radii, durations). A component never uses a primitive.
-- `tokens/json/semantics/` aliases primitives by role (`color.bg.canvas`, `inset.md`, `font-size.lg`). Colors carry a `light` and a `dark` mode. This is the only tier a component may use.
+- `tokens/json/primitives/` holds literal values (a neutral ramp, one accent ramp, the broadcast blues, oranges and yellow, a space scale, three font families, a type scale, radii, durations). A component never uses a primitive.
+- `tokens/json/semantics/` aliases primitives by role (`color.bg.canvas`, `inset.md`, `font-size.lg`). Colors carry a `light` and a `dark` mode; the `color.broadcast.*` group, the forecast screens' own look, has the same value in both. This is the only tier a component may use.
 - `npm run build:tokens` writes `tokens/css/tokens.css`: every semantic token as `--ws-<id>`, light values on `:root` and dark ones under `[data-theme="dark"]`, with every primitive inlined and dropped. The prefix is one constant in `tokens/scripts/source.mjs`.
 - `tokens/scripts/build-manifest.mjs` exports the same tokens with resolved values, for the token pages.
 
@@ -17,13 +17,14 @@ Token files are plain JSON with one-line diffs, so any DTCG editor works on them
 
 ## Components
 
-Three examples under `components/`, each a directory of the same seven files: `name.tsx`, `name.module.css`, `name.stories.tsx`, `name.test.tsx`, `name.figma.tsx` (Code Connect, a placeholder file key until one exists), `name.contract.json` and `index.ts`.
+Four components under `components/`, each a directory of the same seven files: `name.tsx`, `name.module.css`, `name.stories.tsx`, `name.test.tsx`, `name.figma.tsx` (Code Connect, a placeholder file key until one exists), `name.contract.json` and `index.ts`.
 
 | Component | What it shows |
 | --- | --- |
 | `badge` | The minimal component, the one to copy. |
 | `button` | Enum props with defaults, an icon slot, and a design-only `state` axis the code must not carry. |
 | `card` | Composition: `Card` and `Card.Header` are two contracts in one directory, each against its file. |
+| `broadcast-frame` | The app's own: the 640 by 480 frame every forecast screen shares, a header band with a two-line title and a clock slot, the content panel and a bottom bar. |
 
 A **contract** (`*.contract.json`) is the source of truth for a component: its props, its element structure and the tokens its styles bind. `npm run drift:verify` runs [design-delta](https://github.com/chrisgriffin/design-delta) over `design-delta.json` and fails when the code or a stylesheet disagrees with a contract, or when a component has no contract: `design-delta.json` raises `coverage/uncontracted-component` to `error`, and `test-utils/contract-coverage.test.ts` holds it there. Styles use only `--ws-*` custom properties; Stylelint refuses a literal where a token belongs.
 

@@ -1,0 +1,60 @@
+import { render, screen } from "@testing-library/react"
+import { expect, test } from "vitest"
+
+import { expectNoViolations } from "../../test-utils/axe"
+import { BroadcastFrame } from "./broadcast-frame"
+
+test("names the screen in a two-line top-level heading", () => {
+  render(
+    <BroadcastFrame title="Current" subtitle="Conditions">
+      Body
+    </BroadcastFrame>,
+  )
+  const heading = screen.getByRole("heading", {
+    level: 1,
+    name: "Current Conditions",
+  })
+  expect(heading).toHaveClass("title")
+  expect(heading.children).toHaveLength(2)
+})
+
+test("places the clock in the header, the content on the panel and the ticker in the bottom bar", () => {
+  render(
+    <BroadcastFrame
+      data-testid="frame"
+      title="Current"
+      clock={<span data-testid="clock" />}
+      ticker={<span data-testid="ticker" />}
+    >
+      <p>Body</p>
+    </BroadcastFrame>,
+  )
+  expect(screen.getByTestId("frame")).toHaveClass("frame")
+  expect(screen.getByTestId("clock").parentElement).toHaveClass("clock")
+  expect(screen.getByText("Body").parentElement).toHaveClass("panel")
+  expect(screen.getByTestId("ticker").parentElement).toHaveClass("ticker")
+})
+
+test("a one-line title reads as that line alone", () => {
+  render(<BroadcastFrame title="Almanac">Body</BroadcastFrame>)
+  expect(
+    screen.getByRole("heading", { level: 1, name: "Almanac" }),
+  ).toBeInTheDocument()
+})
+
+test.each([
+  ["a two-line title with a clock and a ticker", "Conditions", true],
+  ["a one-line title and nothing else", undefined, false],
+] as const)("%s has no accessibility violations", async (_, subtitle, full) => {
+  const { container } = render(
+    <BroadcastFrame
+      title="Current"
+      subtitle={subtitle}
+      clock={full ? "10:32 AM" : undefined}
+      ticker={full ? "Conditions at Atlanta, GA" : undefined}
+    >
+      Body
+    </BroadcastFrame>,
+  )
+  await expectNoViolations(container)
+})

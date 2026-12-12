@@ -1,0 +1,65 @@
+/* Drawn at the 640 by 480 size of the screens it recalls; the app scales it. */
+.frame {
+  display: grid;
+  grid-template-rows: 96px 1fr 56px;
+  box-sizing: border-box;
+  width: 640px;
+  height: 480px;
+  overflow: hidden;
+  background: linear-gradient(
+    to bottom,
+    var(--ws-color-broadcast-sky-top),
+    var(--ws-color-broadcast-sky-bottom)
+  );
+  color: var(--ws-color-broadcast-text);
+  font-family: var(--ws-font-family-broadcast);
+  font-size: var(--ws-font-size-3xl);
+  line-height: var(--ws-line-height-tight);
+  text-shadow: 2px 2px 0 var(--ws-color-broadcast-shadow);
+}
+
+.header {
+  display: flex;
+  gap: var(--ws-inline-lg);
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: var(--ws-inset-lg);
+  background: linear-gradient(
+    to right,
+    var(--ws-color-broadcast-band-start),
+    var(--ws-color-broadcast-band-end) 35%,
+    transparent 70%
+  );
+}
+
+.title {
+  display: grid;
+  margin: 0;
+  color: var(--ws-color-broadcast-title);
+  font-size: var(--ws-font-size-4xl);
+  font-weight: var(--ws-font-weight-regular);
+  line-height: var(--ws-line-height-tight);
+}
+
+.clock {
+  font-size: var(--ws-font-size-2xl);
+  text-align: end;
+}
+
+.panel {
+  margin-inline: var(--ws-inset-lg);
+  padding: var(--ws-inset-md);
+  border: var(--ws-border-strong) solid var(--ws-color-broadcast-panel-edge);
+  background: var(--ws-color-broadcast-panel);
+}
+
+.ticker {
+  display: flex;
+  align-items: center;
+  margin-block-start: var(--ws-stack-sm);
+  padding-inline: var(--ws-inset-lg);
+  border-block-start: var(--ws-border-strong) solid
+    var(--ws-color-broadcast-panel-edge);
+  background: var(--ws-color-broadcast-ticker);
+  font-size: var(--ws-font-size-2xl);
+}

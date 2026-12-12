@@ -7,6 +7,10 @@
     "mono": {
       "$type": "fontFamily",
       "$value": ["JetBrains Mono", "ui-monospace", "monospace"]
+    },
+    "pixel": {
+      "$type": "fontFamily",
+      "$value": ["VT323", "ui-monospace", "monospace"]
     }
   },
   "font-weight": {
@@ -88,6 +92,13 @@
       "$type": "dimension",
       "$value": {
         "value": 48,
+        "unit": "px"
+      }
+    },
+    "64": {
+      "$type": "dimension",
+      "$value": {
+        "value": 64,
         "unit": "px"
       }
     }

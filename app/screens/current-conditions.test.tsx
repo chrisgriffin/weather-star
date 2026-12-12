@@ -25,7 +25,7 @@ describe("CurrentConditionsPanel", () => {
     expect(reading("Dewpoint")).toBe("34°")
     expect(reading("Ceiling")).toBe("8,000 ft.")
     expect(reading("Visibility")).toBe("10 mi.")
-    expect(reading("Pressure")).toBe("30.10")
+    expect(reading("Pressure")).toBe("30.10↓")
     expect(reading("Wind Chill")).toBe("51°")
     expect(screen.queryByText(/Gusts/)).toBeNull()
   })
@@ -40,6 +40,8 @@ describe("CurrentConditionsPanel", () => {
           temperature: null,
           description: null,
           feelsLike: null,
+          sky: null,
+          pressureTrend: null,
         })}
       />,
     )
@@ -47,7 +49,24 @@ describe("CurrentConditionsPanel", () => {
     expect(screen.getByText("Gusts to 18")).toBeInTheDocument()
     expect(reading("Ceiling")).toBe("Unlimited")
     expect(screen.getAllByText("N/A")).toHaveLength(2)
+    expect(reading("Pressure")).toBe("30.10")
+    expect(document.querySelector("svg")).toBeNull()
     expect(screen.queryByText("Wind Chill:")).toBeNull()
+  })
+
+  test("draws the sky, and names it from the icon when the station has no words (#45)", () => {
+    const { container } = render(
+      <CurrentConditionsPanel
+        state={ready({
+          description: null,
+          sky: { condition: "clear", night: true },
+          pressureTrend: "rising",
+        })}
+      />,
+    )
+    expect(screen.getByText("Clear")).toBeInTheDocument()
+    expect(container.querySelector("svg .moon")).not.toBeNull()
+    expect(reading("Pressure")).toBe("30.10↑")
   })
 
   test("says it is loading, then says when conditions are unavailable", () => {

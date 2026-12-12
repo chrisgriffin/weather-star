@@ -1,0 +1,55 @@
+/* Drawn at 96px; a screen sets its own size with a class of its own. */
+.icon {
+  display: block;
+  width: 96px;
+  height: 96px;
+  overflow: visible;
+  filter: drop-shadow(2px 2px 0 var(--ws-color-broadcast-shadow));
+  stroke: var(--ws-color-broadcast-icon-outline);
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+.sun {
+  fill: var(--ws-color-broadcast-icon-sun);
+}
+
+.rays {
+  fill: none;
+  stroke: var(--ws-color-broadcast-icon-sun-shade);
+}
+
+.moon {
+  fill: var(--ws-color-broadcast-icon-moon);
+}
+
+.star {
+  fill: var(--ws-color-broadcast-icon-moon);
+  stroke-width: 0.75;
+}
+
+.cloud {
+  fill: var(--ws-color-broadcast-icon-cloud);
+}
+
+.cloudShade {
+  fill: var(--ws-color-broadcast-icon-cloud-shade);
+}
+
+.rain {
+  fill: none;
+  stroke: var(--ws-color-broadcast-icon-rain);
+  stroke-linecap: round;
+  stroke-width: 4;
+}
+
+.bolt {
+  fill: var(--ws-color-broadcast-icon-bolt);
+}
+
+.fog {
+  fill: none;
+  stroke: var(--ws-color-broadcast-icon-cloud-shade);
+  stroke-linecap: round;
+  stroke-width: 5;
+}

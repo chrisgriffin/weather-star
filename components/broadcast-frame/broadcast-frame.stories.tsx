@@ -8,6 +8,15 @@ const meta: Meta<typeof BroadcastFrame> = {
   tags: ["autodocs"],
   parameters: { layout: "centered" },
   args: {
+    logo: (
+      <>
+        Your
+        <br />
+        Logo
+        <br />
+        Here
+      </>
+    ),
     title: "Current",
     subtitle: "Conditions",
     clock: (
@@ -17,7 +26,7 @@ const meta: Meta<typeof BroadcastFrame> = {
         SAT DEC 12
       </>
     ),
-    ticker: "Conditions at Atlanta, GA",
+    ticker: <span>Conditions at Atlanta, GA</span>,
     children: "The screen's content sits on this panel.",
   },
 }
@@ -29,5 +38,12 @@ export const OneLineTitle: Story = {
   args: { title: "Almanac", subtitle: undefined },
 }
 export const Bare: Story = {
-  args: { clock: undefined, ticker: undefined },
+  args: { logo: undefined, clock: undefined, ticker: undefined },
+}
+/** A station name too long for the bottom bar ends in an ellipsis. */
+export const LongTicker: Story = {
+  args: {
+    ticker:
+      "Conditions at Atlanta, Hartsfield - Jackson Atlanta International Airport",
+  },
 }

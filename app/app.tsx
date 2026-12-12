@@ -24,6 +24,8 @@ interface Page {
   key: string
   title: string
   subtitle?: string
+  /** What the bar runs under this page: condition lines, or the ads. */
+  bar?: "conditions"
   panel: ReactNode
 }
 
@@ -77,7 +79,12 @@ function Rotation({
       title={page.title}
       subtitle={page.subtitle}
       clock={<Clock timeZone={conditions?.timeZone} />}
-      ticker={<Ticker lines={conditions ? conditionLines(conditions) : []} />}
+      ticker={
+        <Ticker
+          mode={page.bar ?? "ads"}
+          lines={conditions ? conditionLines(conditions) : []}
+        />
+      }
     >
       {page.panel}
     </BroadcastFrame>
@@ -110,6 +117,7 @@ export function App({ introMs = INTRO_MS }: { introMs?: number }) {
   const pages: Page[] = [
     {
       key: "current",
+      bar: "conditions",
       title: "Current",
       subtitle: "Conditions",
       panel: <CurrentConditionsPanel state={current} />,

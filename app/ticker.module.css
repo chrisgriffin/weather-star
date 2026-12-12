@@ -11,15 +11,15 @@
   white-space: nowrap;
 }
 
-/* Starts one bar's width to the right, so the text enters from the edge,
-   and ends wholly off the left. The duration is set inline from the ad's
-   length, so every ad crawls at one speed. */
+/* Starts one bar's width to the right, so the ads enter from the edge, and
+   ends wholly off the left, then starts over. The duration is set inline
+   from the text's length, so the marquee always moves at one speed. */
 .crawl {
   display: inline-block;
   padding-inline-start: 100%;
   animation-name: crawl;
   animation-timing-function: var(--ws-easing-crawl);
-  animation-fill-mode: both;
+  animation-iteration-count: infinite;
 }
 
 @keyframes crawl {
@@ -30,4 +30,14 @@
   to {
     transform: translateX(-100%);
   }
+}
+
+/* Named for a screen reader, not shown. */
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

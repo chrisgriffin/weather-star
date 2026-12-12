@@ -11,6 +11,7 @@ import {
   STILL_PAGE_MS,
   stillPages,
   Ticker,
+  TYPE_MS,
 } from "./ticker"
 import { currentConditions } from "./weather/fixtures"
 
@@ -60,34 +61,6 @@ test("leaves out a line with no reading, and says calm and gusts (#52)", () => {
   )
 })
 
-test("steps through the lines, crawls an ad, then the lines and the next ad (#52)", () => {
-  const ads = ["First ad 555-0101", "Second ad 555-0102"]
-  const { container } = render(<Ticker lines={["One", "Two"]} ads={ads} />)
-  expect(container).toHaveTextContent("One")
-  wait(LINE_MS)
-  expect(container).toHaveTextContent("Two")
-  wait(LINE_MS)
-  const crawl = screen.getByText(ads[0])
-  expect(crawl).toHaveClass("crawl")
-  expect(crawl.style.animationDuration).toBe(`${crawlMs(ads[0])}ms`)
-  wait(crawlMs(ads[0]))
-  expect(container).toHaveTextContent("One")
-  wait(LINE_MS)
-  wait(LINE_MS)
-  expect(screen.getByText(ads[1])).toHaveClass("crawl")
-  wait(crawlMs(ads[1]))
-  wait(LINE_MS)
-  wait(LINE_MS)
-  expect(screen.getByText(ads[0])).toBeInTheDocument()
-})
-
-test("with no conditions, the ads run one after another (#52)", () => {
-  render(<Ticker lines={[]} />)
-  expect(screen.getByText(ADS[0])).toBeInTheDocument()
-  wait(crawlMs(ADS[0]))
-  expect(screen.getByText(ADS[1])).toBeInTheDocument()
-})
-
 /** A reduced-motion setting the test can flip, as a browser's would. */
 const stubReducedMotion = (reduce: boolean) => {
   const listeners = new Set<() => void>()
@@ -105,16 +78,6 @@ const stubReducedMotion = (reduce: boolean) => {
   }
 }
 
-test("holds an ad still when reduced motion is asked for (#52)", () => {
-  stubReducedMotion(true)
-  render(<Ticker lines={[]} ads={["Still ad 555-0101", "Next ad 555-0102"]} />)
-  expect(screen.getByText("Still ad 555-0101")).toHaveClass("line")
-  wait(STILL_PAGE_MS - 1)
-  expect(screen.getByText("Still ad 555-0101")).toBeInTheDocument()
-  wait(1)
-  expect(screen.getByText("Next ad 555-0102")).toBeInTheDocument()
-})
-
 test("cuts every ad into pages that fit the bar, words whole (#53)", () => {
   for (const ad of ADS) {
     const pages = stillPages(ad)
@@ -131,17 +94,83 @@ test("cuts every ad into pages that fit the bar, words whole (#53)", () => {
   ])
 })
 
+/** What the bar shows a sighted viewer: the typed letters, not the whole line. */
+const shown = (container: HTMLElement) =>
+  container.querySelector("[aria-hidden]")?.textContent
+
+test("types each condition line out left to right, then holds it, then the next (#56)", () => {
+  const { container } = render(
+    <Ticker mode="conditions" lines={["Clear", "Temp: 54°F"]} />,
+  )
+  expect(shown(container)).toBe("")
+  wait(TYPE_MS)
+  expect(shown(container)).toBe("C")
+  wait(TYPE_MS)
+  wait(TYPE_MS)
+  expect(shown(container)).toBe("Cle")
+  wait(TYPE_MS)
+  wait(TYPE_MS)
+  expect(shown(container)).toBe("Clear")
+  wait(LINE_MS - 1)
+  expect(shown(container)).toBe("Clear")
+  wait(1)
+  expect(shown(container)).toBe("")
+  wait(TYPE_MS)
+  expect(shown(container)).toBe("T")
+  // No cursor: only the line's own letters are drawn.
+  expect(container.textContent).not.toMatch(/[_|█▌]/)
+})
+
+test("a screen reader gets the whole line while it types (#56)", () => {
+  render(<Ticker mode="conditions" lines={["Clear"]} />)
+  expect(screen.getByText("Clear")).toHaveClass("hidden")
+})
+
+test("loops the ads right to left without a break on the other screens (#56)", () => {
+  const ads = ["First ad 555-0101", "Second ad 555-0102"]
+  const { container } = render(
+    <Ticker mode="ads" lines={["Clear"]} ads={ads} />,
+  )
+  const crawl = container.querySelector(".crawl") as HTMLElement
+  expect(crawl.textContent).toMatch(/^First ad 555-0101\s+Second ad 555-0102$/)
+  expect(crawl.style.animationDuration).toBe(`${crawlMs(crawl.textContent!)}ms`)
+  expect(container).not.toHaveTextContent("Clear")
+  wait(60_000)
+  expect(container.querySelector(".crawl")).toBe(crawl)
+})
+
+test("runs the ads on Current Conditions until the conditions load (#56)", () => {
+  const { container } = render(<Ticker mode="conditions" lines={[]} />)
+  expect(container.querySelector(".crawl")).toHaveTextContent(ADS[0])
+})
+
+test("under reduced motion a line appears whole and the ads page still (#56)", () => {
+  stubReducedMotion(true)
+  const { container, unmount } = render(
+    <Ticker mode="conditions" lines={["Temp: 54°F"]} />,
+  )
+  expect(shown(container)).toBe("Temp: 54°F")
+  unmount()
+  render(
+    <Ticker
+      mode="ads"
+      lines={[]}
+      ads={["Still ad 555-0101", "Next ad 555-0102"]}
+    />,
+  )
+  expect(screen.getByText("Still ad 555-0101")).toHaveClass("line")
+  wait(STILL_PAGE_MS)
+  expect(screen.getByText("Next ad 555-0102")).toHaveClass("line")
+})
+
 test("pages a long still ad through the bar, name and number included (#53)", () => {
   stubReducedMotion(true)
   const ad = ADS[1]
   const pages = stillPages(ad)
   expect(pages.length).toBeGreaterThan(1)
-  const { container } = render(
-    <Ticker lines={[]} ads={[ad, "Next ad 555-0102"]} />,
-  )
+  render(<Ticker mode="ads" lines={[]} ads={[ad, "Next ad 555-0102"]} />)
   const seen: string[] = []
   for (const page of pages) {
-    expect(container).toHaveTextContent(page)
     expect(screen.getByText(page)).toHaveClass("line")
     seen.push(page)
     wait(STILL_PAGE_MS)
@@ -152,26 +181,86 @@ test("pages a long still ad through the bar, name and number included (#53)", ()
 
 test("follows the reduced-motion setting as it changes (#53)", () => {
   const setReduce = stubReducedMotion(false)
-  const ads = ["First ad 555-0101", "Second ad 555-0102"]
-  render(<Ticker lines={[]} ads={ads} />)
-  expect(screen.getByText(ads[0])).toHaveClass("crawl")
+  const { container } = render(
+    <Ticker
+      mode="ads"
+      lines={[]}
+      ads={["First ad 555-0101", "Second ad 555-0102"]}
+    />,
+  )
+  expect(container.querySelector(".crawl")).not.toBeNull()
   setReduce(true)
-  expect(screen.getByText(ads[0])).toHaveClass("line")
-  wait(STILL_PAGE_MS)
-  expect(screen.getByText(ads[1])).toHaveClass("line")
+  expect(screen.getByText("First ad 555-0101")).toHaveClass("line")
   setReduce(false)
-  expect(screen.getByText(ads[1])).toHaveClass("crawl")
+  expect(container.querySelector(".crawl")).not.toBeNull()
 })
 
 test("keeps its place when the lines are replaced with fresh ones (#52)", () => {
-  const { container, rerender } = render(<Ticker lines={["One", "Two"]} />)
+  const { container, rerender } = render(
+    <Ticker mode="conditions" lines={["One", "Two"]} />,
+  )
+  for (let i = 0; i < "One".length; i++) wait(TYPE_MS)
   wait(LINE_MS)
-  rerender(<Ticker lines={["Uno", "Dos"]} />)
-  expect(container).toHaveTextContent("Dos")
+  rerender(<Ticker mode="conditions" lines={["Uno", "Dos"]} />)
+  expect(screen.getByText("Dos")).toHaveClass("hidden")
+  expect(container).not.toHaveTextContent("Uno")
 })
 
-test("has no accessibility violations (#52)", async () => {
+test("has no accessibility violations, typing or crawling (#52)", async () => {
   vi.useRealTimers()
-  const { container } = render(<Ticker lines={["One"]} />)
+  const { container } = render(
+    <>
+      <Ticker mode="conditions" lines={["One"]} />
+      <Ticker mode="ads" lines={[]} />
+    </>,
+  )
   await expectNoViolations(container)
+})
+
+test("picks the condition lines up where it left them after the ads (#56)", () => {
+  const lines = ["One", "Two", "Three"]
+  const { container, rerender } = render(
+    <Ticker mode="conditions" lines={lines} />,
+  )
+  for (let i = 0; i < "One".length; i++) wait(TYPE_MS)
+  wait(LINE_MS)
+  wait(TYPE_MS)
+  expect(shown(container)).toBe("T")
+  rerender(<Ticker mode="ads" lines={lines} />)
+  wait(30_000)
+  rerender(<Ticker mode="conditions" lines={lines} />)
+  expect(shown(container)).toBe("T")
+  for (let i = 1; i < "Two".length; i++) wait(TYPE_MS)
+  wait(LINE_MS)
+  expect(screen.getByText("Three")).toHaveClass("hidden")
+})
+
+test("the marquee picks up where it left off, not off the right edge (#56)", () => {
+  const ads = ["First ad 555-0101", "Second ad 555-0102"]
+  const { container, rerender } = render(
+    <Ticker mode="ads" lines={["Clear"]} ads={ads} />,
+  )
+  const crawl = () => container.querySelector(".crawl") as HTMLElement
+  const duration = crawlMs(crawl().textContent!)
+  expect(crawl().style.animationDelay).toMatch(/^-?0ms$/)
+  wait(5_000)
+  rerender(<Ticker mode="conditions" lines={["Clear"]} ads={ads} />)
+  wait(10_000)
+  rerender(<Ticker mode="ads" lines={["Clear"]} ads={ads} />)
+  expect(crawl().style.animationDelay).toBe("-5000ms")
+  wait(duration)
+  rerender(<Ticker mode="conditions" lines={["Clear"]} ads={ads} />)
+  rerender(<Ticker mode="ads" lines={["Clear"]} ads={ads} />)
+  expect(crawl().style.animationDelay).toBe("-5000ms")
+})
+
+test("a still ad pages on from where it left off after the conditions (#56)", () => {
+  stubReducedMotion(true)
+  const ads = ["Still ad 555-0101", "Next ad 555-0102"]
+  const { rerender } = render(<Ticker mode="ads" lines={["Clear"]} ads={ads} />)
+  wait(STILL_PAGE_MS)
+  expect(screen.getByText("Next ad 555-0102")).toBeInTheDocument()
+  rerender(<Ticker mode="conditions" lines={["Clear"]} ads={ads} />)
+  rerender(<Ticker mode="ads" lines={["Clear"]} ads={ads} />)
+  expect(screen.getByText("Next ad 555-0102")).toBeInTheDocument()
 })

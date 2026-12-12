@@ -1,16 +1,34 @@
-import { Badge } from "../components/badge"
-import { Card } from "../components/card"
+import { BroadcastFrame } from "../components/broadcast-frame"
 import styles from "./app.module.css"
+import { Clock } from "./clock"
+import { CurrentConditionsPanel } from "./screens/current-conditions"
+import { Stage } from "./stage"
+import { resolveLocation } from "./weather/location"
+import { useCurrentConditions } from "./weather/use-current-conditions"
 
-/** The placeholder screen: the shell every later screen replaces. */
+const locate = () =>
+  resolveLocation(window.location.search, navigator.geolocation)
+
+/** The Current Conditions screen, in the broadcast frame, for the located place. */
 export function App() {
+  const state = useCurrentConditions(locate)
+  const conditions = state.status === "ready" ? state.conditions : null
   return (
-    <main className={styles.screen}>
-      <h1 className={styles.title}>weather-star</h1>
-      <Card>
-        <Badge tone="accent">Off air</Badge>
-        <p className={styles.note}>The forecast screens are not built yet.</p>
-      </Card>
-    </main>
+    <Stage>
+      <BroadcastFrame
+        title="Current"
+        subtitle="Conditions"
+        clock={<Clock timeZone={conditions?.timeZone} />}
+        ticker={
+          <span className={styles.ticker}>
+            {conditions
+              ? `Conditions at ${conditions.station}`
+              : "Local forecast"}
+          </span>
+        }
+      >
+        <CurrentConditionsPanel state={state} />
+      </BroadcastFrame>
+    </Stage>
   )
 }

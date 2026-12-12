@@ -1,0 +1,17 @@
+.stage {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  overflow: hidden;
+  background: var(--ws-color-broadcast-sky-top);
+}
+
+.fit {
+  position: relative;
+}
+
+.screen {
+  position: absolute;
+  inset: 0 auto auto 0;
+  transform-origin: top left;
+}

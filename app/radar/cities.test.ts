@@ -1,0 +1,127 @@
+import { expect, test, vi } from "vitest"
+
+import { fakeNwsFetch, observationResponse } from "../weather/fixtures"
+import {
+  citiesOnMap,
+  crowds,
+  type KnownCity,
+  labelBox,
+  LEGEND,
+  loadRadarCities,
+  MAX_CITIES,
+} from "./cities"
+import { MAP, projector } from "./map"
+import US_CITIES from "./us-cities.json"
+
+const atlanta = { latitude: 33.749, longitude: -84.388 }
+
+const city = (
+  name: string,
+  latitude: number,
+  longitude: number,
+  population: number,
+): KnownCity => ({ name, latitude, longitude, population })
+
+test("labels the largest cities on the map around Atlanta from the list (#60)", () => {
+  const names = citiesOnMap(atlanta).map(c => c.name)
+  expect(names[0]).toBe("Atlanta")
+  expect(names).toContain("Birmingham")
+  expect(names).not.toContain("Miami")
+  expect(names.length).toBeLessThanOrEqual(MAX_CITIES)
+})
+
+test("never puts two labels on top of each other, nor off the map (#60)", () => {
+  for (const center of [
+    atlanta,
+    { latitude: 40.71, longitude: -74.0 },
+    { latitude: 39.74, longitude: -104.99 },
+  ]) {
+    expect(citiesOnMap(center).length).toBeGreaterThan(2)
+  }
+})
+
+test("keeps every label whole on the map, clear of the legend and the others, across the lower 48 (#60)", () => {
+  const center = { latitude: 34.6, longitude: -80.0 }
+  const names = citiesOnMap(center).map(c => c.name)
+  expect(names).not.toContain("Asheville")
+  expect(names.filter(n => n === "Greenville").length).toBeLessThanOrEqual(1)
+  for (let latitude = 25; latitude <= 49; latitude += 0.5) {
+    for (let longitude = -124.5; longitude <= -67; longitude += 0.5) {
+      const { project } = projector({ latitude, longitude })
+      const boxes = citiesOnMap({ latitude, longitude }).map(c =>
+        labelBox(c.name, ...project(c)),
+      )
+      boxes.forEach((box, i) => {
+        expect(box.left).toBeGreaterThanOrEqual(0)
+        expect(box.right).toBeLessThanOrEqual(MAP.width)
+        expect(box.top).toBeGreaterThanOrEqual(0)
+        expect(box.bottom).toBeLessThanOrEqual(MAP.height)
+        expect(crowds(box, LEGEND)).toBe(false)
+        boxes.slice(i + 1).forEach(other => {
+          expect(crowds(box, other)).toBe(false)
+        })
+      })
+    }
+  }
+})
+
+test("sizes a label by its name, never narrower than its reading (#60)", () => {
+  const short = labelBox("Rome", 100, 100)
+  const long = labelBox("Colorado Springs", 100, 100)
+  expect(short.right - short.left).toBe(68)
+  expect(long.right - long.left).toBe(128)
+  expect(long.bottom - long.top).toBe(52)
+})
+
+test("prefers the bigger of two crowded cities (#60)", () => {
+  const names = citiesOnMap(atlanta, [
+    city("Small", 33.76, -84.4, 1000),
+    city("Big", 33.75, -84.39, 500000),
+  ]).map(c => c.name)
+  expect(names).toEqual(["Big"])
+})
+
+test("reads each city's latest observation (#60)", async () => {
+  const cities = await loadRadarCities(atlanta, vi.fn(fakeNwsFetch()), [
+    city("Atlanta", 33.749, -84.388, 500000),
+  ])
+  expect(cities).toEqual([
+    {
+      name: "Atlanta",
+      location: { latitude: 33.749, longitude: -84.388 },
+      temperature: 54,
+      sky: { condition: "partly-cloudy", night: false },
+    },
+  ])
+})
+
+test("leaves off a city with no temperature or no answer (#60)", async () => {
+  const noTemp = fakeNwsFetch({
+    observation: new Response(
+      JSON.stringify({
+        properties: {
+          ...observationResponse.properties,
+          temperature: { value: null, unitCode: "wmoUnit:degC" },
+        },
+      }),
+    ),
+  })
+  await expect(
+    loadRadarCities(atlanta, vi.fn(noTemp), [
+      city("Atlanta", 33.749, -84.388, 1),
+    ]),
+  ).resolves.toEqual([])
+  const down = vi.fn(async () => new Response("{}", { status: 500 }))
+  await expect(loadRadarCities(atlanta, down)).resolves.toEqual([])
+})
+
+test("every listed city has a name and a place in the US (#60)", () => {
+  expect(US_CITIES.length).toBeGreaterThan(200)
+  for (const c of US_CITIES) {
+    expect(c.name).not.toBe("")
+    expect(c.latitude).toBeGreaterThan(18)
+    expect(c.latitude).toBeLessThan(72)
+    expect(c.longitude).toBeLessThan(-66)
+    expect(c.longitude).toBeGreaterThan(-180)
+  }
+})

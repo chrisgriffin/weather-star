@@ -532,6 +532,66 @@
             "dark": "{color.blue.800}"
           }
         }
+      },
+      "map-water": {
+        "$type": "color",
+        "$value": "{color.navy.800}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.navy.800}",
+            "dark": "{color.navy.800}"
+          }
+        }
+      },
+      "map-land": {
+        "$type": "color",
+        "$value": "{color.neutral.500}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.neutral.500}",
+            "dark": "{color.neutral.500}"
+          }
+        }
+      },
+      "map-border": {
+        "$type": "color",
+        "$value": "{color.neutral.200}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.neutral.200}",
+            "dark": "{color.neutral.200}"
+          }
+        }
+      },
+      "radar-light": {
+        "$type": "color",
+        "$value": "{color.green.500}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.green.500}",
+            "dark": "{color.green.500}"
+          }
+        }
+      },
+      "radar-moderate": {
+        "$type": "color",
+        "$value": "{color.yellow.300}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.yellow.300}",
+            "dark": "{color.yellow.300}"
+          }
+        }
+      },
+      "radar-heavy": {
+        "$type": "color",
+        "$value": "{color.red.500}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.red.500}",
+            "dark": "{color.red.500}"
+          }
+        }
       }
     }
   }

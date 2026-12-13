@@ -18,24 +18,24 @@ const press = (key: string) =>
 
 test("moves on every page and wraps to the first (#47)", () => {
   const { result } = renderHook(() => useCycle(3, 1000))
-  expect(result.current).toBe(0)
+  expect(result.current.index).toBe(0)
   act(() => vi.advanceTimersByTime(1000))
-  expect(result.current).toBe(1)
+  expect(result.current.index).toBe(1)
   act(() => vi.advanceTimersByTime(2000))
-  expect(result.current).toBe(0)
+  expect(result.current.index).toBe(0)
 })
 
 test("the arrow keys step both ways and restart the wait (#47)", () => {
   const { result } = renderHook(() => useCycle(3, 1000))
   press("ArrowLeft")
-  expect(result.current).toBe(2)
+  expect(result.current.index).toBe(2)
   act(() => vi.advanceTimersByTime(900))
   press("ArrowRight")
-  expect(result.current).toBe(0)
+  expect(result.current.index).toBe(0)
   act(() => vi.advanceTimersByTime(900))
-  expect(result.current).toBe(0)
+  expect(result.current.index).toBe(0)
   act(() => vi.advanceTimersByTime(100))
-  expect(result.current).toBe(1)
+  expect(result.current.index).toBe(1)
 })
 
 test("a page count that shrinks never points past the end, and one page holds", () => {
@@ -43,12 +43,12 @@ test("a page count that shrinks never points past the end, and one page holds", 
     initialProps: { n: 4 },
   })
   press("ArrowLeft")
-  expect(result.current).toBe(3)
+  expect(result.current.index).toBe(3)
   rerender({ n: 2 })
-  expect(result.current).toBe(1)
+  expect(result.current.index).toBe(1)
   rerender({ n: 1 })
   act(() => vi.advanceTimersByTime(5000))
-  expect(result.current).toBe(0)
+  expect(result.current.index).toBe(0)
 })
 
 test("an arrow key a field, a dialog or the browser is using never steps (#48)", () => {
@@ -72,13 +72,44 @@ test("an arrow key a field, a dialog or the browser is using never steps (#48)",
   from(document.body, { key: "ArrowRight", metaKey: true })
   from(document.body, { key: "ArrowRight", shiftKey: true })
   from(document.body, { key: "ArrowRight", ctrlKey: true })
-  expect(result.current).toBe(0)
+  expect(result.current.index).toBe(0)
   // The wait was never restarted either: the page moves on time.
   act(() => vi.advanceTimersByTime(1000))
-  expect(result.current).toBe(1)
+  expect(result.current.index).toBe(1)
   // A bare arrow anywhere else still steps.
   from(document.body, { key: "ArrowRight" })
-  expect(result.current).toBe(2)
+  expect(result.current.index).toBe(2)
   field.remove()
   dialog.remove()
+})
+
+test("paused, the page holds until stepped, and the wait restarts on resume (#78)", () => {
+  const { result, rerender } = renderHook(
+    ({ paused }) => useCycle(3, 1000, paused),
+    { initialProps: { paused: true } },
+  )
+  act(() => vi.advanceTimersByTime(5000))
+  expect(result.current.index).toBe(0)
+  press("ArrowRight")
+  expect(result.current.index).toBe(1)
+  act(() => result.current.step(1))
+  expect(result.current.index).toBe(2)
+  act(() => vi.advanceTimersByTime(5000))
+  expect(result.current.index).toBe(2)
+  rerender({ paused: false })
+  act(() => vi.advanceTimersByTime(999))
+  expect(result.current.index).toBe(2)
+  act(() => vi.advanceTimersByTime(1))
+  expect(result.current.index).toBe(0)
+})
+
+test("step moves both ways, wraps, and restarts the wait (#78)", () => {
+  const { result } = renderHook(() => useCycle(3, 1000))
+  act(() => result.current.step(-1))
+  expect(result.current.index).toBe(2)
+  act(() => vi.advanceTimersByTime(900))
+  act(() => result.current.step(1))
+  expect(result.current.index).toBe(0)
+  act(() => vi.advanceTimersByTime(900))
+  expect(result.current.index).toBe(0)
 })

@@ -1,8 +1,10 @@
-import type { ReactNode } from "react"
+import { type ReactNode, useState } from "react"
+import { createPortal } from "react-dom"
 
 import { BroadcastFrame } from "../components/broadcast-frame"
 import { Clock } from "./clock"
 import { useCycle } from "./cycle"
+import { DevControls } from "./dev-controls"
 import { INTRO_MS, useIntro } from "./intro"
 import { LocationPicker } from "./location-picker"
 import { loadRadarCities } from "./radar/cities"
@@ -76,38 +78,57 @@ const weekday = (timeZone: string | null | undefined) =>
 function Rotation({
   pages,
   conditions,
+  dev,
 }: {
   pages: Page[]
   conditions: CurrentConditions | null
+  dev: boolean
 }) {
-  const page = pages[useCycle(pages.length)]
+  const [paused, setPaused] = useState(false)
+  const { index, step } = useCycle(pages.length, undefined, paused)
+  const page = pages[index]
   // Held here, not in the bar, which the radar's screen unmounts.
   const ticker = useTickerState()
   return (
-    <BroadcastFrame
-      logo={LOGO}
-      title={page.title}
-      subtitle={page.subtitle}
-      clock={
-        page.tone === "radar" ? (
-          <RadarLegend />
-        ) : (
-          <Clock timeZone={conditions?.timeZone} />
-        )
-      }
-      bleed={page.bleed}
-      tone={page.tone}
-      lead={page.lead}
-      ticker={
-        <Ticker
-          mode={page.bar ?? "ads"}
-          lines={conditions ? conditionLines(conditions) : []}
-          state={ticker}
-        />
-      }
-    >
-      {page.panel}
-    </BroadcastFrame>
+    <>
+      <BroadcastFrame
+        logo={LOGO}
+        title={page.title}
+        subtitle={page.subtitle}
+        clock={
+          page.tone === "radar" ? (
+            <RadarLegend />
+          ) : (
+            <Clock timeZone={conditions?.timeZone} />
+          )
+        }
+        bleed={page.bleed}
+        tone={page.tone}
+        lead={page.lead}
+        ticker={
+          <Ticker
+            mode={page.bar ?? "ads"}
+            lines={conditions ? conditionLines(conditions) : []}
+            state={ticker}
+          />
+        }
+      >
+        {page.panel}
+      </BroadcastFrame>
+      {/* Out of the scaled stage, so it sits in the window's corner. */}
+      {dev &&
+        createPortal(
+          <DevControls
+            index={index}
+            count={pages.length}
+            page={page.key}
+            paused={paused}
+            onStep={step}
+            onPause={setPaused}
+          />,
+          document.body,
+        )}
+    </>
   )
 }
 
@@ -118,7 +139,14 @@ function Rotation({
  * chose, the browser's position, or the default. `introMs` is the least time
  * the title card holds.
  */
-export function App({ introMs = INTRO_MS }: { introMs?: number }) {
+export function App({
+  introMs = INTRO_MS,
+  dev = import.meta.env.DEV,
+}: {
+  introMs?: number
+  /** Shows the dev controls; on under `npm run dev`, off in a build. */
+  dev?: boolean
+}) {
   const place = useLocation(
     window.location.search,
     browserStorage(),
@@ -210,7 +238,7 @@ export function App({ introMs = INTRO_MS }: { introMs?: number }) {
         {intro ? (
           <TitleCard logo={LOGO} status="Getting the weather…" />
         ) : (
-          <Rotation pages={pages} conditions={conditions} />
+          <Rotation pages={pages} conditions={conditions} dev={dev} />
         )}
       </Stage>
       <aside aria-label="Location">

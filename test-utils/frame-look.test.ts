@@ -97,3 +97,41 @@ test("the stretched clock reserves the width its stretch adds, half its eleven-c
     new RegExp(`margin-inline-start: ${(scale - 1) * longest}ch;`),
   )
 })
+
+// jsdom lays nothing out, so the header's widths are summed from the
+// stylesheet and the built tokens: VT323 advances 0.4em a character (#80).
+test("the title has room for one line of 'Extended Forecast' beside the clock at its widest time (#80)", () => {
+  const tokens = readFileSync(
+    join(dirname(fileURLToPath(import.meta.url)), "../tokens/css/tokens.css"),
+    "utf8",
+  )
+  const px = (value: string) => {
+    const token = value.match(/^var\((--ws-[\w-]+)\)$/)?.[1]
+    if (!token) return Number(value.replace("px", ""))
+    return Number(tokens.match(new RegExp(`${token}: ([\\d.]+)px;`))?.[1])
+  }
+  const declared = (selector: string, property: string) =>
+    flat(selector).match(new RegExp(`(?:^| )${property}: ([^;]+);`))?.[1] ?? ""
+  const header = flat(".header")
+  const [start, end] = header
+    .match(/padding-inline: ([^;]+);/)![1]
+    .split(" ")
+    .map(px)
+  const gap = px(declared(".header", "gap"))
+  const logo = px(declared(".logo", "width"))
+  const advance = 0.4
+  const clockFont = px(declared(".clock", "font-size"))
+  const scale = Number(
+    declared('.frame[data-tone="forecast"] .clock', "transform").match(
+      /scaleX\(([\d.]+)\)/,
+    )?.[1],
+  )
+  const longest = "10:32:15 AM".length
+  // The clock's box plus the margin reserved for its stretch.
+  const clock = longest * advance * clockFont * scale
+  const room = 640 - start - end - logo - 2 * gap - clock
+  const titleFont = px(declared(".title", "font-size"))
+  expect(room).toBeGreaterThanOrEqual(
+    "Extended Forecast".length * advance * titleFont,
+  )
+})

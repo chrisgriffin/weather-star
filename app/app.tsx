@@ -5,9 +5,11 @@ import { Clock } from "./clock"
 import { useCycle } from "./cycle"
 import { INTRO_MS, useIntro } from "./intro"
 import { LocationPicker } from "./location-picker"
+import { loadRadarCities } from "./radar/cities"
 import { CurrentConditionsPanel } from "./screens/current-conditions"
 import { ExtendedForecastPanel } from "./screens/extended-forecast"
 import { LocalForecastPanel } from "./screens/local-forecast"
+import { LocalRadarPanel } from "./screens/local-radar"
 import { Status } from "./screens/status"
 import { TitleCard } from "./screens/title-card"
 import { TravelForecastPanel } from "./screens/travel-forecast"
@@ -107,6 +109,7 @@ export function App({ introMs = INTRO_MS }: { introMs?: number }) {
   const current = useLoad(place.location, loadCurrentConditions)
   const forecast = useLoad(place.location, loadForecast)
   const travel = useLoad(DEFAULT_LOCATION, loadTravelCities, TRAVEL_REFRESH_MS)
+  const radarCities = useLoad(place.location, loadRadarCities)
   const intro = useIntro(current.status === "loading", introMs)
 
   const conditions = current.status === "ready" ? current.data : null
@@ -154,6 +157,19 @@ export function App({ introMs = INTRO_MS }: { introMs?: number }) {
       ),
     })
   }
+
+  pages.push({
+    key: "radar",
+    title: "Local",
+    subtitle: "Radar",
+    panel: (
+      <LocalRadarPanel
+        center={place.location}
+        place={city ?? "your area"}
+        cities={radarCities}
+      />
+    ),
+  })
 
   if (travel.status === "ready")
     chunks(travel.data, CITIES_PER_PAGE).forEach((cities, i) =>

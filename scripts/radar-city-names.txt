@@ -1,0 +1,266 @@
+# The cities the Local Radar map may label, "City|State", a few per state so
+# any place in the US has some on its map. scripts/build-radar-cities.mjs
+# looks each up in Open-Meteo's geocoder and writes app/radar/us-cities.json.
+Birmingham|Alabama
+Montgomery|Alabama
+Mobile|Alabama
+Huntsville|Alabama
+Dothan|Alabama
+Tuscaloosa|Alabama
+Anchorage|Alaska
+Fairbanks|Alaska
+Juneau|Alaska
+Phoenix|Arizona
+Tucson|Arizona
+Flagstaff|Arizona
+Yuma|Arizona
+Kingman|Arizona
+Little Rock|Arkansas
+Fort Smith|Arkansas
+Fayetteville|Arkansas
+Jonesboro|Arkansas
+Texarkana|Arkansas
+Los Angeles|California
+San Diego|California
+San Francisco|California
+Sacramento|California
+Fresno|California
+Bakersfield|California
+Redding|California
+Eureka|California
+Barstow|California
+Palm Springs|California
+Denver|Colorado
+Colorado Springs|Colorado
+Grand Junction|Colorado
+Pueblo|Colorado
+Durango|Colorado
+Fort Collins|Colorado
+Sterling|Colorado
+Limon|Colorado
+Glenwood Springs|Colorado
+Alamosa|Colorado
+Lamar|Colorado
+Hartford|Connecticut
+New Haven|Connecticut
+Wilmington|Delaware
+Dover|Delaware
+Washington|District of Columbia
+Miami|Florida
+Tampa|Florida
+Orlando|Florida
+Jacksonville|Florida
+Tallahassee|Florida
+Pensacola|Florida
+Fort Myers|Florida
+Gainesville|Florida
+Key West|Florida
+Atlanta|Georgia
+Macon|Georgia
+Savannah|Georgia
+Augusta|Georgia
+Columbus|Georgia
+Albany|Georgia
+Athens|Georgia
+Honolulu|Hawaii
+Hilo|Hawaii
+Boise|Idaho
+Pocatello|Idaho
+Idaho Falls|Idaho
+Lewiston|Idaho
+Chicago|Illinois
+Springfield|Illinois
+Peoria|Illinois
+Rockford|Illinois
+Champaign|Illinois
+Indianapolis|Indiana
+Fort Wayne|Indiana
+Evansville|Indiana
+South Bend|Indiana
+Des Moines|Iowa
+Cedar Rapids|Iowa
+Davenport|Iowa
+Sioux City|Iowa
+Dubuque|Iowa
+Wichita|Kansas
+Topeka|Kansas
+Dodge City|Kansas
+Salina|Kansas
+Goodland|Kansas
+Louisville|Kentucky
+Lexington|Kentucky
+Bowling Green|Kentucky
+Paducah|Kentucky
+New Orleans|Louisiana
+Baton Rouge|Louisiana
+Shreveport|Louisiana
+Lafayette|Louisiana
+Lake Charles|Louisiana
+Monroe|Louisiana
+Portland|Maine
+Bangor|Maine
+Presque Isle|Maine
+Baltimore|Maryland
+Annapolis|Maryland
+Salisbury|Maryland
+Hagerstown|Maryland
+Boston|Massachusetts
+Worcester|Massachusetts
+Springfield|Massachusetts
+Detroit|Michigan
+Grand Rapids|Michigan
+Lansing|Michigan
+Traverse City|Michigan
+Marquette|Michigan
+Alpena|Michigan
+Minneapolis|Minnesota
+Duluth|Minnesota
+Rochester|Minnesota
+St. Cloud|Minnesota
+Bemidji|Minnesota
+Jackson|Mississippi
+Gulfport|Mississippi
+Tupelo|Mississippi
+Hattiesburg|Mississippi
+Greenville|Mississippi
+Kansas City|Missouri
+St. Louis|Missouri
+Springfield|Missouri
+Columbia|Missouri
+Joplin|Missouri
+Billings|Montana
+Missoula|Montana
+Great Falls|Montana
+Helena|Montana
+Bozeman|Montana
+Glasgow|Montana
+Miles City|Montana
+Omaha|Nebraska
+Lincoln|Nebraska
+North Platte|Nebraska
+Scottsbluff|Nebraska
+Grand Island|Nebraska
+Las Vegas|Nevada
+Reno|Nevada
+Elko|Nevada
+Ely|Nevada
+Winnemucca|Nevada
+Tonopah|Nevada
+Manchester|New Hampshire
+Concord|New Hampshire
+Newark|New Jersey
+Trenton|New Jersey
+Atlantic City|New Jersey
+Albuquerque|New Mexico
+Santa Fe|New Mexico
+Las Cruces|New Mexico
+Roswell|New Mexico
+Farmington|New Mexico
+Gallup|New Mexico
+New York|New York
+Buffalo|New York
+Albany|New York
+Syracuse|New York
+Rochester|New York
+Binghamton|New York
+Watertown|New York
+Charlotte|North Carolina
+Raleigh|North Carolina
+Greensboro|North Carolina
+Asheville|North Carolina
+Wilmington|North Carolina
+Greenville|North Carolina
+Fargo|North Dakota
+Bismarck|North Dakota
+Minot|North Dakota
+Grand Forks|North Dakota
+Williston|North Dakota
+Columbus|Ohio
+Cleveland|Ohio
+Cincinnati|Ohio
+Toledo|Ohio
+Dayton|Ohio
+Oklahoma City|Oklahoma
+Tulsa|Oklahoma
+Lawton|Oklahoma
+Enid|Oklahoma
+Woodward|Oklahoma
+Portland|Oregon
+Eugene|Oregon
+Medford|Oregon
+Bend|Oregon
+Pendleton|Oregon
+Burns|Oregon
+Philadelphia|Pennsylvania
+Pittsburgh|Pennsylvania
+Harrisburg|Pennsylvania
+Erie|Pennsylvania
+Scranton|Pennsylvania
+Williamsport|Pennsylvania
+Providence|Rhode Island
+Columbia|South Carolina
+Charleston|South Carolina
+Greenville|South Carolina
+Myrtle Beach|South Carolina
+Sioux Falls|South Dakota
+Rapid City|South Dakota
+Pierre|South Dakota
+Aberdeen|South Dakota
+Nashville|Tennessee
+Memphis|Tennessee
+Knoxville|Tennessee
+Chattanooga|Tennessee
+Jackson|Tennessee
+Houston|Texas
+Dallas|Texas
+San Antonio|Texas
+Austin|Texas
+El Paso|Texas
+Amarillo|Texas
+Lubbock|Texas
+Midland|Texas
+Abilene|Texas
+Corpus Christi|Texas
+Brownsville|Texas
+Waco|Texas
+Tyler|Texas
+San Angelo|Texas
+Laredo|Texas
+Wichita Falls|Texas
+Beaumont|Texas
+Del Rio|Texas
+Salt Lake City|Utah
+St. George|Utah
+Provo|Utah
+Moab|Utah
+Cedar City|Utah
+Vernal|Utah
+Burlington|Vermont
+Montpelier|Vermont
+Richmond|Virginia
+Norfolk|Virginia
+Roanoke|Virginia
+Charlottesville|Virginia
+Lynchburg|Virginia
+Seattle|Washington
+Spokane|Washington
+Yakima|Washington
+Olympia|Washington
+Wenatchee|Washington
+Bellingham|Washington
+Charleston|West Virginia
+Morgantown|West Virginia
+Huntington|West Virginia
+Beckley|West Virginia
+Milwaukee|Wisconsin
+Madison|Wisconsin
+Green Bay|Wisconsin
+Eau Claire|Wisconsin
+Wausau|Wisconsin
+La Crosse|Wisconsin
+Cheyenne|Wyoming
+Casper|Wyoming
+Rock Springs|Wyoming
+Sheridan|Wyoming
+Jackson|Wyoming
+Riverton|Wyoming

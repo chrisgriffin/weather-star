@@ -22,7 +22,7 @@ export const API = "https://api.weather.gov"
 export type Fetch = typeof fetch
 
 /** How many of the nearest stations to try before giving up. */
-const STATIONS_TRIED = 3
+const STATIONS_TRIED = 5
 
 /** The pressure trend compares the latest reading with one this much older. */
 const TREND_HOURS = 3

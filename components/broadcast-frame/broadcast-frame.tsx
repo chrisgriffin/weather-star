@@ -13,6 +13,8 @@ export interface BroadcastFrameProps extends HTMLAttributes<HTMLDivElement> {
   clock?: ReactNode
   /** Rendered in the bar along the bottom. */
   ticker?: ReactNode
+  /** The content runs edge to edge, with no panel around it: a map. */
+  bleed?: boolean
   /** The screen's content, on the panel. */
   children: ReactNode
 }
@@ -28,6 +30,7 @@ export function BroadcastFrame({
   subtitle,
   clock,
   ticker,
+  bleed = false,
   children,
   className,
   ...rest
@@ -44,7 +47,9 @@ export function BroadcastFrame({
         </h1>
         <div className={styles.clock}>{clock}</div>
       </header>
-      <div className={styles.panel}>{children}</div>
+      <div className={styles.panel} data-bleed={bleed || undefined}>
+        {children}
+      </div>
       <div className={styles.ticker}>{ticker}</div>
     </div>
   )

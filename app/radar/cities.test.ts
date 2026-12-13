@@ -41,7 +41,8 @@ test("never puts two labels on top of each other, nor off the map (#60)", () => 
 })
 
 test("keeps every label whole on the map, clear of the legend and the others, across the lower 48 (#60)", () => {
-  const center = { latitude: 34.6, longitude: -80.0 }
+  // Asheville falls 20px in from the left edge: too near for its label.
+  const center = { latitude: 34.6, longitude: -79.25 }
   const names = citiesOnMap(center).map(c => c.name)
   expect(names).not.toContain("Asheville")
   expect(names.filter(n => n === "Greenville").length).toBeLessThanOrEqual(1)

@@ -46,6 +46,23 @@ test("places the clock in the header, the content on the panel and the ticker in
   expect(screen.getByTestId("ticker").parentElement).toHaveClass("ticker")
 })
 
+test("bleed runs the content edge to edge, with no panel around it (#62)", () => {
+  const { rerender } = render(
+    <BroadcastFrame title="Local">
+      <p>Map</p>
+    </BroadcastFrame>,
+  )
+  const panel = () => screen.getByText("Map").parentElement!
+  expect(panel()).not.toHaveAttribute("data-bleed")
+  rerender(
+    <BroadcastFrame title="Local" bleed>
+      <p>Map</p>
+    </BroadcastFrame>,
+  )
+  expect(panel()).toHaveClass("panel")
+  expect(panel()).toHaveAttribute("data-bleed")
+})
+
 test("a one-line title reads as that line alone", () => {
   render(<BroadcastFrame title="Almanac">Body</BroadcastFrame>)
   expect(
@@ -54,19 +71,24 @@ test("a one-line title reads as that line alone", () => {
 })
 
 test.each([
-  ["a two-line title with a clock and a ticker", "Conditions", true],
-  ["a one-line title and nothing else", undefined, false],
-] as const)("%s has no accessibility violations", async (_, subtitle, full) => {
-  const { container } = render(
-    <BroadcastFrame
-      title="Current"
-      subtitle={subtitle}
-      logo={full ? "Your logo here" : undefined}
-      clock={full ? "10:32 AM" : undefined}
-      ticker={full ? "Conditions at Atlanta, GA" : undefined}
-    >
-      Body
-    </BroadcastFrame>,
-  )
-  await expectNoViolations(container)
-})
+  ["a two-line title with a clock and a ticker", "Conditions", true, false],
+  ["a one-line title and nothing else", undefined, false, false],
+  ["content bled edge to edge", "Radar", true, true],
+] as const)(
+  "%s has no accessibility violations",
+  async (_, subtitle, full, bleed) => {
+    const { container } = render(
+      <BroadcastFrame
+        title="Current"
+        subtitle={subtitle}
+        logo={full ? "Your logo here" : undefined}
+        clock={full ? "10:32 AM" : undefined}
+        ticker={full ? "Conditions at Atlanta, GA" : undefined}
+        bleed={bleed}
+      >
+        Body
+      </BroadcastFrame>,
+    )
+    await expectNoViolations(container)
+  },
+)

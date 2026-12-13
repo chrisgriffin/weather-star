@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest"
 
 import { expectNoViolations } from "../../test-utils/axe"
 import type { RadarCity } from "../radar/cities"
-import { RADAR_FRAMES, tilesFor } from "../radar/map"
+import { MAP, RADAR_FRAMES, tilesFor } from "../radar/map"
 import { FRAME_MS, LocalRadarPanel } from "./local-radar"
 
 const atlanta = { latitude: 33.749, longitude: -84.388 }
@@ -25,8 +25,26 @@ const cities: RadarCity[] = [
 const panel = (state: Parameters<typeof LocalRadarPanel>[0]["cities"]) =>
   render(<LocalRadarPanel center={atlanta} place="Atlanta" cities={state} />)
 
-beforeEach(() => vi.useFakeTimers())
-afterEach(() => vi.useRealTimers())
+/** Every tile the screen asks for, by URL; none ever loads. */
+let requested: { src: string; crossOrigin: string | null }[]
+
+beforeEach(() => {
+  vi.useFakeTimers()
+  requested = []
+  vi.stubGlobal(
+    "Image",
+    class {
+      crossOrigin: string | null = null
+      set src(src: string) {
+        requested.push({ src, crossOrigin: this.crossOrigin })
+      }
+    },
+  )
+})
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+})
 
 test("labels each city with its name, temperature and icon, at its place (#60)", () => {
   panel({ status: "ready", data: cities })
@@ -41,11 +59,9 @@ test("labels each city with its name, temperature and icon, at its place (#60)",
 
 test("loads every radar frame's tiles and shows one at a time, looping (#60)", () => {
   const { container } = panel({ status: "ready", data: [] })
-  const frames = container.querySelectorAll(".frame")
+  const frames = container.querySelectorAll("canvas.frame")
   expect(frames).toHaveLength(RADAR_FRAMES.length)
-  expect(container.querySelectorAll("img")).toHaveLength(
-    RADAR_FRAMES.length * tilesFor(atlanta).length,
-  )
+  expect(requested).toHaveLength(RADAR_FRAMES.length * tilesFor(atlanta).length)
   const active = () => [...frames].findIndex(f => f.hasAttribute("data-active"))
   expect(active()).toBe(0)
   act(() => vi.advanceTimersByTime(FRAME_MS))
@@ -54,9 +70,18 @@ test("loads every radar frame's tiles and shows one at a time, looping (#60)", (
   expect(active()).toBeGreaterThanOrEqual(0)
 })
 
+test("draws each frame on a map-sized canvas, from tiles it may read back (#62)", () => {
+  const { container } = panel({ status: "ready", data: [] })
+  for (const canvas of container.querySelectorAll("canvas")) {
+    expect(canvas.width).toBe(MAP.width)
+    expect(canvas.height).toBe(MAP.height)
+  }
+  expect(requested.every(tile => tile.crossOrigin === "anonymous")).toBe(true)
+})
+
 test("shows the radar while the cities load or fail (#60)", () => {
   const { container, rerender } = panel({ status: "loading" })
-  expect(container.querySelectorAll("img").length).toBeGreaterThan(0)
+  expect(container.querySelectorAll("canvas").length).toBeGreaterThan(0)
   rerender(
     <LocalRadarPanel
       center={atlanta}
@@ -64,7 +89,7 @@ test("shows the radar while the cities load or fail (#60)", () => {
       cities={{ status: "error", message: "down" }}
     />,
   )
-  expect(container.querySelectorAll("img").length).toBeGreaterThan(0)
+  expect(container.querySelectorAll("canvas").length).toBeGreaterThan(0)
   expect(screen.queryByRole("listitem")).toBeNull()
 })
 

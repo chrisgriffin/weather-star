@@ -40,6 +40,10 @@ export const OneLineTitle: Story = {
 export const Bare: Story = {
   args: { logo: undefined, clock: undefined, ticker: undefined },
 }
+/** A map runs edge to edge, with no panel around it. */
+export const Bleed: Story = {
+  args: { bleed: true, children: "A map fills this row edge to edge." },
+}
 /** A station name too long for the bottom bar ends in an ellipsis. */
 export const LongTicker: Story = {
   args: {

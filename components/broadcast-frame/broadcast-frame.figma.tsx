@@ -13,15 +13,17 @@ figma.connect(
       subtitle: figma.string("subtitle"),
       clock: figma.children("Clock"),
       ticker: figma.children("Ticker"),
+      bleed: figma.boolean("bleed"),
       children: figma.children("Content"),
     },
-    example: ({ logo, title, subtitle, clock, ticker, children }) => (
+    example: ({ logo, title, subtitle, clock, ticker, bleed, children }) => (
       <BroadcastFrame
         logo={logo}
         title={title}
         subtitle={subtitle}
         clock={clock}
         ticker={ticker}
+        bleed={bleed}
       >
         {children}
       </BroadcastFrame>

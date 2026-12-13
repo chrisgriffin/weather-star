@@ -28,6 +28,8 @@ interface Page {
   subtitle?: string
   /** What the bar runs under this page: condition lines, or the ads. */
   bar?: "conditions"
+  /** The content runs edge to edge, with no panel around it: a map. */
+  bleed?: boolean
   panel: ReactNode
 }
 
@@ -81,6 +83,7 @@ function Rotation({
       title={page.title}
       subtitle={page.subtitle}
       clock={<Clock timeZone={conditions?.timeZone} />}
+      bleed={page.bleed}
       ticker={
         <Ticker
           mode={page.bar ?? "ads"}
@@ -162,6 +165,7 @@ export function App({ introMs = INTRO_MS }: { introMs?: number }) {
     key: "radar",
     title: "Local",
     subtitle: "Radar",
+    bleed: true,
     panel: (
       <LocalRadarPanel
         center={place.location}

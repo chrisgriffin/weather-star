@@ -79,3 +79,10 @@ test("the radar's header is lavender with a white title, a place's name white to
     /color: var\(--ws-color-broadcast-text\);/,
   )
 })
+
+test("the clock's letters are stretched to the broadcasts' width from its right edge, the radar's legend not (#72)", () => {
+  const forecast = flat('.frame[data-tone="forecast"] .clock')
+  expect(forecast).toMatch(/transform: scaleX\(1\.5\);/)
+  expect(forecast).toMatch(/transform-origin: right;/)
+  expect(flat(".clock")).not.toMatch(/(^| )transform:/)
+})

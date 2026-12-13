@@ -121,6 +121,14 @@
   white-space: nowrap;
 }
 
+/* The broadcasts' clock face is half again as wide as this one at the same
+   height, so its letters are stretched from the right edge, running over the
+   band's slanted end as theirs do. */
+.frame[data-tone="forecast"] .clock {
+  transform: scaleX(1.5);
+  transform-origin: right;
+}
+
 /* The radar's legend sits level with its title. */
 .frame[data-tone="radar"] .clock {
   align-self: center;

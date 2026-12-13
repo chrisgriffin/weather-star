@@ -1,5 +1,5 @@
-/* Edge to edge on banded blue, dark at the top and bottom, with no panel:
-   hard bands, since the broadcasts' graphics could not draw a smooth fade. */
+/* Edge to edge on blue with no panel, fading smoothly from dark at the top
+   and bottom to lighter in the middle. */
 .travel {
   box-sizing: border-box;
   height: 100%;
@@ -7,33 +7,9 @@
     calc(var(--ws-inset-4xl) + var(--ws-inset-lg));
   overflow: hidden;
   background: linear-gradient(
-    var(--ws-color-broadcast-travel-edge) 0% 12.5%,
-    color-mix(
-        in srgb,
-        var(--ws-color-broadcast-travel-middle) 33%,
-        var(--ws-color-broadcast-travel-edge)
-      )
-      12.5% 25%,
-    color-mix(
-        in srgb,
-        var(--ws-color-broadcast-travel-middle) 67%,
-        var(--ws-color-broadcast-travel-edge)
-      )
-      25% 37.5%,
-    var(--ws-color-broadcast-travel-middle) 37.5% 62.5%,
-    color-mix(
-        in srgb,
-        var(--ws-color-broadcast-travel-middle) 67%,
-        var(--ws-color-broadcast-travel-edge)
-      )
-      62.5% 75%,
-    color-mix(
-        in srgb,
-        var(--ws-color-broadcast-travel-middle) 33%,
-        var(--ws-color-broadcast-travel-edge)
-      )
-      75% 87.5%,
-    var(--ws-color-broadcast-travel-edge) 87.5% 100%
+    var(--ws-color-broadcast-travel-edge),
+    var(--ws-color-broadcast-travel-middle),
+    var(--ws-color-broadcast-travel-edge)
   );
 }
 

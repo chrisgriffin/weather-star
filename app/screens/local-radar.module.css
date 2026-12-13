@@ -1,8 +1,9 @@
-/* The map fills the panel; everything on it is placed in its pixels. */
+/* The map fills the frame's row edge to edge; everything on it is placed in
+   its pixels. `MAP` in `app/radar/map.ts` holds this size. */
 .map {
   position: relative;
-  width: 540px;
-  height: 292px;
+  width: 640px;
+  height: 336px;
   margin: 0;
   overflow: hidden;
   background: var(--ws-color-broadcast-map-water);
@@ -35,12 +36,6 @@
 
 .frame[data-active] {
   visibility: visible;
-}
-
-.tile {
-  position: absolute;
-  width: 256px;
-  height: 256px;
 }
 
 .cities {

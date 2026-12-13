@@ -75,16 +75,22 @@
   white-space: nowrap;
 }
 
-/* Beveled: lit from the top left, with a drop shadow. */
+/* Flat, its edges glowing a lighter blue that fades inward; no shadow. */
 .panel {
   margin-inline: var(--ws-inset-xl);
   padding: var(--ws-inset-md);
-  border: var(--ws-border-strong) solid;
-  border-color: var(--ws-color-broadcast-panel-light)
-    var(--ws-color-broadcast-panel-shade) var(--ws-color-broadcast-panel-shade)
-    var(--ws-color-broadcast-panel-light);
   background: var(--ws-color-broadcast-panel);
-  box-shadow: 6px 6px 8px var(--ws-color-broadcast-shadow);
+  box-shadow: inset 0 0 12px 2px var(--ws-color-broadcast-panel-glow);
+}
+
+/* Bleed: the content fills the row edge to edge and down to the bar, a map,
+   with no panel. */
+.panel[data-bleed] {
+  margin-block-end: calc(-1 * var(--ws-stack-sm));
+  margin-inline: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
 }
 
 /* A block, not a flex box: a plain string is a text node, which only a block
@@ -98,8 +104,6 @@
   white-space: nowrap;
   margin-block-start: var(--ws-stack-sm);
   padding-inline: var(--ws-inset-xl);
-  border-block-start: var(--ws-border-strong) solid
-    var(--ws-color-broadcast-panel-light);
   background: var(--ws-color-broadcast-ticker);
   font-size: var(--ws-font-size-2xl);
 }

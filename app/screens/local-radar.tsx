@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import { ConditionIcon } from "../../components/condition-icon"
 import { type Basemap, loadBasemap } from "../radar/basemap"
@@ -8,8 +8,10 @@ import {
   projector,
   RADAR_FRAMES,
   radarTileUrl,
+  type Tile,
   tilesFor,
 } from "../radar/map"
+import { type RadarColors, smoothRadar } from "../radar/smooth"
 import type { Location } from "../weather/location"
 import type { LoadState } from "../weather/use-load"
 import styles from "./local-radar.module.css"
@@ -52,6 +54,110 @@ function useBasemap({ latitude, longitude }: Location) {
   return map
 }
 
+/** A tile's image, loaded so a canvas may read its pixels back. */
+function loadTile(url: string) {
+  return new Promise<HTMLImageElement>((resolve, reject) => {
+    const image = new Image()
+    image.crossOrigin = "anonymous"
+    image.onload = () => resolve(image)
+    image.onerror = reject
+    image.src = url
+  })
+}
+
+const LEVELS = ["light", "moderate", "heavy"] as const
+
+/** The radar tokens' colors as red, green and blue, whatever format CSS gives them in. */
+function radarColors(element: Element): RadarColors | null {
+  const swatch = document.createElement("canvas")
+  swatch.width = swatch.height = 1
+  const context = swatch.getContext("2d", { willReadFrequently: true })
+  if (!context) return null
+  const style = getComputedStyle(element)
+  const [light, moderate, heavy] = LEVELS.map(level => {
+    context.clearRect(0, 0, 1, 1)
+    context.fillStyle = style.getPropertyValue(
+      `--ws-color-broadcast-radar-${level}`,
+    )
+    context.fillRect(0, 0, 1, 1)
+    return [...context.getImageData(0, 0, 1, 1).data.subarray(0, 3)]
+  })
+  return [light, moderate, heavy]
+}
+
+/** Draws the tiles at their places, then paints the smoothed radar on `canvas`. */
+function paintRadar(
+  canvas: HTMLCanvasElement,
+  tiles: { tile: Tile; image: HTMLImageElement }[],
+) {
+  const scratch = document.createElement("canvas")
+  scratch.width = MAP.width
+  scratch.height = MAP.height
+  const raw = scratch.getContext("2d", { willReadFrequently: true })
+  const target = canvas.getContext("2d")
+  const colors = radarColors(canvas)
+  if (!raw || !target || !colors) return
+  for (const { tile, image } of tiles) raw.drawImage(image, tile.left, tile.top)
+  const { data } = raw.getImageData(0, 0, MAP.width, MAP.height)
+  target.putImageData(
+    new ImageData(
+      smoothRadar(data, MAP.width, MAP.height, colors),
+      MAP.width,
+      MAP.height,
+    ),
+    0,
+    0,
+  )
+}
+
+/**
+ * One frame of the loop: its tiles, classed light, moderate or heavy and
+ * smoothed into solid areas, as the broadcasts drew radar. A tile that fails
+ * leaves its square clear.
+ */
+function RadarFrame({
+  frame,
+  center: { latitude, longitude },
+  active,
+}: {
+  frame: string
+  center: Location
+  active: boolean
+}) {
+  const canvas = useRef<HTMLCanvasElement>(null)
+  useEffect(() => {
+    let cancelled = false
+    const tiles = tilesFor({ latitude, longitude })
+    Promise.all(
+      tiles.map(tile =>
+        loadTile(radarTileUrl(frame, tile)).then(
+          image => ({ tile, image }),
+          () => null,
+        ),
+      ),
+    ).then(loaded => {
+      if (!cancelled && canvas.current)
+        paintRadar(
+          canvas.current,
+          loaded.filter(tile => tile !== null),
+        )
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [frame, latitude, longitude])
+  return (
+    <canvas
+      ref={canvas}
+      className={styles.frame}
+      width={MAP.width}
+      height={MAP.height}
+      data-active={active ? "" : undefined}
+      aria-hidden="true"
+    />
+  )
+}
+
 /**
  * The Local Radar screen's content: the states around `center`, the last
  * fifty minutes of radar looping over them, and the nearby cities with their
@@ -68,7 +174,6 @@ export function LocalRadarPanel({
 }) {
   const map = useBasemap(center)
   const frame = useLoopFrame()
-  const tiles = tilesFor(center)
   const { project } = projector(center)
 
   return (
@@ -82,22 +187,12 @@ export function LocalRadarPanel({
         {map && <path className={styles.borders} d={map.borders} />}
       </svg>
       {RADAR_FRAMES.map((name, i) => (
-        <div
+        <RadarFrame
           key={name || "now"}
-          className={styles.frame}
-          data-active={i === frame ? "" : undefined}
-          aria-hidden="true"
-        >
-          {tiles.map(tile => (
-            <img
-              key={`${tile.x}/${tile.y}`}
-              className={styles.tile}
-              src={radarTileUrl(name, tile)}
-              alt=""
-              style={{ left: tile.left, top: tile.top }}
-            />
-          ))}
-        </div>
+          frame={name}
+          center={center}
+          active={i === frame}
+        />
       ))}
       {cities.status === "ready" && (
         <ul className={styles.cities}>

@@ -64,18 +64,13 @@ test("Current Conditions keeps the sky to one line of its 42px row", () => {
   )
 })
 
-test("the Travel Forecast is banded blue, dark at both ends, its rows 72px apart", () => {
+test("the Travel Forecast fades smoothly from dark blue at both ends to lighter blue in the middle, its rows 72px apart", () => {
   const css = sheet("screens/travel-forecast.module.css")
-  const bands = rule(css, ".travel")
-  expect(bands).toMatch(
-    /linear-gradient\( var\(--ws-color-broadcast-travel-edge\) 0% 12\.5%/,
+  const fade = rule(css, ".travel")
+  expect(fade).toMatch(
+    /background: linear-gradient\( var\(--ws-color-broadcast-travel-edge\), var\(--ws-color-broadcast-travel-middle\), var\(--ws-color-broadcast-travel-edge\) \);/,
   )
-  expect(bands).toMatch(
-    /var\(--ws-color-broadcast-travel-edge\) 87\.5% 100% \)/,
-  )
-  expect(bands).toMatch(
-    /var\(--ws-color-broadcast-travel-middle\) 37\.5% 62\.5%/,
-  )
+  expect(fade.slice(fade.indexOf("background:"))).not.toMatch(/\d%/)
   expect(css).toMatch(/\.table th, \.table td \{ height: 72px;/)
 })
 

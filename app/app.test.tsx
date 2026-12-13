@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react"
+import { act, render, screen, within } from "@testing-library/react"
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
 
 import { expectNoViolations } from "../test-utils/axe"
@@ -70,6 +70,64 @@ test("the arrow keys walk the cycle: local forecast, extended, travel (#47)", as
   // Off Current Conditions, the bar is the ads' marquee (#56).
   expect(document.querySelector(".crawl")).toHaveTextContent(/555-01\d\d/)
   expect(screen.queryByText("Conditions at Atlanta, GA")).toBeNull()
+})
+
+test("in development, the dev controls step and pause the cycle (#78)", async () => {
+  const { userEvent } = await import("@testing-library/user-event")
+  const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+  vi.useFakeTimers({ shouldAdvanceTime: true })
+  render(<App introMs={0} dev />)
+  await screen.findByText("54°")
+  const controls = screen.getByRole("complementary", { name: "Dev controls" })
+  expect(within(controls).getByText(/^1\/\d+ current$/)).toBeInTheDocument()
+  await user.click(screen.getByRole("button", { name: "Pause" }))
+  act(() => vi.advanceTimersByTime(60_000))
+  expect(heading()).toBe("Current Conditions")
+  await user.click(screen.getByRole("button", { name: "Previous screen" }))
+  expect(heading()).toMatch(/^Travel Forecast For |^Local Radar$/)
+  await user.click(screen.getByRole("button", { name: "Next screen" }))
+  expect(heading()).toBe("Current Conditions")
+  expect(within(controls).getByText(/^1\/\d+ current$/)).toBeInTheDocument()
+  await user.click(screen.getByRole("button", { name: "Resume" }))
+  act(() => vi.advanceTimersByTime(10_000))
+  expect(heading()).not.toBe("Current Conditions")
+})
+
+test("paused on the radar, the screen holds while the forecast loads ahead of it (#78)", async () => {
+  const { userEvent } = await import("@testing-library/user-event")
+  const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+  vi.useFakeTimers({ shouldAdvanceTime: true })
+  const live = fakeNwsFetch()
+  let release = () => {}
+  const held = new Promise<void>(resolve => (release = resolve))
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (String(input).endsWith("/forecast")) await held
+      return live(input, init)
+    }),
+  )
+  render(<App introMs={0} dev />)
+  await screen.findByText("54°")
+  const controls = screen.getByRole("complementary", { name: "Dev controls" })
+  await user.click(screen.getByRole("button", { name: "Pause" }))
+  while (heading() !== "Local Radar")
+    await user.click(screen.getByRole("button", { name: "Next screen" }))
+  await act(async () => release())
+  await vi.waitFor(() =>
+    expect(within(controls).getByText(/ radar$/).textContent).not.toMatch(
+      /^3\//,
+    ),
+  )
+  expect(heading()).toBe("Local Radar")
+})
+
+test("a production build shows no dev controls (#78)", async () => {
+  render(<App introMs={0} dev={false} />)
+  await screen.findByText("54°")
+  expect(
+    screen.queryByRole("complementary", { name: "Dev controls" }),
+  ).toBeNull()
 })
 
 test("a place chosen in the picker loads there and is kept for the next visit (#47)", async () => {

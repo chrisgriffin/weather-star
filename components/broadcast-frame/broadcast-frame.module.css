@@ -29,15 +29,18 @@
   display: flex;
   gap: var(--ws-inline-lg);
   align-items: center;
+  padding-block-start: var(--ws-stack-lg);
   padding-inline: var(--ws-inset-lg);
 
-  /* Orange to magenta, ending on a diagonal short of the clock. */
+  /* Orange to magenta, ending on a diagonal short of the clock, below a blank
+     strip of sky across the top. */
   background: linear-gradient(
-    100deg,
-    var(--ws-color-broadcast-band-start) 10%,
-    var(--ws-color-broadcast-band-end) 70%,
-    transparent 70.5%
-  );
+      100deg,
+      var(--ws-color-broadcast-band-start) 10%,
+      var(--ws-color-broadcast-band-end) 70%,
+      transparent 70.5%
+    )
+    0 var(--ws-stack-lg) / 100% calc(100% - var(--ws-stack-lg)) no-repeat;
 }
 
 .logo {
@@ -104,7 +107,13 @@
   white-space: nowrap;
   margin-block-start: var(--ws-stack-sm);
   padding-inline: var(--ws-inset-xl);
+
+  /* A black line over a white one along its top. */
+  border-block-start: var(--ws-border-strong) solid
+    var(--ws-color-broadcast-ticker-edge);
   background: var(--ws-color-broadcast-ticker);
+  box-shadow: inset 0 var(--ws-border-strong) 0
+    var(--ws-color-broadcast-ticker-highlight);
   font-size: var(--ws-font-size-2xl);
 }
 

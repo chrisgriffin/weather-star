@@ -3,7 +3,7 @@
   "id": "broadcast-frame",
   "title": "BroadcastFrame",
   "status": "published",
-  "_comment": "The fixed 640 by 480 frame every forecast screen shares. Its gradients (the backdrop and the header band), and the panel's inset edge glow are things a style binding cannot express, so they live in the stylesheet only and Stylelint holds them to the --ws-* tier.",
+  "_comment": "The fixed 640 by 480 frame every forecast screen shares. Its gradients (the backdrop and the header band, drawn below a blank strip of sky), the panel's inset edge glow and the bar's double top line are things a style binding cannot express, so they live in the stylesheet only and Stylelint holds them to the --ws-* tier.",
   "sources": {
     "code": {
       "path": "components/broadcast-frame/broadcast-frame.tsx",

@@ -323,6 +323,26 @@
           }
         }
       },
+      "ticker-edge": {
+        "$type": "color",
+        "$value": "{color.black}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.black}",
+            "dark": "{color.black}"
+          }
+        }
+      },
+      "ticker-highlight": {
+        "$type": "color",
+        "$value": "{color.white}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.white}",
+            "dark": "{color.white}"
+          }
+        }
+      },
       "logo": {
         "$type": "color",
         "$value": "{color.blue.600}",

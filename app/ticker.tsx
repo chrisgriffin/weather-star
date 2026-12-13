@@ -19,14 +19,19 @@ export const TYPE_MS = 30
 export const STILL_PAGE_MS = 4000
 /** The crawl's speed, in pixels a second at the frame's size. */
 const CRAWL_PX_PER_S = 100
-/** About the width of one character of the bar's font, and of the bar. */
-const CHAR_PX = 12
-const BAR_PX = 640
 /**
- * The most characters a still page holds: the bar's inner width, less its
- * padding, at `CHAR_PX`, with room left for capitals, which run wider.
+ * The width of one character of the bar's font, VT323 at the frame's 36px,
+ * and of the bar.
  */
-export const STILL_CHARS = 40
+export const CHAR_PX = 15
+const BAR_PX = 640
+/** The bar's text inset at each side: `--ws-inset-3xl` plus `--ws-inset-md`. */
+export const BAR_INSET_PX = 56 + 16
+/**
+ * The most characters a still page holds: the bar's inner width at
+ * `CHAR_PX`, one short of what it holds so a page never meets the ellipsis.
+ */
+export const STILL_CHARS = Math.floor((BAR_PX - 2 * BAR_INSET_PX) / CHAR_PX) - 1
 
 /** How long `text` takes to crawl in from the right and out at the left. */
 export const crawlMs = (text: string) =>
@@ -234,27 +239,48 @@ function TypedLines({
   )
 }
 
+/** Where the bar stands: the condition lines, the ads, the crawl. */
+export type TickerState = {
+  lineStep: Step<LineStep>
+  adStep: Step<AdStep>
+  crawled: Crawled
+}
+
+/**
+ * The bar's place, for whoever outlives it: a screen with no bar unmounts
+ * the ticker, so the frame's owner holds this and hands it back, and the bar
+ * resumes where it stood instead of starting over.
+ */
+export function useTickerState(): TickerState {
+  const lineStep = useState<LineStep>({ line: 0, chars: 0 })
+  const adStep = useState<AdStep>({ ad: 0, page: 0 })
+  const [crawled] = useState<Crawled>(() => ({ ms: 0 }))
+  return { lineStep, adStep, crawled }
+}
+
 /**
  * The bar along the bottom, as the broadcasts ran it: on Current Conditions
  * (`mode` "conditions") the condition lines, typed out one at a time; on
  * every other screen, and before the conditions load, the ads' marquee.
  * Each picks up where it stood when the other took over, so over the cycle
- * every condition line and every ad reaches the screen. Both follow the
- * reduced-motion setting as it changes.
+ * every condition line and every ad reaches the screen; pass `state` from
+ * `useTickerState` to keep that place across a screen with no bar. Both
+ * follow the reduced-motion setting as it changes.
  */
 export function Ticker({
   mode,
   lines,
   ads = ADS,
+  state,
 }: {
   mode: "conditions" | "ads"
   lines: readonly string[]
   ads?: readonly string[]
+  state?: TickerState
 }) {
   const still = useSyncExternalStore(watchStill, prefersStill)
-  const lineStep = useState<LineStep>({ line: 0, chars: 0 })
-  const adStep = useState<AdStep>({ ad: 0, page: 0 })
-  const [crawled] = useState<Crawled>(() => ({ ms: 0 }))
+  const own = useTickerState()
+  const { lineStep, adStep, crawled } = state ?? own
   return mode === "conditions" && lines.length ? (
     <TypedLines lines={lines} still={still} step={lineStep} />
   ) : (

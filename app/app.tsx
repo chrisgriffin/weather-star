@@ -8,13 +8,13 @@ import { LocationPicker } from "./location-picker"
 import { loadRadarCities } from "./radar/cities"
 import { CurrentConditionsPanel } from "./screens/current-conditions"
 import { ExtendedForecastPanel } from "./screens/extended-forecast"
-import { LocalForecastPanel } from "./screens/local-forecast"
-import { LocalRadarPanel } from "./screens/local-radar"
+import { LocalForecastPanel, forecastPages } from "./screens/local-forecast"
+import { LocalRadarPanel, RadarLegend } from "./screens/local-radar"
 import { Status } from "./screens/status"
 import { TitleCard } from "./screens/title-card"
 import { TravelForecastPanel } from "./screens/travel-forecast"
 import { Stage } from "./stage"
-import { conditionLines, Ticker } from "./ticker"
+import { conditionLines, Ticker, useTickerState } from "./ticker"
 import { extendedDays, loadForecast, loadTravel } from "./weather/forecast"
 import { browserStorage, DEFAULT_LOCATION } from "./weather/location"
 import { type CurrentConditions, loadCurrentConditions } from "./weather/nws"
@@ -30,6 +30,10 @@ interface Page {
   bar?: "conditions"
   /** The content runs edge to edge, with no panel around it: a map. */
   bleed?: boolean
+  /** The radar's own header, and no bar. */
+  tone?: "radar"
+  /** The title's first line is the place's name. */
+  lead?: boolean
   panel: ReactNode
 }
 
@@ -77,17 +81,28 @@ function Rotation({
   conditions: CurrentConditions | null
 }) {
   const page = pages[useCycle(pages.length)]
+  // Held here, not in the bar, which the radar's screen unmounts.
+  const ticker = useTickerState()
   return (
     <BroadcastFrame
       logo={LOGO}
       title={page.title}
       subtitle={page.subtitle}
-      clock={<Clock timeZone={conditions?.timeZone} />}
+      clock={
+        page.tone === "radar" ? (
+          <RadarLegend />
+        ) : (
+          <Clock timeZone={conditions?.timeZone} />
+        )
+      }
       bleed={page.bleed}
+      tone={page.tone}
+      lead={page.lead}
       ticker={
         <Ticker
           mode={page.bar ?? "ads"}
           lines={conditions ? conditionLines(conditions) : []}
+          state={ticker}
         />
       }
     >
@@ -133,24 +148,26 @@ export function App({ introMs = INTRO_MS }: { introMs?: number }) {
   if (forecast.status === "ready") {
     const { periods, alerts } = forecast.data
     periods.slice(0, LOCAL_PERIODS).forEach((period, i) =>
-      pages.push({
-        key: `local-${period.name}`,
-        title: "Local",
-        subtitle: "Forecast",
-        panel: <LocalForecastPanel period={period} alerts={i ? [] : alerts} />,
-      }),
+      forecastPages(period, i ? [] : alerts).forEach((lines, page) =>
+        pages.push({
+          key: `local-${period.name}-${page}`,
+          title: "Local Forecast",
+          panel: <LocalForecastPanel lines={lines} />,
+        }),
+      ),
     )
     pages.push({
       key: "extended",
       title: city ?? "Extended",
       subtitle: city ? "Extended Forecast" : "Forecast",
+      bleed: true,
+      lead: Boolean(city),
       panel: <ExtendedForecastPanel days={extendedDays(periods)} />,
     })
   } else {
     pages.push({
       key: "local",
-      title: "Local",
-      subtitle: "Forecast",
+      title: "Local Forecast",
       panel: (
         <Status
           state={forecast}
@@ -166,6 +183,7 @@ export function App({ introMs = INTRO_MS }: { introMs?: number }) {
     title: "Local",
     subtitle: "Radar",
     bleed: true,
+    tone: "radar",
     panel: (
       <LocalRadarPanel
         center={place.location}
@@ -181,6 +199,7 @@ export function App({ introMs = INTRO_MS }: { introMs?: number }) {
         key: `travel-${i}`,
         title: "Travel Forecast",
         subtitle: `For ${weekday(conditions?.timeZone)}`,
+        bleed: true,
         panel: <TravelForecastPanel cities={cities} />,
       }),
     )

@@ -4,7 +4,7 @@
 
   /* One column that never grows past the frame, whatever a row holds. */
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: 96px 1fr 56px;
+  grid-template-rows: 88px 1fr 83px;
   box-sizing: border-box;
   width: 640px;
   height: 480px;
@@ -20,76 +20,127 @@
   );
   color: var(--ws-color-broadcast-text);
   font-family: var(--ws-font-family-broadcast);
-  font-size: var(--ws-font-size-2xl);
-  line-height: var(--ws-line-height-tight);
+  font-size: var(--ws-font-size-4xl);
+  line-height: var(--ws-line-height-broadcast);
   text-shadow: 2px 2px 0 var(--ws-color-broadcast-shadow);
 }
 
+/* The radar's own screen: a taller header and no bar, the map running to the
+   bottom. */
+.frame[data-tone="radar"] {
+  grid-template-rows: 108px 1fr;
+}
+
+/* Above the panel, which the logo box overlaps. */
 .header {
+  position: relative;
+  z-index: 1;
   display: flex;
   gap: var(--ws-inline-lg);
   align-items: center;
   padding-block-start: var(--ws-stack-lg);
-  padding-inline: var(--ws-inset-lg);
+  padding-inline: var(--ws-inset-2xl) var(--ws-inset-4xl);
 
   /* Orange to magenta, ending on a diagonal short of the clock, below a blank
      strip of sky across the top. */
   background: linear-gradient(
       100deg,
       var(--ws-color-broadcast-band-start) 10%,
-      var(--ws-color-broadcast-band-end) 70%,
-      transparent 70.5%
+      var(--ws-color-broadcast-band-end) 74%,
+      transparent 74.5%
     )
     0 var(--ws-stack-lg) / 100% calc(100% - var(--ws-stack-lg)) no-repeat;
 }
 
+/* Pale to deep lavender, ending on a diagonal near the right edge. */
+.frame[data-tone="radar"] .header {
+  padding-inline-end: var(--ws-inset-3xl);
+  background: linear-gradient(
+      100deg,
+      var(--ws-color-broadcast-radar-band-start) 10%,
+      var(--ws-color-broadcast-radar-band-end) 86%,
+      transparent 86.5%
+    )
+    0 var(--ws-stack-lg) / 100% calc(100% - var(--ws-stack-lg)) no-repeat;
+}
+
+/* Taller than the band: it overlaps the strip of sky above and the panel
+   below. */
 .logo {
   display: grid;
   flex: none;
   place-content: center;
+  align-self: start;
   box-sizing: border-box;
-  width: 84px;
-  height: 68px;
+  width: 104px;
+  height: 82px;
+  margin-block-start: calc(-1 * var(--ws-stack-xs));
   border: var(--ws-border-strong) solid var(--ws-color-broadcast-logo-edge);
   border-radius: var(--ws-radius-lg);
   background: var(--ws-color-broadcast-logo);
   box-shadow: 2px 2px 0 var(--ws-color-broadcast-shadow);
+  font-family: var(--ws-font-family-heading);
   font-size: var(--ws-font-size-md);
   font-weight: var(--ws-font-weight-bold);
   line-height: var(--ws-line-height-tight);
   text-align: center;
+  text-shadow: none;
   text-transform: uppercase;
 }
 
+/* Two lines set tighter than their size, as the broadcasts' titles were. */
 .title {
   display: grid;
   flex: 1;
   margin: 0;
   color: var(--ws-color-broadcast-title);
-  font-size: var(--ws-font-size-3xl);
+  font-size: var(--ws-font-size-4xl);
   font-weight: var(--ws-font-weight-regular);
+  line-height: 0.75em;
+}
+
+.title[data-lead] > :first-child {
+  color: var(--ws-color-broadcast-text);
+}
+
+.frame[data-tone="radar"] .title {
+  color: var(--ws-color-broadcast-text);
+  font-family: var(--ws-font-family-heading);
+  font-weight: var(--ws-font-weight-bold);
   line-height: var(--ws-line-height-tight);
 }
 
+/* Low in the band, as the broadcasts set it. */
 .clock {
-  font-size: var(--ws-font-size-xl);
+  align-self: end;
+  padding-block-end: var(--ws-stack-xs);
+  font-size: var(--ws-font-size-2xl);
+  line-height: 0.85em;
   text-align: end;
   text-transform: uppercase;
   white-space: nowrap;
 }
 
-/* Flat, its edges glowing a lighter blue that fades inward; no shadow. */
+/* The radar's legend sits level with its title. */
+.frame[data-tone="radar"] .clock {
+  align-self: center;
+  padding-block-end: 0;
+}
+
+/* Flat, its edges glowing a lighter blue that fades inward; no shadow. It
+   runs flush down to the bar. */
 .panel {
-  margin-inline: var(--ws-inset-xl);
-  padding: var(--ws-inset-md);
+  min-height: 0;
+  margin-inline: var(--ws-inset-3xl);
+  padding-inline: var(--ws-inset-md);
+  overflow: hidden;
   background: var(--ws-color-broadcast-panel);
   box-shadow: inset 0 0 12px 2px var(--ws-color-broadcast-panel-glow);
 }
 
-/* Bleed: the content fills the row edge to edge and down to the bar, a map,
-   with no panel. */
+/* Bleed: the content fills the row edge to edge and down to the bar, with no
+   panel. */
 .panel[data-bleed] {
-  margin-block-end: calc(-1 * var(--ws-stack-sm));
   margin-inline: 0;
   padding: 0;
   background: none;
@@ -97,16 +148,15 @@
 }
 
 /* A block, not a flex box: a plain string is a text node, which only a block
-   container's own overflow can end in an ellipsis. */
+   container's own overflow can end in an ellipsis. Its text sits near its
+   top, level with the panel's. */
 .ticker {
   display: block;
-  align-content: center;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  margin-block-start: var(--ws-stack-sm);
-  padding-inline: var(--ws-inset-xl);
+  padding-inline: calc(var(--ws-inset-3xl) + var(--ws-inset-md));
 
   /* A black line over a white one along its top. */
   border-block-start: var(--ws-border-strong) solid
@@ -114,7 +164,6 @@
   background: var(--ws-color-broadcast-ticker);
   box-shadow: inset 0 var(--ws-border-strong) 0
     var(--ws-color-broadcast-ticker-highlight);
-  font-size: var(--ws-font-size-2xl);
 }
 
 /* An overlong line ends in an ellipsis instead of widening the frame, whether

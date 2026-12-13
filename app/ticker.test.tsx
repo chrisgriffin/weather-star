@@ -4,6 +4,8 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest"
 import { expectNoViolations } from "../test-utils/axe"
 import { ADS } from "./ads"
 import {
+  BAR_INSET_PX,
+  CHAR_PX,
   conditionLines,
   crawlMs,
   LINE_MS,
@@ -12,6 +14,7 @@ import {
   stillPages,
   Ticker,
   TYPE_MS,
+  useTickerState,
 } from "./ticker"
 import { currentConditions } from "./weather/fixtures"
 
@@ -263,4 +266,58 @@ test("a still ad pages on from where it left off after the conditions (#56)", ()
   rerender(<Ticker mode="conditions" lines={["Clear"]} ads={ads} />)
   rerender(<Ticker mode="ads" lines={["Clear"]} ads={ads} />)
   expect(screen.getByText("Next ad 555-0102")).toBeInTheDocument()
+})
+
+test("a still page fits the bar's 36px text, inside its inset (#66)", () => {
+  // VT323 at 36px is 15px a character; the bar insets its text 72px a side.
+  expect(CHAR_PX).toBe(15)
+  expect(BAR_INSET_PX).toBe(72)
+  expect(STILL_CHARS * CHAR_PX).toBeLessThan(640 - 2 * BAR_INSET_PX)
+  expect(crawlMs("x".repeat(10))).toBe(((10 * 15 + 640) / 100) * 1000)
+})
+
+/** The frame's owner: holds the bar's place, and shows the bar or not. */
+function Host({
+  shown: bar,
+  ...props
+}: {
+  shown: boolean
+  mode: "conditions" | "ads"
+  lines: readonly string[]
+  ads?: readonly string[]
+}) {
+  const state = useTickerState()
+  return bar ? <Ticker {...props} state={state} /> : null
+}
+
+test("held state resumes the bar where it stood after a screen with no bar (#66)", () => {
+  const lines = ["One", "Two", "Three"]
+  const { container, rerender } = render(
+    <Host shown mode="conditions" lines={lines} />,
+  )
+  for (let i = 0; i < 3; i++) wait(TYPE_MS)
+  wait(LINE_MS)
+  wait(TYPE_MS)
+  expect(shown(container)).toBe("T")
+  rerender(<Host shown={false} mode="conditions" lines={lines} />)
+  expect(container.textContent).toBe("")
+  rerender(<Host shown mode="conditions" lines={lines} />)
+  expect(shown(container)).toBe("T")
+  for (let i = 0; i < 2; i++) wait(TYPE_MS)
+  expect(shown(container)).toBe("Two")
+  wait(LINE_MS)
+  expect(shown(container)).toBe("")
+  for (let i = 0; i < 5; i++) wait(TYPE_MS)
+  expect(shown(container)).toBe("Three")
+})
+
+test("held state resumes still ads on the page they stood at (#66)", () => {
+  stubReducedMotion(true)
+  const ads = ["First ad 555-0101", "Second ad 555-0102"]
+  const { rerender } = render(<Host shown mode="ads" lines={[]} ads={ads} />)
+  wait(STILL_PAGE_MS)
+  expect(screen.getByText("Second ad 555-0102")).toBeInTheDocument()
+  rerender(<Host shown={false} mode="ads" lines={[]} ads={ads} />)
+  rerender(<Host shown mode="ads" lines={[]} ads={ads} />)
+  expect(screen.getByText("Second ad 555-0102")).toBeInTheDocument()
 })

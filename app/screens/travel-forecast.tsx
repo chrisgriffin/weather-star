@@ -7,39 +7,45 @@ const temperature = (value: number | null) => (value === null ? "--" : value)
 /** One page of the Travel Forecast: cities, each an icon, a low and a high. */
 export function TravelForecastPanel({ cities }: { cities: TravelCity[] }) {
   return (
-    <table className={styles.table}>
-      <thead>
-        <tr>
-          <th scope="col">
-            <span className={styles.hidden}>City</span>
-          </th>
-          <th scope="col">
-            <span className={styles.hidden}>Sky</span>
-          </th>
-          <th scope="col">Low</th>
-          <th scope="col">High</th>
-        </tr>
-      </thead>
-      <tbody>
-        {cities.map(city => (
-          <tr key={city.name}>
-            <th scope="row" className={styles.city}>
-              {city.name}
+    <div className={styles.travel}>
+      <table className={styles.table}>
+        <thead>
+          <tr>
+            <th scope="col">
+              <span className={styles.hidden}>City</span>
             </th>
-            <td>
-              {city.sky && (
-                <ConditionIcon
-                  className={styles.icon}
-                  condition={city.sky.condition}
-                  night={city.sky.night}
-                />
-              )}
-            </td>
-            <td>{temperature(city.low)}</td>
-            <td>{temperature(city.high)}</td>
+            <th scope="col" className={styles.sky}>
+              <span className={styles.hidden}>Sky</span>
+            </th>
+            <th scope="col" className={styles.low}>
+              Low
+            </th>
+            <th scope="col" className={styles.high}>
+              High
+            </th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {cities.map(city => (
+            <tr key={city.name}>
+              <th scope="row" className={styles.city}>
+                {city.name}
+              </th>
+              <td className={styles.picture}>
+                {city.sky && (
+                  <ConditionIcon
+                    className={styles.icon}
+                    condition={city.sky.condition}
+                    night={city.sky.night}
+                  />
+                )}
+              </td>
+              <td>{temperature(city.low)}</td>
+              <td>{temperature(city.high)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   )
 }

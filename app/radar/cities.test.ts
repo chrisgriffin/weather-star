@@ -6,7 +6,6 @@ import {
   crowds,
   type KnownCity,
   labelBox,
-  LEGEND,
   loadRadarCities,
   MAX_CITIES,
 } from "./cities"
@@ -40,7 +39,7 @@ test("never puts two labels on top of each other, nor off the map (#60)", () => 
   }
 })
 
-test("keeps every label whole on the map, clear of the legend and the others, across the lower 48 (#60)", () => {
+test("keeps every label whole on the map, clear of the others, across the lower 48 (#60)", () => {
   // Asheville falls 20px in from the left edge: too near for its label.
   const center = { latitude: 34.6, longitude: -79.25 }
   const names = citiesOnMap(center).map(c => c.name)
@@ -57,7 +56,6 @@ test("keeps every label whole on the map, clear of the legend and the others, ac
         expect(box.right).toBeLessThanOrEqual(MAP.width)
         expect(box.top).toBeGreaterThanOrEqual(0)
         expect(box.bottom).toBeLessThanOrEqual(MAP.height)
-        expect(crowds(box, LEGEND)).toBe(false)
         boxes.slice(i + 1).forEach(other => {
           expect(crowds(box, other)).toBe(false)
         })

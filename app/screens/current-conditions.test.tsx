@@ -96,3 +96,16 @@ describe("CurrentConditionsPanel", () => {
     },
   )
 })
+
+test("sets a long sky smaller, on one line of its row (#66)", () => {
+  render(
+    <CurrentConditionsPanel
+      state={ready({ description: "Light Rain and Fog/Mist" })}
+    />,
+  )
+  expect(screen.getByText("Light Rain and Fog/Mist")).toHaveAttribute(
+    "data-size",
+    "small",
+  )
+  expect(screen.getByText("Light Rain and Fog/Mist")).toHaveClass("sky")
+})

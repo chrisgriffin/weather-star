@@ -24,14 +24,7 @@ export interface RadarCity {
 const CHAR = 8
 /** A label's size: the name's line over the reading's, whose 32px icon sets its height. */
 const LABEL = { height: 52, reading: 68 }
-/** The legend's box in the map's top right corner, `.legend` in `local-radar.module.css`. */
-export const LEGEND = {
-  left: MAP.width - 164,
-  right: MAP.width - 4,
-  top: 4,
-  bottom: 22,
-}
-/** The least room between a label and the map's edge, the legend or another label. */
+/** The least room between a label and the map's edge or another label. */
 const ROOM = 4
 /** The most cities on one map. */
 export const MAX_CITIES = 7
@@ -77,8 +70,7 @@ export function citiesOnMap(
       box.right <= MAP.width - ROOM &&
       box.top >= ROOM &&
       box.bottom <= MAP.height - ROOM
-    const clear =
-      !crowds(box, LEGEND) && taken.every(([, other]) => !crowds(box, other))
+    const clear = taken.every(([, other]) => !crowds(box, other))
     if (inside && clear) taken.push([city, box])
   }
   return taken.map(([city]) => city)

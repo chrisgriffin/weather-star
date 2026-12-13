@@ -44,6 +44,21 @@ export const Bare: Story = {
 export const Bleed: Story = {
   args: { bleed: true, children: "A map fills this row edge to edge." },
 }
+/** The radar's own screen: a lavender header, a white title and no bar. */
+export const Radar: Story = {
+  args: {
+    title: "Local",
+    subtitle: "Radar",
+    tone: "radar",
+    bleed: true,
+    clock: "Precip: Light to Heavy",
+    children: "The map runs to the bottom of the screen.",
+  },
+}
+/** A place's name leads the title in white. */
+export const Lead: Story = {
+  args: { title: "Atlanta", subtitle: "Extended Forecast", lead: true },
+}
 /** A station name too long for the bottom bar ends in an ellipsis. */
 export const LongTicker: Story = {
   args: {

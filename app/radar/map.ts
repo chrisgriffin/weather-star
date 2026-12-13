@@ -1,10 +1,10 @@
 import type { Location } from "../weather/location"
 
 /**
- * The map's size on screen: the broadcast frame's whole content row, edge to
- * edge and down to the bar (480 less the 96px header and the bar's 48px).
+ * The map's size on screen: everything under the radar's own header, edge to
+ * edge and down to the bottom of the screen (480 less the 108px header).
  */
-export const MAP = { width: 640, height: 336 }
+export const MAP = { width: 640, height: 372 }
 /** Web Mercator zoom: about 650 km across the map, a region around a city. */
 export const ZOOM = 7
 const TILE = 256

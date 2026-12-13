@@ -255,11 +255,11 @@
       },
       "ticker": {
         "$type": "color",
-        "$value": "{color.navy.800}",
+        "$value": "{color.navy.700}",
         "$extensions": {
           "mode": {
-            "light": "{color.navy.800}",
-            "dark": "{color.navy.800}"
+            "light": "{color.navy.700}",
+            "dark": "{color.navy.700}"
           }
         }
       },
@@ -610,6 +610,66 @@
           "mode": {
             "light": "{color.red.500}",
             "dark": "{color.red.500}"
+          }
+        }
+      },
+      "radar-band-start": {
+        "$type": "color",
+        "$value": "{color.lavender.200}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.lavender.200}",
+            "dark": "{color.lavender.200}"
+          }
+        }
+      },
+      "radar-band-end": {
+        "$type": "color",
+        "$value": "{color.lavender.500}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.lavender.500}",
+            "dark": "{color.lavender.500}"
+          }
+        }
+      },
+      "travel-edge": {
+        "$type": "color",
+        "$value": "{color.navy.900}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.navy.900}",
+            "dark": "{color.navy.900}"
+          }
+        }
+      },
+      "travel-middle": {
+        "$type": "color",
+        "$value": "{color.blue.700}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.blue.700}",
+            "dark": "{color.blue.700}"
+          }
+        }
+      },
+      "day-low": {
+        "$type": "color",
+        "$value": "{color.blue.300}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.blue.300}",
+            "dark": "{color.blue.300}"
+          }
+        }
+      },
+      "day-edge": {
+        "$type": "color",
+        "$value": "{color.blue.300}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.blue.300}",
+            "dark": "{color.blue.300}"
           }
         }
       }

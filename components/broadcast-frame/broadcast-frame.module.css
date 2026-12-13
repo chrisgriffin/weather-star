@@ -123,8 +123,12 @@
 
 /* The broadcasts' clock face is half again as wide as this one at the same
    height, so its letters are stretched from the right edge, running over the
-   band's slanted end as theirs do. */
+   band's slanted end as theirs do. A transform moves no layout, so the half
+   it adds on the left is reserved as a margin, or a long title would run
+   under it: half of the clock's widest line, "10:32:15 AM", eleven
+   characters of a monospaced face. */
 .frame[data-tone="forecast"] .clock {
+  margin-inline-start: 5.5ch;
   transform: scaleX(1.5);
   transform-origin: right;
 }

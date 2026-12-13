@@ -11,13 +11,16 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
+/** `n` pages, keyed "p0", "p1", … */
+const pages = (n: number) => Array.from({ length: n }, (_, i) => `p${i}`)
+
 const press = (key: string) =>
   act(() => {
     window.dispatchEvent(new KeyboardEvent("keydown", { key }))
   })
 
 test("moves on every page and wraps to the first (#47)", () => {
-  const { result } = renderHook(() => useCycle(3, 1000))
+  const { result } = renderHook(() => useCycle(pages(3), 1000))
   expect(result.current.index).toBe(0)
   act(() => vi.advanceTimersByTime(1000))
   expect(result.current.index).toBe(1)
@@ -26,7 +29,7 @@ test("moves on every page and wraps to the first (#47)", () => {
 })
 
 test("the arrow keys step both ways and restart the wait (#47)", () => {
-  const { result } = renderHook(() => useCycle(3, 1000))
+  const { result } = renderHook(() => useCycle(pages(3), 1000))
   press("ArrowLeft")
   expect(result.current.index).toBe(2)
   act(() => vi.advanceTimersByTime(900))
@@ -39,7 +42,7 @@ test("the arrow keys step both ways and restart the wait (#47)", () => {
 })
 
 test("a page count that shrinks never points past the end, and one page holds", () => {
-  const { result, rerender } = renderHook(({ n }) => useCycle(n, 1000), {
+  const { result, rerender } = renderHook(({ n }) => useCycle(pages(n), 1000), {
     initialProps: { n: 4 },
   })
   press("ArrowLeft")
@@ -52,7 +55,7 @@ test("a page count that shrinks never points past the end, and one page holds", 
 })
 
 test("an arrow key a field, a dialog or the browser is using never steps (#48)", () => {
-  const { result } = renderHook(() => useCycle(4, 1000))
+  const { result } = renderHook(() => useCycle(pages(4), 1000))
   const field = document.createElement("input")
   const dialog = document.createElement("div")
   dialog.setAttribute("role", "dialog")
@@ -85,7 +88,7 @@ test("an arrow key a field, a dialog or the browser is using never steps (#48)",
 
 test("paused, the page holds until stepped, and the wait restarts on resume (#78)", () => {
   const { result, rerender } = renderHook(
-    ({ paused }) => useCycle(3, 1000, paused),
+    ({ paused }) => useCycle(pages(3), 1000, paused),
     { initialProps: { paused: true } },
   )
   act(() => vi.advanceTimersByTime(5000))
@@ -104,7 +107,7 @@ test("paused, the page holds until stepped, and the wait restarts on resume (#78
 })
 
 test("step moves both ways, wraps, and restarts the wait (#78)", () => {
-  const { result } = renderHook(() => useCycle(3, 1000))
+  const { result } = renderHook(() => useCycle(pages(3), 1000))
   act(() => result.current.step(-1))
   expect(result.current.index).toBe(2)
   act(() => vi.advanceTimersByTime(900))
@@ -112,4 +115,56 @@ test("step moves both ways, wraps, and restarts the wait (#78)", () => {
   expect(result.current.index).toBe(0)
   act(() => vi.advanceTimersByTime(900))
   expect(result.current.index).toBe(0)
+})
+
+test("paused, the page on screen holds when pages are inserted ahead of it (#78)", () => {
+  const { result, rerender } = renderHook(
+    ({ keys }) => useCycle(keys, 1000, true),
+    { initialProps: { keys: ["current", "local", "radar"] } },
+  )
+  act(() => result.current.step(2))
+  expect(result.current.index).toBe(2)
+  // The forecast loads: its pages replace the one status page, ahead of radar.
+  rerender({
+    keys: ["current", "local-Today-0", "local-Tonight-0", "extended", "radar"],
+  })
+  expect(result.current.index).toBe(4)
+  act(() => vi.advanceTimersByTime(5000))
+  expect(result.current.index).toBe(4)
+})
+
+test("paused, the page on screen holds when a reload changes the pages ahead of it (#78)", () => {
+  const before = ["current", "local-Today-0", "local-Today-1", "extended"]
+  const { result, rerender } = renderHook(
+    ({ keys }) => useCycle(keys, 1000, true),
+    { initialProps: { keys: before } },
+  )
+  act(() => result.current.step(3))
+  rerender({ keys: ["current", "local-Today-0", "extended"] })
+  expect(result.current.index).toBe(2)
+  // A new list with the same pages moves nothing.
+  rerender({ keys: ["current", "local-Today-0", "extended"] })
+  expect(result.current.index).toBe(2)
+  // Stepping still steps from the held page.
+  act(() => result.current.step(-1))
+  expect(result.current.index).toBe(1)
+})
+
+test("paused, a page that is gone gives way to what sits at its place (#78)", () => {
+  const { result, rerender } = renderHook(
+    ({ keys }) => useCycle(keys, 1000, true),
+    { initialProps: { keys: ["current", "local", "radar"] } },
+  )
+  act(() => result.current.step(1))
+  rerender({ keys: ["current", "local-Today-0", "radar"] })
+  expect(result.current.index).toBe(1)
+})
+
+test("running, the cycle keeps its place in the list as pages change", () => {
+  const { result, rerender } = renderHook(({ keys }) => useCycle(keys, 1000), {
+    initialProps: { keys: ["current", "local", "radar"] },
+  })
+  act(() => result.current.step(2))
+  rerender({ keys: ["current", "local-Today-0", "extended", "radar"] })
+  expect(result.current.index).toBe(2)
 })

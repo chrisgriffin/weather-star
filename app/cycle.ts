@@ -29,18 +29,33 @@ export interface Cycle {
 }
 
 /**
- * The page on screen, of `count`: it moves on every `pageMs` unless
- * `paused`, and the left and right arrow keys step back and forth,
- * restarting the wait, unless the press belongs to a field, a dialog or the
- * browser.
+ * The page on screen, of the pages named by `keys`: it moves on every
+ * `pageMs` unless `paused`, and the left and right arrow keys step back and
+ * forth, restarting the wait, unless the press belongs to a field, a dialog
+ * or the browser. While paused, the page on screen holds when pages are
+ * added or removed around it, found again by its key; only a page that is
+ * gone gives way to whatever now sits at its place.
  */
 export function useCycle(
-  count: number,
+  keys: readonly string[],
   pageMs = PAGE_MS,
   paused = false,
 ): Cycle {
+  const count = keys.length
   const [index, setIndex] = useState(0)
   const [stepped, setStepped] = useState(0)
+
+  // The pages as of the last render, to find the held page in a new list.
+  const names = keys.join("\n")
+  const [seen, setSeen] = useState({ names, keys })
+  if (names !== seen.names) {
+    setSeen({ names, keys })
+    const held = seen.keys.length
+      ? seen.keys[index % seen.keys.length]
+      : undefined
+    const at = paused && held !== undefined ? keys.indexOf(held) : -1
+    if (at >= 0 && at !== index) setIndex(at)
+  }
 
   useEffect(() => {
     if (count < 2 || paused) return

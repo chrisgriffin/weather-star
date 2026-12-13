@@ -85,7 +85,11 @@ function Rotation({
   dev: boolean
 }) {
   const [paused, setPaused] = useState(false)
-  const { index, step } = useCycle(pages.length, undefined, paused)
+  const { index, step } = useCycle(
+    pages.map(p => p.key),
+    undefined,
+    paused,
+  )
   const page = pages[index]
   // Held here, not in the bar, which the radar's screen unmounts.
   const ticker = useTickerState()

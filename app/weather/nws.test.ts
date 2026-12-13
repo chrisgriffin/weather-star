@@ -238,6 +238,118 @@ describe("loadCurrentConditions", () => {
     expect(result.station).toBe("None either")
   })
 
+  test("the sky comes from the nearest station that reports one when the one with the temperature does not (#82)", async () => {
+    const two = {
+      features: [
+        {
+          properties: {
+            stationIdentifier: "KSKY",
+            name: "Sky, no temperature",
+          },
+        },
+        {
+          properties: {
+            stationIdentifier: "KTMP",
+            name: "Temperature, no sky",
+          },
+        },
+      ],
+    }
+    const skyOnly = {
+      properties: {
+        ...observationResponse.properties,
+        textDescription: "Clear",
+        icon: "https://api.weather.gov/icons/land/day/skc?size=medium",
+        cloudLayers: [
+          { base: { unitCode: "wmoUnit:m", value: null }, amount: "CLR" },
+        ],
+        temperature: { unitCode: "wmoUnit:degC", value: null },
+      },
+    }
+    const temperatureOnly = {
+      properties: {
+        ...observationResponse.properties,
+        textDescription: "",
+        icon: null,
+        cloudLayers: [],
+        temperature: { unitCode: "wmoUnit:degC", value: 20 },
+      },
+    }
+    const base = fakeNwsFetch({ stations: new Response(JSON.stringify(two)) })
+    const fetchImpl: typeof fetch = (input, init) => {
+      const url = String(input)
+      if (url.includes("/KSKY/observations/latest"))
+        return Promise.resolve(new Response(JSON.stringify(skyOnly)))
+      if (url.includes("/KTMP/observations/latest"))
+        return Promise.resolve(new Response(JSON.stringify(temperatureOnly)))
+      return base(input, init)
+    }
+    const result = await loadCurrentConditions(atlanta, fetchImpl)
+    expect(result).toMatchObject({
+      station: "Temperature, no sky",
+      temperature: 68,
+      description: "Clear",
+      ceiling: "unlimited",
+      sky: { condition: "clear" },
+    })
+  })
+
+  test("what the decoded reading leaves out is read from its METAR (#82)", async () => {
+    const decodedWithGaps = {
+      properties: {
+        ...observationResponse.properties,
+        textDescription: "",
+        icon: null,
+        cloudLayers: [],
+        temperature: { unitCode: "wmoUnit:degC", value: null },
+        dewpoint: { unitCode: "wmoUnit:degC", value: null },
+        rawMessage:
+          "KATL 132252Z 08010G16KT 9SM OVC007 12/10 A3008 RMK AO2 SLP186 T01170089",
+      },
+    }
+    const result = await loadCurrentConditions(
+      atlanta,
+      fakeNwsFetch({
+        observation: new Response(JSON.stringify(decodedWithGaps)),
+      }),
+    )
+    expect(result).toMatchObject({
+      temperature: 53,
+      dewpoint: 48,
+      ceiling: 700,
+      sky: { condition: "cloudy" },
+    })
+  })
+
+  test("the weather a METAR names outranks its cloud cover, and a decoded icon outranks both (#82)", async () => {
+    const raining = (icon: string | null) => ({
+      properties: {
+        ...observationResponse.properties,
+        icon,
+        cloudLayers: [],
+        rawMessage: "KATL 132252Z 08010KT 5SM -RA BR SCT020 12/10 A3008",
+      },
+    })
+    const load = (icon: string | null) =>
+      loadCurrentConditions(
+        atlanta,
+        fakeNwsFetch({
+          observation: new Response(JSON.stringify(raining(icon))),
+        }),
+      )
+    expect((await load(null)).sky?.condition).toBe("rain")
+    expect(
+      (await load("https://api.weather.gov/icons/land/day/tsra?size=medium"))
+        .sky?.condition,
+    ).toBe("thunderstorm")
+  })
+
+  test("a station with both a temperature and a sky keeps its own sky (#82)", async () => {
+    const result = await loadCurrentConditions(atlanta, fakeNwsFetch())
+    expect(result.station).toBe(stationsResponse.features[0].properties.name)
+    expect(result.sky).not.toBeNull()
+  })
+
   test("the heat index wins over the wind chill, and the station names an unknown place", async () => {
     const hot = {
       properties: {

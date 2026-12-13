@@ -6,6 +6,7 @@
  */
 import type { Condition } from "../../components/condition-icon"
 import type { Location } from "./location"
+import { parseMetar } from "./metar"
 import {
   type Quantity,
   toCompass,
@@ -115,6 +116,8 @@ interface ObservationResponse {
     windChill?: Quantity
     cloudLayers?: CloudLayer[] | null
     icon?: string | null
+    /** The METAR the service decoded, when the station sends one. */
+    rawMessage?: string | null
   }
 }
 
@@ -214,16 +217,17 @@ export function skyFromIcon(
 }
 
 function skyOf(
-  o: ObservationResponse["properties"],
+  o: Observation,
   timeZone: string | null,
 ): CurrentConditions["sky"] {
   const fromIcon = skyFromIcon(o.icon)
   if (fromIcon) return fromIcon
-  // An hourly report often has no icon; its cloud layers still tell the sky.
+  // An hourly report often has no icon; the weather its METAR names, else
+  // its cloud layers, still tell the sky (#82).
   const densest = (o.cloudLayers ?? [])
     .map(l => l.amount ?? "")
     .sort((a, b) => COVER.indexOf(b) - COVER.indexOf(a))[0]
-  const condition = densest && LAYER_CONDITIONS[densest]
+  const condition = o.presentWeather ?? (densest && LAYER_CONDITIONS[densest])
   if (!condition || !o.timestamp) return null
   // ponytail: night is 6 PM to 6 AM local, not the real sunset; the icon,
   // when the station sends one, is right.
@@ -300,44 +304,78 @@ export async function loadCurrentConditions(
   const nearest = stations.features.slice(0, STATIONS_TRIED)
   if (!nearest.length)
     throw new NwsError("No observation station near this point")
-  // A station can be offline, or post a reading with no temperature; the
-  // next nearest usually has one (#44, #74). If none does, the nearest
-  // reading that answered stands.
-  // Every withTrend is awaited inside a try, so a reading that throws there
-  // falls through to the next too.
+  // A station can be offline, post a reading with no temperature, or post
+  // one with no sky; a nearby one usually has what it lacks (#44, #74, #82).
+  // The reading is the nearest with a temperature (else the nearest that
+  // answered), its sky the nearest that reports one. A reading that throws
+  // while it is built counts as no answer.
   let failure: unknown
-  const withoutTemperature: [Station, ObservationResponse["properties"]][] = []
+  const answered: CurrentConditions[] = []
   for (const { properties: station } of nearest) {
     try {
       const { properties: o } = await getJson<ObservationResponse>(
         `${API}/stations/${station.stationIdentifier}/observations/latest`,
         fetchImpl,
       )
-      if (toFahrenheit(o.temperature) === null) {
-        withoutTemperature.push([station, o])
-        continue
-      }
-      return await withTrend(point, station, o, fetchImpl)
+      answered.push(await withTrend(point, station, withMetar(o), fetchImpl))
     } catch (error) {
       failure = error
+      continue
     }
+    if (
+      answered.some(c => c.temperature !== null) &&
+      answered.some(c => c.sky !== null)
+    )
+      break
   }
-  for (const [station, o] of withoutTemperature) {
-    try {
-      return await withTrend(point, station, o, fetchImpl)
-    } catch (error) {
-      failure = error
-    }
+  const reading = answered.find(c => c.temperature !== null) ?? answered[0]
+  if (!reading) throw failure
+  const sky = reading.sky ? reading : answered.find(c => c.sky !== null)
+  const { description, ceiling } = sky ?? reading
+  return {
+    ...reading,
+    description,
+    ceiling,
+    sky: sky?.sky ?? null,
   }
-  throw failure
 }
 
 type Station = StationsResponse["features"][number]["properties"]
 
+/** An observation, with the weather its METAR names. */
+type Observation = ObservationResponse["properties"] & {
+  presentWeather?: Condition | null
+}
+
+/**
+ * The observation with what its decoded fields left out read from the raw
+ * METAR: the service often drops the temperature or the cloud layers while
+ * the report still has them (#82).
+ */
+function withMetar(o: ObservationResponse["properties"]): Observation {
+  if (!o.rawMessage) return o
+  const metar = parseMetar(o.rawMessage)
+  const celsius = (value: number | null) => ({
+    unitCode: "wmoUnit:degC",
+    value,
+  })
+  return {
+    ...o,
+    temperature:
+      toFahrenheit(o.temperature) === null
+        ? celsius(metar.temperature)
+        : o.temperature,
+    dewpoint:
+      toFahrenheit(o.dewpoint) === null ? celsius(metar.dewpoint) : o.dewpoint,
+    cloudLayers: o.cloudLayers?.length ? o.cloudLayers : metar.cloudLayers,
+    presentWeather: metar.weather,
+  }
+}
+
 async function withTrend(
   point: PointResponse,
   station: Station,
-  o: ObservationResponse["properties"],
+  o: Observation,
   fetchImpl: Fetch,
 ): Promise<CurrentConditions> {
   const trend = await pressureTrendOf(station.stationIdentifier, o, fetchImpl)
@@ -347,7 +385,7 @@ async function withTrend(
 function toConditions(
   point: PointResponse,
   station: Station,
-  o: ObservationResponse["properties"],
+  o: Observation,
 ): Omit<CurrentConditions, "pressureTrend"> {
   const timeZone = point.properties.timeZone ?? null
   return {

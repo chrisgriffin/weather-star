@@ -130,6 +130,9 @@
           "token": "inline.lg"
         },
         "padding": {
+          "blockStart": {
+            "token": "stack.lg"
+          },
           "inline": {
             "token": "inset.lg"
           }

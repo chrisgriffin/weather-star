@@ -513,6 +513,26 @@
           }
         }
       },
+      "day-top": {
+        "$type": "color",
+        "$value": "{color.blue.600}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.blue.600}",
+            "dark": "{color.blue.600}"
+          }
+        }
+      },
+      "day-bottom": {
+        "$type": "color",
+        "$value": "{color.blue.800}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.blue.800}",
+            "dark": "{color.blue.800}"
+          }
+        }
+      },
       "map-water": {
         "$type": "color",
         "$value": "{color.navy.800}",

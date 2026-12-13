@@ -125,6 +125,32 @@ describe("loadCurrentConditions", () => {
     expect(result.temperature).not.toBeNull()
   })
 
+  test("the fifth nearest station is tried when the four nearer have no temperature (#76)", async () => {
+    const ids = ["KNA1", "KNA2", "KNA3", "KNA4"]
+    const five = {
+      features: [
+        ...ids.map(id => ({
+          properties: { stationIdentifier: id, name: `Silent ${id}` },
+        })),
+        ...stationsResponse.features,
+      ],
+    }
+    const noTemperature = {
+      properties: {
+        ...observationResponse.properties,
+        temperature: { unitCode: "wmoUnit:degC", value: null },
+      },
+    }
+    const base = fakeNwsFetch({ stations: new Response(JSON.stringify(five)) })
+    const fetchImpl: typeof fetch = (input, init) =>
+      ids.some(id => String(input).includes(`/${id}/observations/latest`))
+        ? Promise.resolve(new Response(JSON.stringify(noTemperature)))
+        : base(input, init)
+    const result = await loadCurrentConditions(atlanta, fetchImpl)
+    expect(result.station).toBe(stationsResponse.features[0].properties.name)
+    expect(result.temperature).not.toBeNull()
+  })
+
   test("when no station tried has a temperature, the nearest's reading stands (#74)", async () => {
     const two = {
       features: [

@@ -34,11 +34,17 @@ test("the Local Forecast keeps each line whole and a blank line's height", () =>
   expect(rule(css, ".forecast p")).toMatch(/min-height: 1lh;/)
 })
 
-test("the Extended Forecast's columns are bordered and shadowed, Lo in its own color", () => {
+test("the Extended Forecast's columns have the broadcasts' three-line edge, Lo in its own color", () => {
   const css = sheet("screens/extended-forecast.module.css")
   const day = rule(css, ".day")
-  expect(day).toMatch(/border: [^;]*var\(--ws-color-broadcast-day-edge\);/)
-  expect(day).toMatch(/box-shadow: [^;]*var\(--ws-color-broadcast-shadow\);/)
+  // A light line between a dark outer line and a dark navy inner one, the
+  // same on every side: no offset drop shadow.
+  expect(day).toMatch(
+    /border: var\(--ws-border-heavy\) solid var\(--ws-color-broadcast-day-edge\);/,
+  )
+  expect(day).toMatch(
+    /box-shadow: inset 0 0 0 var\(--ws-border-strong\) var\(--ws-color-broadcast-day-edge-inner\), 0 0 0 var\(--ws-border-strong\) var\(--ws-color-broadcast-day-edge-outer\);/,
+  )
   expect(rule(css, ".low dt")).toMatch(
     /color: var\(--ws-color-broadcast-day-low\);/,
   )

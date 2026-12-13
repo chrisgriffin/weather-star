@@ -665,11 +665,31 @@
       },
       "day-edge": {
         "$type": "color",
-        "$value": "{color.blue.300}",
+        "$value": "{color.periwinkle.200}",
         "$extensions": {
           "mode": {
-            "light": "{color.blue.300}",
-            "dark": "{color.blue.300}"
+            "light": "{color.periwinkle.200}",
+            "dark": "{color.periwinkle.200}"
+          }
+        }
+      },
+      "day-edge-inner": {
+        "$type": "color",
+        "$value": "{color.navy.900}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.navy.900}",
+            "dark": "{color.navy.900}"
+          }
+        }
+      },
+      "day-edge-outer": {
+        "$type": "color",
+        "$value": "{color.black}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.black}",
+            "dark": "{color.black}"
           }
         }
       }

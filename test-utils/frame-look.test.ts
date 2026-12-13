@@ -79,3 +79,21 @@ test("the radar's header is lavender with a white title, a place's name white to
     /color: var\(--ws-color-broadcast-text\);/,
   )
 })
+
+test("the clock's letters are stretched to the broadcasts' width from its right edge, the radar's legend not (#72)", () => {
+  const forecast = flat('.frame[data-tone="forecast"] .clock')
+  expect(forecast).toMatch(/transform: scaleX\(1\.5\);/)
+  expect(forecast).toMatch(/transform-origin: right;/)
+  expect(flat(".clock")).not.toMatch(/(^| )transform:/)
+})
+
+// A transform moves no layout, so the stretch's added half must be reserved,
+// or a long lead title ("Jacksonville Beach") runs under the clock (#73).
+test("the stretched clock reserves the width its stretch adds, half its eleven-character line (#72)", () => {
+  const forecast = flat('.frame[data-tone="forecast"] .clock')
+  const scale = Number(forecast.match(/scaleX\(([\d.]+)\)/)?.[1])
+  const longest = "10:32:15 AM".length
+  expect(forecast).toMatch(
+    new RegExp(`margin-inline-start: ${(scale - 1) * longest}ch;`),
+  )
+})

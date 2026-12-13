@@ -97,6 +97,10 @@
     "body": {
       "$type": "number",
       "$value": "{line-height.150}"
+    },
+    "broadcast": {
+      "$type": "number",
+      "$value": "{line-height.110}"
     }
   }
 }

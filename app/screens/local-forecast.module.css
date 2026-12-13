@@ -1,19 +1,19 @@
+/* Seven lines at the broadcasts' pitch, the first a half line down. */
 .forecast {
-  display: grid;
-  align-content: start;
-  gap: var(--ws-stack-md);
   height: 100%;
+  padding-block-start: 0.55em;
   overflow: hidden;
+  white-space: nowrap;
 }
 
+/* A blank line keeps its height. */
 .forecast p {
+  min-height: 1lh;
   margin: 0;
 }
 
+/* Centered between a star at each edge. */
 .alert {
-  text-align: center;
-}
-
-.text {
-  overflow-wrap: break-word;
+  display: flex;
+  justify-content: space-between;
 }

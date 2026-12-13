@@ -19,6 +19,18 @@
     "xl": {
       "$type": "dimension",
       "$value": "{space.8}"
+    },
+    "2xl": {
+      "$type": "dimension",
+      "$value": "{space.12}"
+    },
+    "3xl": {
+      "$type": "dimension",
+      "$value": "{space.14}"
+    },
+    "4xl": {
+      "$type": "dimension",
+      "$value": "{space.16}"
     }
   },
   "stack": {

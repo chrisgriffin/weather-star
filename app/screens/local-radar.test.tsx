@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest"
 import { expectNoViolations } from "../../test-utils/axe"
 import type { RadarCity } from "../radar/cities"
 import { MAP, RADAR_FRAMES, tilesFor } from "../radar/map"
-import { FRAME_MS, LocalRadarPanel } from "./local-radar"
+import { FRAME_MS, LocalRadarPanel, RadarLegend } from "./local-radar"
 
 const atlanta = { latitude: 33.749, longitude: -84.388 }
 const cities: RadarCity[] = [
@@ -93,11 +93,17 @@ test("shows the radar while the cities load or fail (#60)", () => {
   expect(screen.queryByRole("listitem")).toBeNull()
 })
 
-test("names the map and carries the Light to Heavy legend (#60)", () => {
+test("names the map, its legend set apart for the header (#60, #66)", () => {
   panel({ status: "ready", data: cities })
-  expect(
-    screen.getByRole("figure", { name: "Radar around Atlanta" }),
-  ).toHaveTextContent(/Light\s*Heavy/)
+  const map = screen.getByRole("figure", { name: "Radar around Atlanta" })
+  expect(map).not.toHaveTextContent(/Light|Heavy/)
+  expect(map.querySelector("canvas")).toHaveAttribute(
+    "height",
+    String(MAP.height),
+  )
+  expect(MAP).toEqual({ width: 640, height: 372 })
+  const { container } = render(<RadarLegend />)
+  expect(container).toHaveTextContent(/Precip\s*Light\s*Heavy/)
 })
 
 test("has no accessibility violations (#60)", async () => {

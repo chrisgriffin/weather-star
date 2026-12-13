@@ -45,13 +45,18 @@ test("the arrow keys walk the cycle: local forecast, extended, travel (#47)", as
     step()
     expect(heading()).toBe("Local Forecast")
   })
-  expect(screen.getByText("* WIND CHILL ADVISORY *")).toBeInTheDocument()
+  expect(screen.getByText("WIND CHILL ADVISORY").parentElement).toHaveClass(
+    "alert",
+  )
   expect(screen.getByText(/^TODAY\.\.\./)).toBeInTheDocument()
-  step()
-  expect(screen.getByText(/^TONIGHT\.\.\./)).toBeInTheDocument()
-  step()
-  step()
-  expect(heading()).toBe("Atlanta Extended Forecast")
+  // A period runs onto as many pages as its words need (#66).
+  const stepTo = (found: () => boolean) => {
+    for (let i = 0; i < 12 && !found(); i++) step()
+    expect(found()).toBe(true)
+  }
+  stepTo(() => screen.queryByText(/^TONIGHT\.\.\./) !== null)
+  expect(heading()).toBe("Local Forecast")
+  stepTo(() => heading() === "Atlanta Extended Forecast")
   step()
   expect(heading()).toBe("Local Radar")
   expect(

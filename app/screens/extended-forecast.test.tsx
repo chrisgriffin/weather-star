@@ -48,3 +48,24 @@ test("has no accessibility violations", async () => {
   const { container } = render(<ExtendedForecastPanel days={days} />)
   await expectNoViolations(container)
 })
+
+test("words that fit two lines of ten are set large, longer ones small so none are cut (#66)", () => {
+  render(
+    <ExtendedForecastPanel
+      days={[
+        { ...days[1], shortForecast: "Partly Cloudy" },
+        { ...days[0], shortForecast: "Showers And Thunderstorms Likely" },
+        { ...days[2], shortForecast: "Thunderstorms" },
+      ]}
+    />,
+  )
+  expect(screen.getByText("Partly Cloudy")).not.toHaveAttribute("data-size")
+  expect(screen.getByText("Showers And Thunderstorms Likely")).toHaveAttribute(
+    "data-size",
+    "small",
+  )
+  expect(screen.getByText("Thunderstorms")).toHaveAttribute(
+    "data-size",
+    "small",
+  )
+})

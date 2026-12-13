@@ -221,11 +221,23 @@ export function LocalRadarPanel({
           })}
         </ul>
       )}
-      <figcaption className={styles.legend}>
+    </figure>
+  )
+}
+
+/**
+ * The radar's legend, for the frame's header where the clock would be, as the
+ * broadcasts set it.
+ */
+export function RadarLegend() {
+  return (
+    <p className={styles.legend}>
+      <span className={styles.heading}>Precip</span>
+      <span className={styles.key}>
         Light
         <span className={styles.scale} aria-hidden="true" />
         Heavy
-      </figcaption>
-    </figure>
+      </span>
+    </p>
   )
 }

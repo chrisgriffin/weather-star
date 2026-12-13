@@ -1,0 +1,72 @@
+// @vitest-environment node
+
+import { readFileSync } from "node:fs"
+import { dirname, join } from "node:path"
+import { fileURLToPath } from "node:url"
+
+import { expect, test } from "vitest"
+
+// jsdom lays nothing out, so each screen's stylesheet is checked against the
+// broadcasts' measure itself (#66).
+const sheet = (name: string) =>
+  readFileSync(
+    join(dirname(fileURLToPath(import.meta.url)), "../app", name),
+    "utf8",
+  ).replace(/\s+/g, " ")
+
+const rule = (css: string, selector: string) =>
+  css.match(
+    new RegExp(
+      `(?:^|[}/]) ?${selector.replace(/[.[\]]/g, "\\$&")} \\{([^}]*)\\}`,
+    ),
+  )?.[1] ?? ""
+
+test("Current Conditions sets its readings in rows 42px apart, the wind level with the sixth", () => {
+  const css = sheet("screens/current-conditions.module.css")
+  expect(rule(css, ".now")).toMatch(/grid-template-rows: repeat\(7, 42px\);/)
+  expect(rule(css, ".list")).toMatch(/grid-auto-rows: 42px;/)
+  expect(rule(css, ".wind")).toMatch(/grid-row: 6;/)
+})
+
+test("the Local Forecast keeps each line whole and a blank line's height", () => {
+  const css = sheet("screens/local-forecast.module.css")
+  expect(rule(css, ".forecast")).toMatch(/white-space: nowrap;/)
+  expect(rule(css, ".forecast p")).toMatch(/min-height: 1lh;/)
+})
+
+test("the Extended Forecast's columns are bordered and shadowed, Lo in its own color", () => {
+  const css = sheet("screens/extended-forecast.module.css")
+  const day = rule(css, ".day")
+  expect(day).toMatch(/border: [^;]*var\(--ws-color-broadcast-day-edge\);/)
+  expect(day).toMatch(/box-shadow: [^;]*var\(--ws-color-broadcast-shadow\);/)
+  expect(rule(css, ".low dt")).toMatch(
+    /color: var\(--ws-color-broadcast-day-low\);/,
+  )
+})
+
+test("the Travel Forecast is banded blue, dark at both ends, its rows 72px apart", () => {
+  const css = sheet("screens/travel-forecast.module.css")
+  const bands = rule(css, ".travel")
+  expect(bands).toMatch(
+    /linear-gradient\( var\(--ws-color-broadcast-travel-edge\) 0% 12\.5%/,
+  )
+  expect(bands).toMatch(
+    /var\(--ws-color-broadcast-travel-edge\) 87\.5% 100% \)/,
+  )
+  expect(bands).toMatch(
+    /var\(--ws-color-broadcast-travel-middle\) 37\.5% 62\.5%/,
+  )
+  expect(css).toMatch(/\.table th, \.table td \{ height: 72px;/)
+})
+
+test("the ads' marquee runs the bar's whole width", () => {
+  expect(rule(sheet("ticker.module.css"), ".window")).toMatch(
+    /margin-inline: calc\(-1 \* \(var\(--ws-inset-3xl\) \+ var\(--ws-inset-md\)\)\);/,
+  )
+})
+
+test("the radar's map is as tall as the screen under its header", () => {
+  expect(rule(sheet("screens/local-radar.module.css"), ".map")).toMatch(
+    /width: 640px; height: 372px;/,
+  )
+})

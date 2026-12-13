@@ -1,8 +1,11 @@
+/* Seven rows at the broadcasts' pitch: the place and six readings on the
+   right, the temperature, sky and wind beside them on the left. */
 .conditions {
   display: grid;
-  grid-template-columns: 2fr 3fr;
-  gap: var(--ws-inline-lg);
+  grid-template-columns: 244px minmax(0, 1fr);
   height: 100%;
+  font-size: var(--ws-font-size-3xl);
+  line-height: var(--ws-line-height-tight);
 }
 
 .conditions p {
@@ -11,26 +14,38 @@
 
 .now {
   display: grid;
-  align-content: start;
-  justify-items: center;
-  gap: var(--ws-stack-sm);
+  grid-template-rows: repeat(7, 42px);
+  place-items: center center;
   text-align: center;
+}
+
+.temperature {
+  align-self: end;
+  font-size: var(--ws-font-size-5xl);
 }
 
 /* The words above already name the sky, so the icon is a picture only. */
 .icon {
-  width: 96px;
-  height: 96px;
+  grid-row: 3 / span 2;
+  width: 80px;
+  height: 80px;
 }
 
-.temperature {
-  font-size: var(--ws-font-size-5xl);
+/* Level with the Pressure reading, the gusts under it. */
+.wind {
+  grid-row: 6;
+}
+
+.gusts {
+  grid-row: 7;
+  align-self: start;
 }
 
 .readings {
   display: grid;
+  grid-template-rows: 42px auto;
   align-content: start;
-  gap: var(--ws-stack-sm);
+  align-items: center;
 }
 
 .place {
@@ -42,14 +57,17 @@
 
 .list {
   display: grid;
-  gap: var(--ws-stack-sm);
+  grid-auto-rows: 42px;
+  align-items: center;
   margin: 0;
+  padding-inline: var(--ws-inset-lg) var(--ws-inset-md);
 }
 
 .row {
   display: flex;
   justify-content: space-between;
   gap: var(--ws-inline-md);
+  white-space: nowrap;
 }
 
 .value {

@@ -17,7 +17,7 @@ const css = readFileSync(
 // jsdom computes no shadows or borders, so the stylesheet itself is checked (#62).
 const rule = (selector: string) =>
   css.match(
-    new RegExp(`^${selector.replace(/[.[\]]/g, "\\$&")} \\{([^}]*)\\}`, "m"),
+    new RegExp(`^${selector.replace(/[.[\]>]/g, "\\$&")} \\{([^}]*)\\}`, "m"),
   )?.[1] ?? ""
 
 test("the panel glows inward from its edges, with no drop shadow or bevel (#62)", () => {
@@ -55,5 +55,27 @@ test("the band starts below a blank strip of sky (#64)", () => {
   expect(header).toMatch(/padding-block-start: var\(--ws-stack-lg\);/)
   expect(header).toMatch(
     /\) 0 var\(--ws-stack-lg\) \/ 100% calc\(100% - var\(--ws-stack-lg\)\) no-repeat;/,
+  )
+})
+
+test("the frame is laid out to the broadcasts' measure, the panel flush to the bar (#66)", () => {
+  expect(flat(".frame")).toMatch(/grid-template-rows: 88px 1fr 83px;/)
+  expect(flat('.frame[data-tone="radar"]')).toMatch(
+    /grid-template-rows: 108px 1fr;/,
+  )
+  expect(rule(".ticker")).not.toMatch(/margin/)
+  expect(flat(".panel")).toMatch(/margin-inline: var\(--ws-inset-3xl\);/)
+  expect(flat(".logo")).toMatch(/width: 104px; height: 82px;/)
+})
+
+test("the radar's header is lavender with a white title, a place's name white too (#66)", () => {
+  expect(flat('.frame[data-tone="radar"] .header')).toMatch(
+    /var\(--ws-color-broadcast-radar-band-start\) [^;]*var\(--ws-color-broadcast-radar-band-end\)/,
+  )
+  expect(flat('.frame[data-tone="radar"] .title')).toMatch(
+    /color: var\(--ws-color-broadcast-text\);/,
+  )
+  expect(flat(".title[data-lead] > :first-child")).toMatch(
+    /color: var\(--ws-color-broadcast-text\);/,
   )
 })

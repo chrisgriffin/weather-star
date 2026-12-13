@@ -15,6 +15,10 @@ export interface BroadcastFrameProps extends HTMLAttributes<HTMLDivElement> {
   ticker?: ReactNode
   /** The content runs edge to edge, with no panel around it: a map. */
   bleed?: boolean
+  /** The title's first line is a place's name, set in white over the second. */
+  lead?: boolean
+  /** "radar" is the radar's own screen: a lavender header and no bar. */
+  tone?: "forecast" | "radar"
   /** The screen's content, on the panel. */
   children: ReactNode
 }
@@ -31,6 +35,8 @@ export function BroadcastFrame({
   clock,
   ticker,
   bleed = false,
+  lead = false,
+  tone = "forecast",
   children,
   className,
   ...rest
@@ -38,19 +44,26 @@ export function BroadcastFrame({
   return (
     <div
       className={[styles.frame, className].filter(Boolean).join(" ")}
+      data-tone={tone}
       {...rest}
     >
       <header className={styles.header}>
         <div className={styles.logo}>{logo}</div>
-        <h1 className={styles.title}>
-          <span>{title}</span> <span>{subtitle}</span>
+        <h1 className={styles.title} data-lead={lead || undefined}>
+          <span>{title}</span>
+          {subtitle && (
+            <>
+              {" "}
+              <span>{subtitle}</span>
+            </>
+          )}
         </h1>
         <div className={styles.clock}>{clock}</div>
       </header>
       <div className={styles.panel} data-bleed={bleed || undefined}>
         {children}
       </div>
-      <div className={styles.ticker}>{ticker}</div>
+      {tone === "forecast" && <div className={styles.ticker}>{ticker}</div>}
     </div>
   )
 }

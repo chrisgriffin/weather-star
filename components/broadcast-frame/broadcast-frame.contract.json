@@ -3,7 +3,7 @@
   "id": "broadcast-frame",
   "title": "BroadcastFrame",
   "status": "published",
-  "_comment": "The fixed 640 by 480 frame every forecast screen shares. Its gradients (the backdrop and the header band, drawn below a blank strip of sky), the panel's inset edge glow and the bar's double top line are things a style binding cannot express, so they live in the stylesheet only and Stylelint holds them to the --ws-* tier.",
+  "_comment": "The fixed 640 by 480 frame every forecast screen shares, laid out to the broadcasts' own measure. Its gradients (the backdrop and the header band, drawn below a blank strip of sky), the logo box's overlap of the band, the panel's inset edge glow, the bar's double top line and its calc-ed inset, the tightened em line heights and the radar tone are things a style binding cannot express, so they live in the stylesheet only and Stylelint holds them to the --ws-* tier.",
   "sources": {
     "code": {
       "path": "components/broadcast-frame/broadcast-frame.tsx",
@@ -35,6 +35,19 @@
       "default": false,
       "required": false,
       "_comment": "The content fills the row edge to edge with no panel around it, as the broadcasts drew their maps."
+    },
+    "lead": {
+      "type": "boolean",
+      "default": false,
+      "required": false,
+      "_comment": "The title's first line is a place's name, set in white over the second, as the broadcasts set a county over Extended Forecast."
+    },
+    "tone": {
+      "type": "enum",
+      "values": ["forecast", "radar"],
+      "default": "forecast",
+      "required": false,
+      "_comment": "radar is the radar's own screen: a lavender header with a white title, and no bar, the content running to the bottom."
     },
     "children": {
       "type": "slot",
@@ -117,10 +130,10 @@
           "token": "font-family.broadcast"
         },
         "fontSize": {
-          "token": "font-size.2xl"
+          "token": "font-size.4xl"
         },
         "lineHeight": {
-          "token": "line-height.tight"
+          "token": "line-height.broadcast"
         }
       }
     },
@@ -133,8 +146,11 @@
           "blockStart": {
             "token": "stack.lg"
           },
-          "inline": {
-            "token": "inset.lg"
+          "inlineStart": {
+            "token": "inset.2xl"
+          },
+          "inlineEnd": {
+            "token": "inset.4xl"
           }
         }
       }
@@ -163,6 +179,9 @@
         },
         "lineHeight": {
           "token": "line-height.tight"
+        },
+        "fontFamily": {
+          "token": "font-family.heading"
         }
       }
     },
@@ -172,13 +191,10 @@
           "token": "color.broadcast.title"
         },
         "fontSize": {
-          "token": "font-size.3xl"
+          "token": "font-size.4xl"
         },
         "fontWeight": {
           "token": "font-weight.regular"
-        },
-        "lineHeight": {
-          "token": "line-height.tight"
         },
         "margin": {
           "all": "raw(0)"
@@ -188,7 +204,12 @@
     "clock": {
       "base": {
         "fontSize": {
-          "token": "font-size.xl"
+          "token": "font-size.2xl"
+        },
+        "padding": {
+          "blockEnd": {
+            "token": "stack.xs"
+          }
         }
       }
     },
@@ -198,13 +219,13 @@
           "token": "color.broadcast.panel"
         },
         "padding": {
-          "all": {
+          "inline": {
             "token": "inset.md"
           }
         },
         "margin": {
           "inline": {
-            "token": "inset.xl"
+            "token": "inset.3xl"
           }
         }
       }
@@ -213,19 +234,6 @@
       "base": {
         "background": {
           "token": "color.broadcast.ticker"
-        },
-        "fontSize": {
-          "token": "font-size.2xl"
-        },
-        "padding": {
-          "inline": {
-            "token": "inset.xl"
-          }
-        },
-        "margin": {
-          "blockStart": {
-            "token": "stack.sm"
-          }
         }
       }
     }

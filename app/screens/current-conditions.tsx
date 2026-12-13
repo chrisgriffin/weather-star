@@ -80,8 +80,10 @@ export function CurrentConditionsPanel({
             aria-hidden="true"
           />
         )}
-        <p>Wind: {wind(c)}</p>
-        {c.windGust !== null && <p>Gusts to {c.windGust}</p>}
+        <p className={styles.wind}>Wind: {wind(c)}</p>
+        {c.windGust !== null && (
+          <p className={styles.gusts}>Gusts to {c.windGust}</p>
+        )}
       </div>
       <div className={styles.readings}>
         <p className={styles.place}>{c.place}</p>

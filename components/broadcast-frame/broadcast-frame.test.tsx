@@ -63,6 +63,39 @@ test("bleed runs the content edge to edge, with no panel around it (#62)", () =>
   expect(panel()).toHaveAttribute("data-bleed")
 })
 
+test("the radar tone drops the bar, and the forecast tone keeps it (#66)", () => {
+  const { rerender } = render(
+    <BroadcastFrame data-testid="frame" title="Local" ticker="Ads">
+      <p>Map</p>
+    </BroadcastFrame>,
+  )
+  expect(screen.getByTestId("frame")).toHaveAttribute("data-tone", "forecast")
+  expect(screen.getByText("Ads")).toHaveClass("ticker")
+  rerender(
+    <BroadcastFrame data-testid="frame" title="Local" ticker="Ads" tone="radar">
+      <p>Map</p>
+    </BroadcastFrame>,
+  )
+  expect(screen.getByTestId("frame")).toHaveAttribute("data-tone", "radar")
+  expect(screen.queryByText("Ads")).toBeNull()
+})
+
+test("lead marks the title's first line as a place's name (#66)", () => {
+  const { rerender } = render(
+    <BroadcastFrame title="Atlanta" subtitle="Extended Forecast">
+      Body
+    </BroadcastFrame>,
+  )
+  const title = () => screen.getByRole("heading", { level: 1 })
+  expect(title()).not.toHaveAttribute("data-lead")
+  rerender(
+    <BroadcastFrame title="Atlanta" subtitle="Extended Forecast" lead>
+      Body
+    </BroadcastFrame>,
+  )
+  expect(title()).toHaveAttribute("data-lead")
+})
+
 test("a one-line title reads as that line alone", () => {
   render(<BroadcastFrame title="Almanac">Body</BroadcastFrame>)
   expect(
@@ -74,9 +107,18 @@ test.each([
   ["a two-line title with a clock and a ticker", "Conditions", true, false],
   ["a one-line title and nothing else", undefined, false, false],
   ["content bled edge to edge", "Radar", true, true],
+  ["the radar tone", "Radar", true, true, "radar"],
+  [
+    "a place's name leading the title",
+    "Forecast",
+    true,
+    false,
+    undefined,
+    true,
+  ],
 ] as const)(
   "%s has no accessibility violations",
-  async (_, subtitle, full, bleed) => {
+  async (_, subtitle, full, bleed, tone?: "radar", lead?: boolean) => {
     const { container } = render(
       <BroadcastFrame
         title="Current"
@@ -85,6 +127,8 @@ test.each([
         clock={full ? "10:32 AM" : undefined}
         ticker={full ? "Conditions at Atlanta, GA" : undefined}
         bleed={bleed}
+        tone={tone}
+        lead={lead}
       >
         Body
       </BroadcastFrame>,

@@ -1,19 +1,79 @@
+/* Edge to edge on banded blue, dark at the top and bottom, with no panel:
+   hard bands, since the broadcasts' graphics could not draw a smooth fade. */
+.travel {
+  box-sizing: border-box;
+  height: 100%;
+  padding-inline: calc(var(--ws-inset-4xl) + var(--ws-inset-md))
+    calc(var(--ws-inset-4xl) + var(--ws-inset-lg));
+  overflow: hidden;
+  background: linear-gradient(
+    var(--ws-color-broadcast-travel-edge) 0% 12.5%,
+    color-mix(
+        in srgb,
+        var(--ws-color-broadcast-travel-middle) 33%,
+        var(--ws-color-broadcast-travel-edge)
+      )
+      12.5% 25%,
+    color-mix(
+        in srgb,
+        var(--ws-color-broadcast-travel-middle) 67%,
+        var(--ws-color-broadcast-travel-edge)
+      )
+      25% 37.5%,
+    var(--ws-color-broadcast-travel-middle) 37.5% 62.5%,
+    color-mix(
+        in srgb,
+        var(--ws-color-broadcast-travel-middle) 67%,
+        var(--ws-color-broadcast-travel-edge)
+      )
+      62.5% 75%,
+    color-mix(
+        in srgb,
+        var(--ws-color-broadcast-travel-middle) 33%,
+        var(--ws-color-broadcast-travel-edge)
+      )
+      75% 87.5%,
+    var(--ws-color-broadcast-travel-edge) 87.5% 100%
+  );
+}
+
+/* The city, its icon, then the low and the high, each number ending under
+   its heading. */
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: var(--ws-font-size-3xl);
+  table-layout: fixed;
+  font-size: var(--ws-font-size-5xl);
+  line-height: var(--ws-line-height-tight);
+}
+
+.sky {
+  width: 80px;
+}
+
+.low {
+  width: 90px;
+}
+
+.high {
+  width: 60px;
 }
 
 .table th,
 .table td {
+  height: 72px;
   padding: 0;
   font-weight: var(--ws-font-weight-regular);
   text-align: end;
+  white-space: nowrap;
 }
 
+/* Small, under the clock. */
 .table thead th {
+  height: 22px;
   color: var(--ws-color-broadcast-title);
   font-size: var(--ws-font-size-xl);
+  text-transform: uppercase;
 }
 
 .city {
@@ -24,10 +84,14 @@
   text-align: start;
 }
 
+.table .picture {
+  text-align: center;
+}
+
 .icon {
   display: inline-block;
-  width: 56px;
-  height: 56px;
+  width: 60px;
+  height: 60px;
   vertical-align: middle;
 }
 

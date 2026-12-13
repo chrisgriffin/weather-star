@@ -5,8 +5,10 @@
   white-space: nowrap;
 }
 
+/* The marquee runs the bar's whole width, past the still text's inset. */
 .window {
   display: block;
+  margin-inline: calc(-1 * (var(--ws-inset-3xl) + var(--ws-inset-md)));
   overflow: hidden;
   white-space: nowrap;
 }

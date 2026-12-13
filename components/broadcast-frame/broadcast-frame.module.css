@@ -36,7 +36,11 @@
   position: relative;
   z-index: 1;
   display: flex;
-  gap: var(--ws-inline-lg);
+
+  /* Narrow enough that "Extended Forecast" fits on one line beside the
+     stretched clock at its widest time, the title starting where the
+     broadcasts' does. */
+  gap: var(--ws-inline-sm);
   align-items: center;
   padding-block-start: var(--ws-stack-lg);
   padding-inline: var(--ws-inset-2xl) var(--ws-inset-4xl);

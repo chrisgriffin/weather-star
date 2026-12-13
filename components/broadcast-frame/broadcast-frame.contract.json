@@ -140,7 +140,7 @@
     "header": {
       "base": {
         "gap": {
-          "token": "inline.lg"
+          "token": "inline.sm"
         },
         "padding": {
           "blockStart": {

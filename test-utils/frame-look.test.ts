@@ -37,6 +37,23 @@ test("a bled panel drops its margin, padding, glow and background (#62)", () => 
   expect(bleed).toMatch(/background: none;/)
 })
 
-test("the bottom bar has no line along its top (#62)", () => {
-  expect(rule(".ticker")).not.toMatch(/\bborder/)
+// Prettier wraps long values, so whitespace runs read as one space.
+const flat = (selector: string) => rule(selector).replace(/\s+/g, " ")
+
+test("the bottom bar's top edge is a black line over a white one (#64)", () => {
+  const ticker = flat(".ticker")
+  expect(ticker).toMatch(
+    /border-block-start: var\(--ws-border-strong\) solid var\(--ws-color-broadcast-ticker-edge\);/,
+  )
+  expect(ticker).toMatch(
+    /box-shadow: inset 0 var\(--ws-border-strong\) 0 var\(--ws-color-broadcast-ticker-highlight\);/,
+  )
+})
+
+test("the band starts below a blank strip of sky (#64)", () => {
+  const header = flat(".header")
+  expect(header).toMatch(/padding-block-start: var\(--ws-stack-lg\);/)
+  expect(header).toMatch(
+    /\) 0 var\(--ws-stack-lg\) \/ 100% calc\(100% - var\(--ws-stack-lg\)\) no-repeat;/,
+  )
 })

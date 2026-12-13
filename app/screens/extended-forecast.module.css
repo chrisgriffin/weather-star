@@ -17,8 +17,13 @@
   grid-template-rows: 44px 88px 76px 28px 1fr;
   place-items: center center;
   min-width: 0;
-  border: var(--ws-border-strong) solid var(--ws-color-broadcast-day-edge);
-  box-shadow: 3px 3px 0 var(--ws-color-broadcast-shadow);
+
+  /* The broadcasts' edge: a light line between a dark outer line and a dark
+     navy inner one, the same on every side. */
+  border: var(--ws-border-heavy) solid var(--ws-color-broadcast-day-edge);
+  box-shadow:
+    inset 0 0 0 var(--ws-border-strong) var(--ws-color-broadcast-day-edge-inner),
+    0 0 0 var(--ws-border-strong) var(--ws-color-broadcast-day-edge-outer);
 
   /* Light to deep blue in eight hard bands, not a smooth fade: the
      broadcasts' 8-bit graphics could not draw a smooth one. */

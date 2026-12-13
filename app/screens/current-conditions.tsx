@@ -39,6 +39,15 @@ const sky = ({ description, sky }: CurrentConditions) =>
   description ??
   (sky ? CONDITION_LABELS[sky.condition][sky.night ? 1 : 0] : MISSING)
 
+/**
+ * The left column is 244px across: 19 characters of its 30px text, 24 of
+ * 24px. The sky's words take one line of their 42px row, set smaller when
+ * they run past 19, and end in an ellipsis past 24 rather than spill.
+ */
+const SKY_COLUMNS = 19
+const skySize = (words: string) =>
+  words.length > SKY_COLUMNS ? "small" : undefined
+
 const humidity = (percent: number | null) =>
   percent === null ? MISSING : `${percent}%`
 
@@ -71,7 +80,9 @@ export function CurrentConditionsPanel({
     <div className={styles.conditions}>
       <div className={styles.now}>
         <p className={styles.temperature}>{degrees(c.temperature)}</p>
-        <p>{sky(c)}</p>
+        <p className={styles.sky} data-size={skySize(sky(c))}>
+          {sky(c)}
+        </p>
         {c.sky && (
           <ConditionIcon
             className={styles.icon}

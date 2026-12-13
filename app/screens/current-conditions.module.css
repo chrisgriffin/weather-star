@@ -24,6 +24,18 @@
   font-size: var(--ws-font-size-5xl);
 }
 
+/* One line, so a long sky never spills into the rows above and below. */
+.sky {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sky[data-size="small"] {
+  font-size: var(--ws-font-size-2xl);
+}
+
 /* The words above already name the sky, so the icon is a picture only. */
 .icon {
   grid-row: 3 / span 2;

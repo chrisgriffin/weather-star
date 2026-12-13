@@ -44,6 +44,26 @@ test("the Extended Forecast's columns are bordered and shadowed, Lo in its own c
   )
 })
 
+test("the Extended Forecast pins each part to its row, so a day with no icon keeps its words level (#66)", () => {
+  const css = sheet("screens/extended-forecast.module.css")
+  expect(rule(css, ".day")).toMatch(
+    /grid-template-rows: 44px 88px 76px 28px 1fr;/,
+  )
+  expect(rule(css, ".name")).toMatch(/grid-row: 1;/)
+  expect(rule(css, ".icon")).toMatch(/grid-row: 2;/)
+  expect(rule(css, ".words")).toMatch(/grid-row: 3;/)
+})
+
+test("Current Conditions keeps the sky to one line of its 42px row", () => {
+  const css = sheet("screens/current-conditions.module.css")
+  const sky = rule(css, ".sky")
+  expect(sky).toMatch(/white-space: nowrap;/)
+  expect(sky).toMatch(/text-overflow: ellipsis;/)
+  expect(rule(css, '.sky[data-size="small"]')).toMatch(
+    /font-size: var\(--ws-font-size-2xl\);/,
+  )
+})
+
 test("the Travel Forecast is banded blue, dark at both ends, its rows 72px apart", () => {
   const css = sheet("screens/travel-forecast.module.css")
   const bands = rule(css, ".travel")

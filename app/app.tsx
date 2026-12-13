@@ -14,7 +14,7 @@ import { Status } from "./screens/status"
 import { TitleCard } from "./screens/title-card"
 import { TravelForecastPanel } from "./screens/travel-forecast"
 import { Stage } from "./stage"
-import { conditionLines, Ticker } from "./ticker"
+import { conditionLines, Ticker, useTickerState } from "./ticker"
 import { extendedDays, loadForecast, loadTravel } from "./weather/forecast"
 import { browserStorage, DEFAULT_LOCATION } from "./weather/location"
 import { type CurrentConditions, loadCurrentConditions } from "./weather/nws"
@@ -81,6 +81,8 @@ function Rotation({
   conditions: CurrentConditions | null
 }) {
   const page = pages[useCycle(pages.length)]
+  // Held here, not in the bar, which the radar's screen unmounts.
+  const ticker = useTickerState()
   return (
     <BroadcastFrame
       logo={LOGO}
@@ -100,6 +102,7 @@ function Rotation({
         <Ticker
           mode={page.bar ?? "ads"}
           lines={conditions ? conditionLines(conditions) : []}
+          state={ticker}
         />
       }
     >

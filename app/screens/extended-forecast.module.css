@@ -69,16 +69,21 @@
   margin: 0;
 }
 
+/* Each in its own row, so a day with no icon keeps its words level with
+   the other days'. */
 .name {
+  grid-row: 1;
   color: var(--ws-color-broadcast-title);
 }
 
 .icon {
+  grid-row: 2;
   width: 84px;
   height: 84px;
 }
 
 .words {
+  grid-row: 3;
   align-self: start;
   max-width: 100%;
   max-height: 100%;
@@ -89,6 +94,12 @@
 /* Words too long for two large lines. */
 .words[data-size="small"] {
   font-size: var(--ws-font-size-2xl);
+  line-height: var(--ws-line-height-tight);
+}
+
+/* Words too long for three small lines: four lines at 18px. */
+.words[data-size="smaller"] {
+  font-size: var(--ws-font-size-lg);
   line-height: var(--ws-line-height-tight);
 }
 

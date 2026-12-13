@@ -69,3 +69,21 @@ test("words that fit two lines of ten are set large, longer ones small so none a
     "small",
   )
 })
+
+test("words too long for three small lines are set smaller still, whole (#66)", () => {
+  const long = "Chance Showers And Thunderstorms then Mostly Sunny"
+  const longest =
+    "Slight Chance Rain Showers then Chance Showers And Thunderstorms"
+  render(
+    <ExtendedForecastPanel
+      days={[
+        { ...days[0], shortForecast: long },
+        { ...days[1], shortForecast: longest },
+        { ...days[2], shortForecast: "Mostly Sunny" },
+      ]}
+    />,
+  )
+  expect(screen.getByText(long)).toHaveAttribute("data-size", "smaller")
+  expect(screen.getByText(longest)).toHaveAttribute("data-size", "smaller")
+  expect(screen.getByText("Mostly Sunny")).not.toHaveAttribute("data-size")
+})

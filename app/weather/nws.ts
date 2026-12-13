@@ -303,22 +303,32 @@ export async function loadCurrentConditions(
   // A station can be offline, or post a reading with no temperature; the
   // next nearest usually has one (#44, #74). If none does, the nearest
   // reading that answered stands.
+  // Every withTrend is awaited inside a try, so a reading that throws there
+  // falls through to the next too.
   let failure: unknown
-  let first: [Station, ObservationResponse["properties"]] | undefined
+  const withoutTemperature: [Station, ObservationResponse["properties"]][] = []
   for (const { properties: station } of nearest) {
     try {
       const { properties: o } = await getJson<ObservationResponse>(
         `${API}/stations/${station.stationIdentifier}/observations/latest`,
         fetchImpl,
       )
-      if (toFahrenheit(o.temperature) !== null)
-        return withTrend(point, station, o, fetchImpl)
-      first ??= [station, o]
+      if (toFahrenheit(o.temperature) === null) {
+        withoutTemperature.push([station, o])
+        continue
+      }
+      return await withTrend(point, station, o, fetchImpl)
     } catch (error) {
       failure = error
     }
   }
-  if (first) return withTrend(point, ...first, fetchImpl)
+  for (const [station, o] of withoutTemperature) {
+    try {
+      return await withTrend(point, station, o, fetchImpl)
+    } catch (error) {
+      failure = error
+    }
+  }
   throw failure
 }
 

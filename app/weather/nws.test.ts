@@ -148,6 +148,70 @@ describe("loadCurrentConditions", () => {
     expect(result.temperature).toBeNull()
   })
 
+  test.each([
+    ["has a temperature", 20],
+    ["has no temperature", null],
+  ])(
+    "a nearest station whose reading throws while building it falls through to the next (%s)",
+    async (_, celsius) => {
+      const two = {
+        features: [
+          { properties: { stationIdentifier: "KBAD", name: "Bad timestamp" } },
+          ...stationsResponse.features,
+        ],
+      }
+      const badTimestamp = {
+        properties: {
+          ...observationResponse.properties,
+          timestamp: "garbage",
+          temperature: { unitCode: "wmoUnit:degC", value: celsius },
+        },
+      }
+      const base = fakeNwsFetch({ stations: new Response(JSON.stringify(two)) })
+      const fetchImpl: typeof fetch = (input, init) =>
+        String(input).includes("/KBAD/observations/latest")
+          ? Promise.resolve(new Response(JSON.stringify(badTimestamp)))
+          : base(input, init)
+      const result = await loadCurrentConditions(atlanta, fetchImpl)
+      expect(result.station).toBe(stationsResponse.features[0].properties.name)
+    },
+  )
+
+  test("when no station has a temperature and the nearest's reading throws, the next one's stands", async () => {
+    const two = {
+      features: [
+        { properties: { stationIdentifier: "KBAD", name: "Bad timestamp" } },
+        { properties: { stationIdentifier: "KNIL", name: "None either" } },
+      ],
+    }
+    const noTemperature = (timestamp: string) => ({
+      properties: {
+        ...observationResponse.properties,
+        timestamp,
+        temperature: { unitCode: "wmoUnit:degC", value: null },
+      },
+    })
+    const base = fakeNwsFetch({ stations: new Response(JSON.stringify(two)) })
+    const fetchImpl: typeof fetch = (input, init) => {
+      const url = String(input)
+      if (url.includes("/KBAD/observations/latest"))
+        return Promise.resolve(
+          new Response(JSON.stringify(noTemperature("garbage"))),
+        )
+      if (url.includes("/observations/latest"))
+        return Promise.resolve(
+          new Response(
+            JSON.stringify(
+              noTemperature(observationResponse.properties.timestamp),
+            ),
+          ),
+        )
+      return base(input, init)
+    }
+    const result = await loadCurrentConditions(atlanta, fetchImpl)
+    expect(result.station).toBe("None either")
+  })
+
   test("the heat index wins over the wind chill, and the station names an unknown place", async () => {
     const hot = {
       properties: {

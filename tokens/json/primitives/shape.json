@@ -64,6 +64,13 @@
         "value": 2,
         "unit": "px"
       }
+    },
+    "3": {
+      "$type": "dimension",
+      "$value": {
+        "value": 3,
+        "unit": "px"
+      }
     }
   }
 }

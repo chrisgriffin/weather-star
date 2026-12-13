@@ -102,6 +102,52 @@ describe("loadCurrentConditions", () => {
     expect(result.station).toBe(stationsResponse.features[0].properties.name)
   })
 
+  test("a nearest station with no temperature falls through to the next that has one (#74)", async () => {
+    const two = {
+      features: [
+        { properties: { stationIdentifier: "KNUL", name: "No temperature" } },
+        ...stationsResponse.features,
+      ],
+    }
+    const noTemperature = {
+      properties: {
+        ...observationResponse.properties,
+        temperature: { unitCode: "wmoUnit:degC", value: null },
+      },
+    }
+    const base = fakeNwsFetch({ stations: new Response(JSON.stringify(two)) })
+    const fetchImpl: typeof fetch = (input, init) =>
+      String(input).includes("/KNUL/observations/latest")
+        ? Promise.resolve(new Response(JSON.stringify(noTemperature)))
+        : base(input, init)
+    const result = await loadCurrentConditions(atlanta, fetchImpl)
+    expect(result.station).toBe(stationsResponse.features[0].properties.name)
+    expect(result.temperature).not.toBeNull()
+  })
+
+  test("when no station tried has a temperature, the nearest's reading stands (#74)", async () => {
+    const two = {
+      features: [
+        { properties: { stationIdentifier: "KNUL", name: "No temperature" } },
+        { properties: { stationIdentifier: "KNIL", name: "None either" } },
+      ],
+    }
+    const noTemperature = {
+      properties: {
+        ...observationResponse.properties,
+        temperature: { unitCode: "wmoUnit:degC", value: null },
+      },
+    }
+    const base = fakeNwsFetch({ stations: new Response(JSON.stringify(two)) })
+    const fetchImpl: typeof fetch = (input, init) =>
+      String(input).includes("/observations/latest")
+        ? Promise.resolve(new Response(JSON.stringify(noTemperature)))
+        : base(input, init)
+    const result = await loadCurrentConditions(atlanta, fetchImpl)
+    expect(result.station).toBe("No temperature")
+    expect(result.temperature).toBeNull()
+  })
+
   test("the heat index wins over the wind chill, and the station names an unknown place", async () => {
     const hot = {
       properties: {

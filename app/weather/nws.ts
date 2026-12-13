@@ -300,30 +300,43 @@ export async function loadCurrentConditions(
   const nearest = stations.features.slice(0, STATIONS_TRIED)
   if (!nearest.length)
     throw new NwsError("No observation station near this point")
-  // A station can be offline; the next nearest usually is not.
+  // A station can be offline, or post a reading with no temperature; the
+  // next nearest usually has one (#44, #74). If none does, the nearest
+  // reading that answered stands.
   let failure: unknown
+  let first: [Station, ObservationResponse["properties"]] | undefined
   for (const { properties: station } of nearest) {
     try {
       const { properties: o } = await getJson<ObservationResponse>(
         `${API}/stations/${station.stationIdentifier}/observations/latest`,
         fetchImpl,
       )
-      const trend = await pressureTrendOf(
-        station.stationIdentifier,
-        o,
-        fetchImpl,
-      )
-      return { ...toConditions(point, station, o), pressureTrend: trend }
+      if (toFahrenheit(o.temperature) !== null)
+        return withTrend(point, station, o, fetchImpl)
+      first ??= [station, o]
     } catch (error) {
       failure = error
     }
   }
+  if (first) return withTrend(point, ...first, fetchImpl)
   throw failure
+}
+
+type Station = StationsResponse["features"][number]["properties"]
+
+async function withTrend(
+  point: PointResponse,
+  station: Station,
+  o: ObservationResponse["properties"],
+  fetchImpl: Fetch,
+): Promise<CurrentConditions> {
+  const trend = await pressureTrendOf(station.stationIdentifier, o, fetchImpl)
+  return { ...toConditions(point, station, o), pressureTrend: trend }
 }
 
 function toConditions(
   point: PointResponse,
-  station: StationsResponse["features"][number]["properties"],
+  station: Station,
   o: ObservationResponse["properties"],
 ): Omit<CurrentConditions, "pressureTrend"> {
   const timeZone = point.properties.timeZone ?? null

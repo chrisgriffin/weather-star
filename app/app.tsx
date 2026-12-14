@@ -15,6 +15,7 @@ import { LocalRadarPanel, RadarLegend } from "./screens/local-radar"
 import { Status } from "./screens/status"
 import { TitleCard } from "./screens/title-card"
 import { TravelForecastPanel } from "./screens/travel-forecast"
+import { ScreenGuard } from "./screen-guard"
 import { Stage } from "./stage"
 import { conditionLines, Ticker, useTickerState } from "./ticker"
 import { extendedDays, loadForecast, loadTravel } from "./weather/forecast"
@@ -242,7 +243,14 @@ export function App({
         {intro ? (
           <TitleCard logo={LOGO} status="Getting the weather…" />
         ) : (
-          <Rotation pages={pages} conditions={conditions} dev={dev} />
+          <ScreenGuard
+            fallback={
+              <TitleCard logo={LOGO} status="Weather unavailable" showStatus />
+            }
+            resetKeys={[place.location, current, forecast, travel, radarCities]}
+          >
+            <Rotation pages={pages} conditions={conditions} dev={dev} />
+          </ScreenGuard>
         )}
       </Stage>
       <aside aria-label="Location">

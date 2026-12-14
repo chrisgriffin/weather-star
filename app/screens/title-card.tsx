@@ -6,14 +6,18 @@ import styles from "./title-card.module.css"
  * The card the broadcasts opened their local segment on, drawn as original
  * artwork: a cloudy sky over a ridge and water, a warm arc and a cool arc,
  * the logo, and the title in a silver serif. The app shows it while the first
- * conditions load; `status` tells a screen reader what is loading.
+ * conditions load, where `status` tells a screen reader what is loading, and
+ * in place of a screen that failed, where `showStatus` puts it on the card
+ * too, so a sighted viewer does not read it as still loading (#88).
  */
 export function TitleCard({
   logo,
   status,
+  showStatus = false,
 }: {
   logo: ReactNode
   status: string
+  showStatus?: boolean
 }) {
   return (
     <section className={styles.card} aria-labelledby="title-card-heading">
@@ -62,7 +66,7 @@ export function TitleCard({
       <h1 id="title-card-heading" className={styles.title}>
         <span>Local</span> <span>Forecast</span>
       </h1>
-      <p className={styles.hidden} role="status">
+      <p className={showStatus ? styles.status : styles.hidden} role="status">
         {status}
       </p>
     </section>

@@ -114,9 +114,10 @@ test("in metric, every reading is converted (#94)", () => {
   render(
     <CurrentConditionsPanel state={ready({ windGust: 18 })} units="metric" />,
   )
-  // 54°F, 9 mph and 18 mph gusts.
+  // The station's own 12.2°C and 14.8 km/h, never re-converted from a
+  // rounded 54°F and 9 mph (which would read 14); 18 mph gusts.
   expect(screen.getByText("12°")).toHaveClass("temperature")
-  expect(screen.getByText("Wind: WNW 14")).toBeInTheDocument()
+  expect(screen.getByText("Wind: WNW 15")).toBeInTheDocument()
   expect(screen.getByText("Gusts to 29")).toBeInTheDocument()
   expect(reading("Dewpoint")).toBe("1°")
   expect(reading("Ceiling")).toBe("2,440 m")

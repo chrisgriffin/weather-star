@@ -2,6 +2,9 @@
  * Unit conversions for the National Weather Service's observations, which
  * arrive in SI units tagged with a WMO unit code. Every function passes a
  * missing value (`null`) through, since a station often omits a reading.
+ * They convert exactly and never round: the screens round once, in the
+ * viewer's units (`display.ts`), so a metric value is never converted from a
+ * US value already rounded (#94).
  */
 
 /** A value as api.weather.gov reports it: `{ unitCode: "wmoUnit:degC", value: 21.1 }`. */
@@ -37,13 +40,13 @@ const present = (
 ): q is Quantity & { value: number } =>
   typeof q?.value === "number" && Number.isFinite(q.value)
 
-/** Degrees Fahrenheit, rounded to a whole degree. */
+/** Degrees Fahrenheit. */
 export function toFahrenheit(q: Quantity | null | undefined): number | null {
   if (!present(q)) return null
-  return Math.round(unit(q) === "degF" ? q.value : (q.value * 9) / 5 + 32)
+  return unit(q) === "degF" ? q.value : (q.value * 9) / 5 + 32
 }
 
-/** Miles per hour, rounded to a whole mile. */
+/** Miles per hour. */
 export function toMph(q: Quantity | null | undefined): number | null {
   if (!present(q)) return null
   const perUnit: Record<string, number> = {
@@ -52,28 +55,27 @@ export function toMph(q: Quantity | null | undefined): number | null {
     "mi_h-1": 1,
     kt: 1.150779,
   }
-  return Math.round(q.value * (perUnit[unit(q) ?? "km_h-1"] ?? 0.621371))
+  return q.value * (perUnit[unit(q) ?? "km_h-1"] ?? 0.621371)
 }
 
-/** Inches of mercury, to two decimals. */
+/** Inches of mercury. */
 export function toInchesOfMercury(
   q: Quantity | null | undefined,
 ): number | null {
   if (!present(q)) return null
-  return Math.round((q.value / 3386.389) * 100) / 100
+  return q.value / 3386.389
 }
 
-/** Statute miles, rounded to a whole mile (a quarter mile below one). */
+/** Statute miles. */
 export function toMiles(q: Quantity | null | undefined): number | null {
   if (!present(q)) return null
-  const miles = q.value / 1609.344
-  return miles < 1 ? Math.round(miles * 4) / 4 : Math.round(miles)
+  return q.value / 1609.344
 }
 
-/** Feet, rounded to the nearest hundred, as a ceiling is reported. */
+/** Feet. */
 export function toFeet(q: Quantity | null | undefined): number | null {
   if (!present(q)) return null
-  return Math.round(q.value / 0.3048 / 100) * 100
+  return q.value / 0.3048
 }
 
 /** A whole-number percentage. */

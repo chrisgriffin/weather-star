@@ -329,7 +329,8 @@ test("in metric, the bar's lines read °C, hPa, KM/H, km and m (#94)", () => {
     "Temp: 12°C   Wind Chill: 11°C",
     "Humidity: 46%   Dewpoint: 1°C",
     "Barometric Pressure: 1019 F",
-    "Wind: WNW 14 KM/H",
+    // The station's 14.8 km/h, not 9 mph converted back to 14 (#94).
+    "Wind: WNW 15 KM/H",
     "Visib: 16 km   Ceiling: 2,440 m",
   ])
 })

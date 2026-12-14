@@ -76,9 +76,9 @@ interface AlertsResponse {
   features: { properties: { event?: string } }[]
 }
 
-/** °F whatever unit the period was given in. */
+/** °F whatever unit the period was given in, unrounded: the screens round (#94). */
 const fahrenheit = (value: number, unit = "F") =>
-  unit === "C" ? Math.round((value * 9) / 5 + 32) : value
+  unit === "C" ? (value * 9) / 5 + 32 : value
 
 async function periodsAt(
   location: Location,
@@ -126,7 +126,8 @@ async function alertsAt(
 
 /**
  * The point's forecast periods and its active alerts. With `metric`, the
- * periods' words are the service's metric ones; their temperatures stay °F.
+ * periods' words are the service's metric ones; their temperatures stay °F,
+ * converted from the service's °C without rounding.
  */
 export async function loadForecast(
   location: Location,

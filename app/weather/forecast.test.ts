@@ -47,6 +47,30 @@ describe("loadForecast (#47)", () => {
     ])
   })
 
+  test("a period in °C keeps its exact °F, so metric shows the service's own degree (#94)", async () => {
+    const si = {
+      properties: {
+        periods: [
+          {
+            name: "Tonight",
+            startTime: "2026-12-12T18:00:00-05:00",
+            isDaytime: false,
+            temperature: 0.3,
+            temperatureUnit: "C",
+            shortForecast: "Clear",
+            detailedForecast: "Clear.",
+          },
+        ],
+      },
+    }
+    const forecast = await loadForecast(
+      atlanta,
+      fakeNwsFetch({ forecast: new Response(JSON.stringify(si)) }),
+      "metric",
+    )
+    expect(forecast.periods[0].temperature).toBeCloseTo(32.54, 10)
+  })
+
   test("names each active alert once", async () => {
     const forecast = await loadForecast(atlanta, fakeNwsFetch())
     expect(forecast.alerts).toEqual(["Wind Chill Advisory"])

@@ -16,7 +16,7 @@ const degrees = (value: number | null, units: Units) =>
 
 function wind({ windDirection, windSpeed }: CurrentConditions, units: Units) {
   if (windSpeed === null) return MISSING
-  if (windSpeed === 0) return "Calm"
+  if (display.speed(windSpeed, units) === 0) return "Calm"
   return [windDirection, display.speed(windSpeed, units)]
     .filter(v => v !== null)
     .join(" ")

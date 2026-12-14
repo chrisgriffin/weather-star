@@ -313,10 +313,11 @@ describe("loadCurrentConditions", () => {
         observation: new Response(JSON.stringify(decodedWithGaps)),
       }),
     )
+    // T01170089: 11.7°C and 8.9°C, exact; OVC007 is 700 feet.
     expect(result).toMatchObject({
-      temperature: 53,
-      dewpoint: 48,
-      ceiling: 700,
+      temperature: (11.7 * 9) / 5 + 32,
+      dewpoint: (8.9 * 9) / 5 + 32,
+      ceiling: expect.closeTo(700, 6) as number,
       sky: { condition: "cloudy" },
     })
   })

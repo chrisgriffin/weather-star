@@ -99,7 +99,7 @@ export function conditionLines(
     )
   if (c.windSpeed !== null)
     lines.push(
-      c.windSpeed === 0
+      display.speed(c.windSpeed, units) === 0
         ? "Wind: Calm"
         : `Wind: ${[c.windDirection, `${display.speed(c.windSpeed, units)} ${display.speedUnit(units)}`].filter(Boolean).join(" ")}` +
             (c.windGust !== null

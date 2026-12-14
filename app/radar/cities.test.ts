@@ -1,6 +1,10 @@
 import { expect, test, vi } from "vitest"
 
-import { fakeNwsFetch, observationResponse } from "../weather/fixtures"
+import {
+  currentConditions,
+  fakeNwsFetch,
+  observationResponse,
+} from "../weather/fixtures"
 import {
   citiesOnMap,
   crowds,
@@ -88,7 +92,7 @@ test("reads each city's latest observation (#60)", async () => {
     {
       name: "Atlanta",
       location: { latitude: 33.749, longitude: -84.388 },
-      temperature: 54,
+      temperature: currentConditions.temperature,
       sky: { condition: "partly-cloudy", night: false },
     },
   ])

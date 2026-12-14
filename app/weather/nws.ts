@@ -34,7 +34,7 @@ const TREND_WINDOW_HOURS = 1
 /** A change of this many hundredths of an inHg or less is steady. */
 const TREND_THRESHOLD_HUNDREDTHS = 2
 
-/** What the Current Conditions screen shows, in US units. */
+/** What the Current Conditions screen shows, in US units, unrounded (#94). */
 export interface CurrentConditions {
   /** The forecast point's nearest place, "Atlanta, GA". */
   place: string
@@ -262,8 +262,8 @@ async function pressureTrendOf(
     if (!(at >= startMs && at <= endMs)) return null
     const then = toInchesOfMercury(older?.barometricPressure)
     if (then === null) return null
-    // Both are rounded to hundredths; compare whole hundredths, not floats.
-    const change = Math.round((now - then) * 100)
+    // Compare whole hundredths, as each is shown, not floats.
+    const change = Math.round(now * 100) - Math.round(then * 100)
     if (change > TREND_THRESHOLD_HUNDREDTHS) return "rising"
     if (change < -TREND_THRESHOLD_HUNDREDTHS) return "falling"
     return "steady"

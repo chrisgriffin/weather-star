@@ -7,7 +7,7 @@ same PR.
 
 ## What it is
 
-weather-star is a browser weather app in the style of 1990s local cable forecasts, built on its own design system. The app opens on a "Local Forecast" title card while the first conditions load, then cycles five screens from live National Weather Service data (Current Conditions, Local Forecast, Extended Forecast, Local Radar and Travel Forecast) in the broadcast frame they share. The design system under it is a token source, a handful of example components with contracts, a Storybook, and the hooks and rulebook that let an agent build the next component and get told, before it finishes, when its code, its stylesheet and its contract disagree.
+VaporSTAR 101010 (the repo `weather-star`) is a browser weather app in the style of 1990s local cable forecasts, built on its own design system. The app opens on a "Local Forecast" title card while the first conditions load, then cycles five screens from live National Weather Service data (Current Conditions, Local Forecast, Extended Forecast, Local Radar and Travel Forecast) in the broadcast frame they share. The design system under it is a token source, a handful of example components with contracts, a Storybook, and the hooks and rulebook that let an agent build the next component and get told, before it finishes, when its code, its stylesheet and its contract disagree.
 
 The design system is shaped the way it is because a design system maintained by agents fails in one particular way: the code quietly stops matching the design. Its answer is the one the [design-delta](https://github.com/chrisgriffin/design-delta) engine takes: a per-component **contract** is the fixed point, and every check compares one side against it.
 

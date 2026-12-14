@@ -2,6 +2,8 @@ import {
   CONDITION_LABELS,
   ConditionIcon,
 } from "../../components/condition-icon"
+import type { Units } from "../settings"
+import * as display from "../weather/display"
 import type { CurrentConditions } from "../weather/nws"
 import type { LoadState } from "../weather/use-load"
 import styles from "./current-conditions.module.css"
@@ -9,30 +11,35 @@ import { Status } from "./status"
 
 const MISSING = "N/A"
 
-const degrees = (value: number | null) =>
-  value === null ? MISSING : `${value}°`
+const degrees = (value: number | null, units: Units) =>
+  value === null ? MISSING : `${display.temperature(value, units)}°`
 
-function wind({ windDirection, windSpeed }: CurrentConditions) {
+function wind({ windDirection, windSpeed }: CurrentConditions, units: Units) {
   if (windSpeed === null) return MISSING
-  if (windSpeed === 0) return "Calm"
-  return [windDirection, windSpeed].filter(v => v !== null).join(" ")
+  if (display.speed(windSpeed, units) === 0) return "Calm"
+  return [windDirection, display.speed(windSpeed, units)]
+    .filter(v => v !== null)
+    .join(" ")
 }
 
-const ceiling = (feet: CurrentConditions["ceiling"]) => {
+const ceiling = (feet: CurrentConditions["ceiling"], units: Units) => {
   if (feet === null) return MISSING
   if (feet === "unlimited") return "Unlimited"
-  return `${feet.toLocaleString("en-US")} ft.`
+  return display.height(feet, units)
 }
 
-const visibility = (miles: number | null) =>
-  miles === null ? MISSING : `${miles} mi.`
+const visibility = (miles: number | null, units: Units) =>
+  miles === null ? MISSING : display.distance(miles, units)
 
 const TREND_ARROWS = { rising: "↑", falling: "↓", steady: "" }
 
-const pressure = ({ pressure, pressureTrend }: CurrentConditions) =>
+const pressure = (
+  { pressure, pressureTrend }: CurrentConditions,
+  units: Units,
+) =>
   pressure === null
     ? MISSING
-    : `${pressure.toFixed(2)}${pressureTrend ? TREND_ARROWS[pressureTrend] : ""}`
+    : `${display.pressure(pressure, units)}${pressureTrend ? TREND_ARROWS[pressureTrend] : ""}`
 
 /** The station's own words for the sky, else the icon's. */
 const sky = ({ description, sky }: CurrentConditions) =>
@@ -54,8 +61,10 @@ const humidity = (percent: number | null) =>
 /** The Current Conditions screen's content, for the broadcast frame's panel. */
 export function CurrentConditionsPanel({
   state,
+  units = "imperial",
 }: {
   state: LoadState<CurrentConditions>
+  units?: Units
 }) {
   if (state.status !== "ready")
     return (
@@ -69,17 +78,18 @@ export function CurrentConditionsPanel({
   const c = state.data
   const rows: [string, string][] = [
     ["Humidity", humidity(c.humidity)],
-    ["Dewpoint", degrees(c.dewpoint)],
-    ["Ceiling", ceiling(c.ceiling)],
-    ["Visibility", visibility(c.visibility)],
-    ["Pressure", pressure(c)],
+    ["Dewpoint", degrees(c.dewpoint, units)],
+    ["Ceiling", ceiling(c.ceiling, units)],
+    ["Visibility", visibility(c.visibility, units)],
+    ["Pressure", pressure(c, units)],
   ]
-  if (c.feelsLike) rows.push([c.feelsLike.label, degrees(c.feelsLike.value)])
+  if (c.feelsLike)
+    rows.push([c.feelsLike.label, degrees(c.feelsLike.value, units)])
 
   return (
     <div className={styles.conditions}>
       <div className={styles.now}>
-        <p className={styles.temperature}>{degrees(c.temperature)}</p>
+        <p className={styles.temperature}>{degrees(c.temperature, units)}</p>
         <p className={styles.sky} data-size={skySize(sky(c))}>
           {sky(c)}
         </p>
@@ -91,9 +101,11 @@ export function CurrentConditionsPanel({
             aria-hidden="true"
           />
         )}
-        <p className={styles.wind}>Wind: {wind(c)}</p>
+        <p className={styles.wind}>Wind: {wind(c, units)}</p>
         {c.windGust !== null && (
-          <p className={styles.gusts}>Gusts to {c.windGust}</p>
+          <p className={styles.gusts}>
+            Gusts to {display.speed(c.windGust, units)}
+          </p>
         )}
       </div>
       <div className={styles.readings}>

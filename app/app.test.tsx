@@ -146,7 +146,7 @@ test("a screen that throws leaves the title card saying the weather is unavailab
   })
   expect(screen.getByRole("status")).not.toHaveClass("hidden")
   expect(
-    screen.getByRole("complementary", { name: "Location" }),
+    screen.getByRole("complementary", { name: "Settings" }),
   ).toBeInTheDocument()
 })
 
@@ -175,7 +175,7 @@ test("a place chosen in the picker loads there and is kept for the next visit (#
     ),
   )
   render(<App introMs={0} />)
-  await user.click(screen.getByRole("button", { name: "Change location" }))
+  await user.click(screen.getByRole("button", { name: "Settings" }))
   await user.type(screen.getByLabelText("City or ZIP"), "Portland{Enter}")
   await user.click(
     await screen.findByRole("button", { name: "Portland, Oregon" }),
@@ -256,7 +256,7 @@ test("a new place puts the title card up while it loads (#50)", async () => {
   )
   render(<App introMs={0} />)
   await screen.findByText("54°")
-  await user.click(screen.getByRole("button", { name: "Change location" }))
+  await user.click(screen.getByRole("button", { name: "Settings" }))
   await user.type(screen.getByLabelText("City or ZIP"), "Portland{Enter}")
   await user.click(
     await screen.findByRole("button", { name: "Portland, Oregon" }),
@@ -265,4 +265,74 @@ test("a new place puts the title card up while it loads (#50)", async () => {
   expect(screen.getByRole("status")).toHaveTextContent("Getting the weather…")
   release()
   await vi.waitFor(() => expect(heading()).toBe("Current Conditions"))
+})
+
+test("Settings switches every screen to metric and the clock to 24 hours, and keeps both (#94)", async () => {
+  const { userEvent } = await import("@testing-library/user-event")
+  const user = userEvent.setup()
+  const { unmount } = render(<App introMs={0} />)
+  expect(await screen.findByText("54°")).toBeInTheDocument()
+  expect(document.querySelector("time")).toHaveTextContent(/[AP]M/)
+
+  await user.click(screen.getByRole("button", { name: "Settings" }))
+  await user.click(screen.getByRole("radio", { name: "Metric (°C, km/h)" }))
+  await user.click(screen.getByRole("radio", { name: "24-hour" }))
+  // 54°F is 12°C.
+  expect(await screen.findByText("12°")).toBeInTheDocument()
+  expect(screen.queryByText("54°")).toBeNull()
+  expect(document.querySelector("time")).not.toHaveTextContent(/[AP]M/)
+  await vi.waitFor(() =>
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringMatching(/\/forecast\?units=si$/),
+      expect.anything(),
+    ),
+  )
+
+  unmount()
+  render(<App introMs={0} />)
+  expect(await screen.findByText("12°")).toBeInTheDocument()
+  expect(document.querySelector("time")).not.toHaveTextContent(/[AP]M/)
+})
+
+test("switching units keeps the page on screen and the forecast, even when the metric forecast fails (#94)", async () => {
+  const { userEvent } = await import("@testing-library/user-event")
+  const user = userEvent.setup()
+  const nws = fakeNwsFetch({})
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((input: RequestInfo | URL, init?: RequestInit) =>
+      String(input).endsWith("?units=si")
+        ? Promise.resolve(new Response("down", { status: 503 }))
+        : nws(input, init),
+    ),
+  )
+  render(<App introMs={0} />)
+  await screen.findByText("54°")
+  const step = () =>
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" }))
+    })
+  // On the last Travel Forecast page, the end of the cycle.
+  await vi.waitFor(() => {
+    step()
+    expect(heading()).toMatch(/^Travel Forecast For /)
+  })
+
+  await user.click(screen.getByRole("button", { name: "Settings" }))
+  await user.click(screen.getByRole("radio", { name: "Metric (°C, km/h)" }))
+  await vi.waitFor(() =>
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringMatching(/\/forecast\?units=si$/),
+      expect.anything(),
+    ),
+  )
+  await act(() => new Promise(resolve => setTimeout(resolve, 20)))
+  // The imperial forecast stands in: the page holds, and Local Forecast
+  // still has its words, never "loading" or "unavailable".
+  expect(heading()).toMatch(/^Travel Forecast For /)
+  await user.keyboard("{Escape}")
+  for (let i = 0; i < 12 && heading() !== "Local Forecast"; i++) step()
+  expect(heading()).toBe("Local Forecast")
+  expect(screen.getByText(/^TODAY\.\.\./)).toBeInTheDocument()
+  expect(screen.queryByText("Forecast unavailable")).toBeNull()
 })

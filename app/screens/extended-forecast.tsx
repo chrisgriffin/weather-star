@@ -1,9 +1,12 @@
 import { ConditionIcon } from "../../components/condition-icon"
+import type { Units } from "../settings"
+import * as display from "../weather/display"
 import type { ForecastDay } from "../weather/forecast"
 import { wrap } from "../wrap"
 import styles from "./extended-forecast.module.css"
 
-const temperature = (value: number | null) => (value === null ? "--" : value)
+const temperature = (value: number | null, units: Units) =>
+  value === null ? "--" : display.temperature(value, units)
 
 /**
  * The sizes a day's words are set at, largest first, each with the lines and
@@ -29,7 +32,13 @@ const wordSize = (words: string) =>
   ).size
 
 /** The Extended Forecast: three days, each an icon, its words, Lo and Hi. */
-export function ExtendedForecastPanel({ days }: { days: ForecastDay[] }) {
+export function ExtendedForecastPanel({
+  days,
+  units = "imperial",
+}: {
+  days: ForecastDay[]
+  units?: Units
+}) {
   return (
     <ul className={styles.days}>
       {days.map(day => (
@@ -48,11 +57,11 @@ export function ExtendedForecastPanel({ days }: { days: ForecastDay[] }) {
           <dl className={styles.temperatures}>
             <div className={styles.low}>
               <dt>Lo</dt>
-              <dd>{temperature(day.low)}</dd>
+              <dd>{temperature(day.low, units)}</dd>
             </div>
             <div>
               <dt>Hi</dt>
-              <dd>{temperature(day.high)}</dd>
+              <dd>{temperature(day.high, units)}</dd>
             </div>
           </dl>
         </li>

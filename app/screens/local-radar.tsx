@@ -12,6 +12,8 @@ import {
   tilesFor,
 } from "../radar/map"
 import { type RadarColors, smoothRadar } from "../radar/smooth"
+import type { Units } from "../settings"
+import { temperature } from "../weather/display"
 import type { Location } from "../weather/location"
 import type { LoadState } from "../weather/use-load"
 import styles from "./local-radar.module.css"
@@ -167,10 +169,12 @@ export function LocalRadarPanel({
   center,
   place,
   cities,
+  units = "imperial",
 }: {
   center: Location
   place: string
   cities: LoadState<RadarCity[]>
+  units?: Units
 }) {
   const map = useBasemap(center)
   const frame = useLoopFrame()
@@ -206,7 +210,7 @@ export function LocalRadarPanel({
               >
                 <span className={styles.name}>{city.name}</span>
                 <span className={styles.reading}>
-                  {`${city.temperature}°`}
+                  {`${temperature(city.temperature, units)}°`}
                   {city.sky && (
                     <ConditionIcon
                       className={styles.icon}

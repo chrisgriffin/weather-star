@@ -321,3 +321,16 @@ test("held state resumes still ads on the page they stood at (#66)", () => {
   rerender(<Host shown mode="ads" lines={[]} ads={ads} />)
   expect(screen.getByText("Second ad 555-0102")).toBeInTheDocument()
 })
+
+test("in metric, the bar's lines read °C, hPa, KM/H, km and m (#94)", () => {
+  expect(conditionLines(currentConditions, "metric")).toEqual([
+    "Conditions at Atlanta, GA",
+    "Partly Cloudy",
+    "Temp: 12°C   Wind Chill: 11°C",
+    "Humidity: 46%   Dewpoint: 1°C",
+    "Barometric Pressure: 1019 F",
+    // The station's 14.8 km/h, not 9 mph converted back to 14 (#94).
+    "Wind: WNW 15 KM/H",
+    "Visib: 16 km   Ceiling: 2,440 m",
+  ])
+})

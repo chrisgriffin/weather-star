@@ -3,7 +3,8 @@ import userEvent from "@testing-library/user-event"
 import { expect, test, vi } from "vitest"
 
 import { expectNoViolations } from "../test-utils/axe"
-import { IDLE_MS, LocationPicker } from "./location-picker"
+import { DEFAULT_SETTINGS } from "./settings"
+import { IDLE_MS, SettingsPanel } from "./settings-panel"
 
 const portland = {
   name: "Portland, Oregon",
@@ -14,26 +15,26 @@ const maine = { name: "Portland, Maine", latitude: 43.66, longitude: -70.26 }
 
 function setup(overrides = {}) {
   const props = {
+    settings: DEFAULT_SETTINGS,
+    onChange: vi.fn(),
     onChoose: vi.fn(),
     onAskBrowser: vi.fn().mockResolvedValue(true),
     search: vi.fn().mockResolvedValue([portland, maine]),
     ...overrides,
   }
-  render(<LocationPicker {...props} />)
+  render(<SettingsPanel {...props} />)
   return { ...props, user: userEvent.setup() }
 }
 
 test("searches a city, offers the matches, and hands back the one picked (#47)", async () => {
   const { user, search, onChoose } = setup()
-  await user.click(screen.getByRole("button", { name: "Change location" }))
-  const input = screen.getByLabelText("City or ZIP")
-  expect(input).toHaveFocus()
-  await user.type(input, "Portland{Enter}")
+  await user.click(screen.getByRole("button", { name: "Settings" }))
+  await user.type(screen.getByLabelText("City or ZIP"), "Portland{Enter}")
   expect(search).toHaveBeenCalledWith("Portland")
   await user.click(screen.getByRole("button", { name: "Portland, Maine" }))
   expect(onChoose).toHaveBeenCalledWith(maine)
   expect(screen.queryByRole("dialog")).toBeNull()
-  expect(screen.getByRole("button", { name: "Change location" })).toHaveFocus()
+  expect(screen.getByRole("button", { name: "Settings" })).toHaveFocus()
 })
 
 test("says when nothing matches, and when the search fails (#47)", async () => {
@@ -42,7 +43,7 @@ test("says when nothing matches, and when the search fails (#47)", async () => {
     .mockResolvedValueOnce([])
     .mockRejectedValueOnce(new Error("The place search answered 500"))
   const { user } = setup({ search })
-  await user.click(screen.getByRole("button", { name: "Change location" }))
+  await user.click(screen.getByRole("button", { name: "Settings" }))
   await user.type(screen.getByLabelText("City or ZIP"), "Nowhere{Enter}")
   expect(screen.getByRole("status")).toHaveTextContent("No US place matches")
   await user.click(screen.getByRole("button", { name: "Search" }))
@@ -55,7 +56,7 @@ test("asks the browser, and says so when it will not share (#47)", async () => {
     .mockResolvedValueOnce(false)
     .mockResolvedValue(true)
   const { user } = setup({ onAskBrowser })
-  await user.click(screen.getByRole("button", { name: "Change location" }))
+  await user.click(screen.getByRole("button", { name: "Settings" }))
   await user.click(screen.getByRole("button", { name: "Use my location" }))
   expect(screen.getByRole("status")).toHaveTextContent("did not share")
   await user.click(screen.getByRole("button", { name: "Use my location" }))
@@ -64,7 +65,7 @@ test("asks the browser, and says so when it will not share (#47)", async () => {
 
 test("Escape closes it", async () => {
   const { user } = setup()
-  await user.click(screen.getByRole("button", { name: "Change location" }))
+  await user.click(screen.getByRole("button", { name: "Settings" }))
   await user.keyboard("{Escape}")
   expect(screen.queryByRole("dialog")).toBeNull()
 })
@@ -72,7 +73,7 @@ test("Escape closes it", async () => {
 test("has no accessibility violations, closed or open with matches", async () => {
   const { user } = setup()
   await expectNoViolations(document.body)
-  await user.click(screen.getByRole("button", { name: "Change location" }))
+  await user.click(screen.getByRole("button", { name: "Settings" }))
   await user.type(screen.getByLabelText("City or ZIP"), "Portland{Enter}")
   await screen.findByRole("button", { name: "Portland, Oregon" })
   await expectNoViolations(document.body)
@@ -83,7 +84,7 @@ test("the opener steps out of the picture when idle and comes back on a move (#5
   try {
     setup()
     const box = screen.getByRole("button", {
-      name: "Change location",
+      name: "Settings",
     }).parentElement!
     expect(box).not.toHaveAttribute("data-idle")
     act(() => vi.advanceTimersByTime(IDLE_MS))
@@ -98,4 +99,31 @@ test("the opener steps out of the picture when idle and comes back on a move (#5
   } finally {
     vi.useRealTimers()
   }
+})
+
+test("opens on the chosen units, and offers units and the clock (#94)", async () => {
+  const { user } = setup({ settings: { units: "metric", clock: "24" } })
+  await user.click(screen.getByRole("button", { name: "Settings" }))
+  expect(screen.getByRole("dialog", { name: "Settings" })).toBeInTheDocument()
+  const units = screen.getByRole("group", { name: "Units" })
+  const clock = screen.getByRole("group", { name: "Clock" })
+  expect(screen.getByRole("radio", { name: "Metric (°C, km/h)" })).toBeChecked()
+  expect(screen.getByRole("radio", { name: "Metric (°C, km/h)" })).toHaveFocus()
+  expect(screen.getByRole("radio", { name: "24-hour" })).toBeChecked()
+  expect(units).toContainElement(
+    screen.getByRole("radio", { name: "Imperial (°F, mph)" }),
+  )
+  expect(clock).toContainElement(screen.getByRole("radio", { name: "12-hour" }))
+  expect(screen.getByLabelText("City or ZIP")).toBeInTheDocument()
+  expect(screen.queryByRole("button", { name: "Change location" })).toBeNull()
+})
+
+test("a pick hands back the one choice changed, and leaves the panel open (#94)", async () => {
+  const { user, onChange } = setup()
+  await user.click(screen.getByRole("button", { name: "Settings" }))
+  await user.click(screen.getByRole("radio", { name: "Metric (°C, km/h)" }))
+  expect(onChange).toHaveBeenLastCalledWith({ units: "metric" })
+  await user.click(screen.getByRole("radio", { name: "24-hour" }))
+  expect(onChange).toHaveBeenLastCalledWith({ clock: "24" })
+  expect(screen.getByRole("dialog", { name: "Settings" })).toBeInTheDocument()
 })

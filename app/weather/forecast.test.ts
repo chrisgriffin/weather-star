@@ -29,6 +29,48 @@ describe("loadForecast (#47)", () => {
     expect(forecast.periods[2].sky).toEqual({ condition: "rain", night: false })
   })
 
+  test("with metric, asks for the forecast in SI so its words read in metric (#94)", async () => {
+    const urls: string[] = []
+    const fake = fakeNwsFetch()
+    const spy = ((url: string) => {
+      urls.push(url)
+      return fake(url)
+    }) as typeof fetch
+    await loadForecast(atlanta, spy, "metric")
+    expect(urls.filter(u => u.includes("/forecast"))).toEqual([
+      expect.stringMatching(/\/forecast\?units=si$/),
+    ])
+    urls.length = 0
+    await loadForecast(atlanta, spy)
+    expect(urls.filter(u => u.includes("/forecast"))).toEqual([
+      expect.not.stringContaining("units=si"),
+    ])
+  })
+
+  test("a period in °C keeps its exact °F, so metric shows the service's own degree (#94)", async () => {
+    const si = {
+      properties: {
+        periods: [
+          {
+            name: "Tonight",
+            startTime: "2026-12-12T18:00:00-05:00",
+            isDaytime: false,
+            temperature: 0.3,
+            temperatureUnit: "C",
+            shortForecast: "Clear",
+            detailedForecast: "Clear.",
+          },
+        ],
+      },
+    }
+    const forecast = await loadForecast(
+      atlanta,
+      fakeNwsFetch({ forecast: new Response(JSON.stringify(si)) }),
+      "metric",
+    )
+    expect(forecast.periods[0].temperature).toBeCloseTo(32.54, 10)
+  })
+
   test("names each active alert once", async () => {
     const forecast = await loadForecast(atlanta, fakeNwsFetch())
     expect(forecast.alerts).toEqual(["Wind Chill Advisory"])

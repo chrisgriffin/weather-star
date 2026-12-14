@@ -1,10 +1,15 @@
 import { type FormEvent, useEffect, useId, useRef, useState } from "react"
 
 import { Button } from "../components/button"
-import styles from "./location-picker.module.css"
+import type { Settings } from "./settings"
+import styles from "./settings-panel.module.css"
 import { type Place, searchPlaces } from "./weather/location"
 
-export interface LocationPickerProps {
+export interface SettingsPanelProps {
+  /** The viewer's choices, as the panel shows them. */
+  settings: Settings
+  /** Called with a changed choice; the caller keeps and saves it. */
+  onChange: (next: Partial<Settings>) => void
   /** Called with the place the viewer picks; the caller keeps it. */
   onChoose: (place: Place) => void
   /** Asks the browser for its position; resolves false if it would not say. */
@@ -13,10 +18,49 @@ export interface LocationPickerProps {
   search?: (query: string) => Promise<Place[]>
 }
 
-/**
- * The control that sets the place the screens are for: a city or ZIP to
- * search, the US places that match, and the browser's own position.
- */
+const UNIT_CHOICES: [Settings["units"], string][] = [
+  ["imperial", "Imperial (°F, mph)"],
+  ["metric", "Metric (°C, km/h)"],
+]
+
+const CLOCK_CHOICES: [Settings["clock"], string][] = [
+  ["12", "12-hour"],
+  ["24", "24-hour"],
+]
+
+/** One labeled group of radio buttons, for one choice. */
+function Choice<T extends string>({
+  legend,
+  name,
+  value,
+  choices,
+  onPick,
+}: {
+  legend: string
+  name: string
+  value: T
+  choices: [T, string][]
+  onPick: (value: T) => void
+}) {
+  return (
+    <fieldset className={styles.choice}>
+      <legend>{legend}</legend>
+      {choices.map(([option, label]) => (
+        <label key={option} className={styles.option}>
+          <input
+            type="radio"
+            name={name}
+            value={option}
+            checked={value === option}
+            onChange={() => onPick(option)}
+          />
+          {label}
+        </label>
+      ))}
+    </fieldset>
+  )
+}
+
 /** How long the opener stays after the pointer or a key last moved. */
 export const IDLE_MS = 3000
 
@@ -43,24 +87,33 @@ function useAwake(idleMs: number) {
   return awake
 }
 
-export function LocationPicker({
+/**
+ * The Settings control in the window's corner: units, the clock, and the
+ * place the screens are for (a city or ZIP to search, the US places that
+ * match, and the browser's own position).
+ */
+export function SettingsPanel({
+  settings,
+  onChange,
   onChoose,
   onAskBrowser,
   search = searchPlaces,
-}: LocationPickerProps) {
+}: SettingsPanelProps) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState("")
   const [places, setPlaces] = useState<Place[]>([])
   const [note, setNote] = useState("")
   const inputId = useId()
-  const input = useRef<HTMLInputElement>(null)
+  const name = useId()
+  const dialog = useRef<HTMLDivElement>(null)
   const wasOpen = useRef(false)
   const opener = useRef<HTMLDivElement>(null)
   const awake = useAwake(IDLE_MS)
 
-  // Focus moves into the picker when it opens and back to its opener after.
+  // Focus moves into the panel, on the chosen units, when it opens and back to its opener after.
   useEffect(() => {
-    if (open) input.current?.focus()
+    if (open)
+      dialog.current?.querySelector<HTMLInputElement>("input:checked")?.focus()
     else if (wasOpen.current) opener.current?.querySelector("button")?.focus()
     wasOpen.current = open
   }, [open])
@@ -103,25 +156,39 @@ export function LocationPicker({
         ref={opener}
       >
         <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
-          Change location
+          Settings
         </Button>
       </div>
     )
 
   return (
     <div
-      className={styles.picker}
+      className={styles.panel}
       role="dialog"
-      aria-label="Change location"
+      aria-label="Settings"
+      ref={dialog}
       onKeyDown={event => {
         if (event.key === "Escape") close()
       }}
     >
-      <form className={styles.search} onSubmit={submit}>
+      <Choice
+        legend="Units"
+        name={`${name}-units`}
+        value={settings.units}
+        choices={UNIT_CHOICES}
+        onPick={units => onChange({ units })}
+      />
+      <Choice
+        legend="Clock"
+        name={`${name}-clock`}
+        value={settings.clock}
+        choices={CLOCK_CHOICES}
+        onPick={clock => onChange({ clock })}
+      />
+      <form className={styles.search} onSubmit={submit} aria-label="Location">
         <label htmlFor={inputId}>City or ZIP</label>
         <input
           id={inputId}
-          ref={input}
           className={styles.input}
           value={query}
           onChange={event => setQuery(event.target.value)}

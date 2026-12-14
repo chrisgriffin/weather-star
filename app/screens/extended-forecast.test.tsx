@@ -87,3 +87,10 @@ test("words too long for three small lines are set smaller still, whole (#66)", 
   expect(screen.getByText(longest)).toHaveAttribute("data-size", "smaller")
   expect(screen.getByText("Mostly Sunny")).not.toHaveAttribute("data-size")
 })
+
+test("in metric, the lows and highs are °C (#94)", () => {
+  render(<ExtendedForecastPanel days={days} units="metric" />)
+  const sunday = within(screen.getAllByRole("listitem")[0])
+  expect(sunday.getByText("Lo").nextElementSibling).toHaveTextContent("12")
+  expect(sunday.getByText("Hi").nextElementSibling).toHaveTextContent("16")
+})

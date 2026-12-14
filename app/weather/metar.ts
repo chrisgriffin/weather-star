@@ -66,11 +66,13 @@ export function parseMetar(raw: string): MetarReading {
     ]
   })
 
-  // A present-weather group: an intensity or vicinity, a descriptor, then
-  // phenomena, "-TSRA", "+SN", "FZDZ", "BR". Only the body counts; the
-  // remarks' "RAE2157" is rain that has ended.
+  // A present-weather group: an intensity, a descriptor, then phenomena,
+  // "-TSRA", "+SN", "FZDZ", "BR". Only the body counts; the remarks'
+  // "RAE2157" is rain that has ended. A vicinity group ("VCFG", "VCSH",
+  // "VCBLSN") is weather 5-10 miles off, not the sky at the station, so only
+  // VCTS counts: thunder heard nearby is a thunderstorm here.
   const present = groups.filter(g =>
-    /^(?:[-+]|VC)?(?:TS|(?:MI|PR|BC|DR|BL|SH|TS|FZ)?(?:DZ|RA|SN|SG|IC|PL|GR|GS|UP|BR|FG|FU|VA|DU|SA|HZ|PO|SQ|FC|SS|DS)+)$/.test(
+    /^(?:[-+]?(?:TS|(?:MI|PR|BC|DR|BL|SH|TS|FZ)?(?:DZ|RA|SN|SG|IC|PL|GR|GS|UP|BR|FG|FU|VA|DU|SA|HZ|PO|SQ|FC|SS|DS)+)|VCTS)$/.test(
       g,
     ),
   )

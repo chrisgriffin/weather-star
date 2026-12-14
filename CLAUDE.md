@@ -1,6 +1,6 @@
-# Claude Instructions — weather-star
+# Claude Instructions — VaporSTAR 101010
 
-A browser weather app in the style of 1990s local cable forecasts, built on its own design system, which a coding agent can work in without drifting from its tokens and contracts. The app is `app/`; the design system is everything else.
+A browser weather app (repo `weather-star`) in the style of 1990s local cable forecasts, built on its own design system, which a coding agent can work in without drifting from its tokens and contracts. The app is `app/`; the design system is everything else.
 How it works, for a person: [`docs/architecture.md`](docs/architecture.md).
 
 The fleet rules (spec, branch, commit, PR, and how a CI stub on [chrisgriffin/workflows](https://github.com/chrisgriffin/workflows) couples to check names and rulesets) are the fleet's shared `build.md` and `issue-filing.md`, laid as `.agents/` where the build loop runs; this file never restates them.

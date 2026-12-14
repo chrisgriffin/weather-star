@@ -130,6 +130,25 @@ test("a production build shows no dev controls (#78)", async () => {
   ).toBeNull()
 })
 
+test("a screen that throws leaves the title card saying the weather is unavailable, and the place picker (#88)", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {})
+  const screens = await import("./screens/extended-forecast")
+  vi.spyOn(screens, "ExtendedForecastPanel").mockImplementation(() => {
+    throw new Error("boom")
+  })
+  render(<App introMs={0} dev={false} />)
+  await screen.findByText("54°")
+  await vi.waitFor(() => {
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" }))
+    })
+    expect(screen.getByRole("status")).toHaveTextContent("Weather unavailable")
+  })
+  expect(
+    screen.getByRole("complementary", { name: "Location" }),
+  ).toBeInTheDocument()
+})
+
 test("a place chosen in the picker loads there and is kept for the next visit (#47)", async () => {
   const { userEvent } = await import("@testing-library/user-event")
   const user = userEvent.setup()

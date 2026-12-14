@@ -95,6 +95,18 @@
   color: transparent;
 }
 
+/* Shown under the title when the card stands in for a failed screen. */
+.status {
+  position: absolute;
+  inset: auto auto 48px 84px;
+  margin: 0;
+  font-family: var(--ws-font-family-broadcast);
+  font-size: var(--ws-font-size-3xl);
+  line-height: var(--ws-line-height-tight);
+  text-shadow: 2px 2px 0 var(--ws-color-broadcast-shadow);
+  text-transform: uppercase;
+}
+
 /* Named for a screen reader, not shown. */
 .hidden {
   position: absolute;

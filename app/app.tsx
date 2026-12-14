@@ -244,7 +244,9 @@ export function App({
           <TitleCard logo={LOGO} status="Getting the weather…" />
         ) : (
           <ScreenGuard
-            fallback={<TitleCard logo={LOGO} status="Weather unavailable" />}
+            fallback={
+              <TitleCard logo={LOGO} status="Weather unavailable" showStatus />
+            }
             resetKeys={[place.location, current, forecast, travel, radarCities]}
           >
             <Rotation pages={pages} conditions={conditions} dev={dev} />

@@ -144,6 +144,7 @@ test("a screen that throws leaves the title card saying the weather is unavailab
     })
     expect(screen.getByRole("status")).toHaveTextContent("Weather unavailable")
   })
+  expect(screen.getByRole("status")).not.toHaveClass("hidden")
   expect(
     screen.getByRole("complementary", { name: "Location" }),
   ).toBeInTheDocument()

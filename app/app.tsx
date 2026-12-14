@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from "react"
+import { type ReactNode, useMemo, useState } from "react"
 import { createPortal } from "react-dom"
 
 import { BroadcastFrame } from "../components/broadcast-frame"
@@ -19,14 +19,19 @@ import { type Settings, useSettings } from "./settings"
 import { SettingsPanel } from "./settings-panel"
 import { Stage } from "./stage"
 import { conditionLines, Ticker, useTickerState } from "./ticker"
-import { extendedDays, loadForecast, loadTravel } from "./weather/forecast"
+import {
+  extendedDays,
+  type Forecast,
+  loadForecast,
+  loadTravel,
+} from "./weather/forecast"
 import {
   browserStorage,
   DEFAULT_LOCATION,
   type Location,
 } from "./weather/location"
 import { type CurrentConditions, loadCurrentConditions } from "./weather/nws"
-import { useLoad } from "./weather/use-load"
+import { type LoadState, useLoad } from "./weather/use-load"
 import { useLocation } from "./weather/use-location"
 
 /** One page of the cycle: what the frame's header, panel and bar show. */
@@ -58,6 +63,24 @@ const loadTravelCities = () => loadTravel()
 /** The forecast with its words in metric, for the metric setting. */
 const loadMetricForecast = (location: Location) =>
   loadForecast(location, fetch, "metric")
+
+/** No metric forecast is asked for under imperial. */
+const noForecast = () => Promise.resolve(null)
+
+/**
+ * The forecast the screens show: the metric one once it is in, else the
+ * imperial one, which stays loaded so switching units never drops a good
+ * forecast to "loading" or, when the metric request fails, to unavailable
+ * (#94).
+ */
+function shownForecast(
+  imperial: LoadState<Forecast>,
+  metric: LoadState<Forecast | null>,
+): LoadState<Forecast> {
+  return metric.status === "ready" && metric.data
+    ? { status: "ready", data: metric.data }
+    : imperial
+}
 
 const chunks = <T,>(items: T[], size: number) =>
   Array.from({ length: Math.ceil(items.length / size) }, (_, i) =>
@@ -175,9 +198,14 @@ export function App({
   const [settings, changeSettings] = useSettings(storage)
   const { units } = settings
   const current = useLoad(place.location, loadCurrentConditions)
-  const forecast = useLoad(
+  const imperialForecast = useLoad(place.location, loadForecast)
+  const metricForecast = useLoad<Forecast | null>(
     place.location,
-    units === "metric" ? loadMetricForecast : loadForecast,
+    units === "metric" ? loadMetricForecast : noForecast,
+  )
+  const forecast = useMemo(
+    () => shownForecast(imperialForecast, metricForecast),
+    [imperialForecast, metricForecast],
   )
   const travel = useLoad(DEFAULT_LOCATION, loadTravelCities, TRAVEL_REFRESH_MS)
   const radarCities = useLoad(place.location, loadRadarCities)

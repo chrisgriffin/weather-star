@@ -149,7 +149,8 @@ export function fakeNwsFetch(
       return overrides.stations ?? json(stationsResponse)
     if (url.includes("/observations/latest"))
       return overrides.observation ?? json(observationResponse)
-    if (url.endsWith("/forecast"))
+    // The metric forecast is the same periods, in SI (#94).
+    if (/\/forecast(\?units=si)?$/.test(url))
       return overrides.forecast ?? json(forecastResponse)
     if (url.includes("/alerts/active"))
       return overrides.alerts ?? json(alertsResponse)

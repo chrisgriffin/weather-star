@@ -57,6 +57,20 @@ test("labels each city with its name, temperature and icon, at its place (#60)",
   expect(rome.querySelector("svg")).toBeNull()
 })
 
+test("in metric, each city's temperature is °C (#94)", () => {
+  render(
+    <LocalRadarPanel
+      center={atlanta}
+      place="Atlanta"
+      cities={{ status: "ready", data: cities }}
+      units="metric"
+    />,
+  )
+  // 54°F and 48°F.
+  expect(screen.getByText("Atlanta").closest("li")).toHaveTextContent("12°")
+  expect(screen.getByText("Rome").closest("li")).toHaveTextContent("9°")
+})
+
 test("loads every radar frame's tiles and shows one at a time, looping (#60)", () => {
   const { container } = panel({ status: "ready", data: [] })
   const frames = container.querySelectorAll("canvas.frame")

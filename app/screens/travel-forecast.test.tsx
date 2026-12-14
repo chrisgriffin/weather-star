@@ -37,3 +37,13 @@ test("has no accessibility violations", async () => {
   const { container } = render(<TravelForecastPanel cities={cities} />)
   await expectNoViolations(container)
 })
+
+test("in metric, the lows and highs are °C (#94)", () => {
+  render(<TravelForecastPanel cities={cities} units="metric" />)
+  const boston = screen.getByRole("row", { name: /Boston/ })
+  expect(
+    within(boston)
+      .getAllByRole("cell")
+      .map(c => c.textContent),
+  ).toEqual(["", "-8", "-1"])
+})

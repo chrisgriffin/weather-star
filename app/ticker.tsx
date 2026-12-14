@@ -8,7 +8,9 @@ import {
 
 import { CONDITION_LABELS } from "../components/condition-icon"
 import { ADS } from "./ads"
+import type { Units } from "./settings"
 import styles from "./ticker.module.css"
+import * as display from "./weather/display"
 import type { CurrentConditions } from "./weather/nws"
 
 /** How long each condition line holds once typed. */
@@ -68,7 +70,12 @@ const TREND_LETTERS = { rising: " R", falling: " F", steady: " S" }
  * The current conditions as the bar shows them, one line at a time, in the
  * broadcasts' words. A line with no reading is left out.
  */
-export function conditionLines(c: CurrentConditions): string[] {
+export function conditionLines(
+  c: CurrentConditions,
+  units: Units = "imperial",
+): string[] {
+  const unit = units === "metric" ? "C" : "F"
+  const degrees = (f: number) => `${display.temperature(f, units)}°${unit}`
   const lines = [`Conditions at ${c.place}`]
   const sky =
     c.description ??
@@ -76,29 +83,33 @@ export function conditionLines(c: CurrentConditions): string[] {
   if (sky) lines.push(sky)
   if (c.temperature !== null)
     lines.push(
-      `Temp: ${c.temperature}°F` +
-        (c.feelsLike ? `   ${c.feelsLike.label}: ${c.feelsLike.value}°F` : ""),
+      `Temp: ${degrees(c.temperature)}` +
+        (c.feelsLike
+          ? `   ${c.feelsLike.label}: ${degrees(c.feelsLike.value)}`
+          : ""),
     )
   const air = [
     c.humidity !== null && `Humidity: ${c.humidity}%`,
-    c.dewpoint !== null && `Dewpoint: ${c.dewpoint}°F`,
+    c.dewpoint !== null && `Dewpoint: ${degrees(c.dewpoint)}`,
   ].filter(Boolean)
   if (air.length) lines.push(air.join("   "))
   if (c.pressure !== null)
     lines.push(
-      `Barometric Pressure: ${c.pressure.toFixed(2)}${c.pressureTrend ? TREND_LETTERS[c.pressureTrend] : ""}`,
+      `Barometric Pressure: ${display.pressure(c.pressure, units)}${c.pressureTrend ? TREND_LETTERS[c.pressureTrend] : ""}`,
     )
   if (c.windSpeed !== null)
     lines.push(
       c.windSpeed === 0
         ? "Wind: Calm"
-        : `Wind: ${[c.windDirection, `${c.windSpeed} MPH`].filter(Boolean).join(" ")}` +
-            (c.windGust !== null ? `   Gusts to ${c.windGust}` : ""),
+        : `Wind: ${[c.windDirection, `${display.speed(c.windSpeed, units)} ${display.speedUnit(units)}`].filter(Boolean).join(" ")}` +
+            (c.windGust !== null
+              ? `   Gusts to ${display.speed(c.windGust, units)}`
+              : ""),
     )
   const sight = [
-    c.visibility !== null && `Visib: ${c.visibility} mi.`,
+    c.visibility !== null && `Visib: ${display.distance(c.visibility, units)}`,
     c.ceiling !== null &&
-      `Ceiling: ${c.ceiling === "unlimited" ? "Unlimited" : `${c.ceiling.toLocaleString("en-US")} ft.`}`,
+      `Ceiling: ${c.ceiling === "unlimited" ? "Unlimited" : display.height(c.ceiling, units)}`,
   ].filter(Boolean)
   if (sight.length) lines.push(sight.join("   "))
   return lines

@@ -109,3 +109,18 @@ test("sets a long sky smaller, on one line of its row (#66)", () => {
   )
   expect(screen.getByText("Light Rain and Fog/Mist")).toHaveClass("sky")
 })
+
+test("in metric, every reading is converted (#94)", () => {
+  render(
+    <CurrentConditionsPanel state={ready({ windGust: 18 })} units="metric" />,
+  )
+  // 54°F, 9 mph and 18 mph gusts.
+  expect(screen.getByText("12°")).toHaveClass("temperature")
+  expect(screen.getByText("Wind: WNW 14")).toBeInTheDocument()
+  expect(screen.getByText("Gusts to 29")).toBeInTheDocument()
+  expect(reading("Dewpoint")).toBe("1°")
+  expect(reading("Ceiling")).toBe("2,440 m")
+  expect(reading("Visibility")).toBe("16 km")
+  expect(reading("Pressure")).toBe("1019↓")
+  expect(reading("Wind Chill")).toBe("11°")
+})

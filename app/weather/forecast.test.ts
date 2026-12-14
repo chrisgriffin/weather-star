@@ -29,6 +29,24 @@ describe("loadForecast (#47)", () => {
     expect(forecast.periods[2].sky).toEqual({ condition: "rain", night: false })
   })
 
+  test("with metric, asks for the forecast in SI so its words read in metric (#94)", async () => {
+    const urls: string[] = []
+    const fake = fakeNwsFetch()
+    const spy = ((url: string) => {
+      urls.push(url)
+      return fake(url)
+    }) as typeof fetch
+    await loadForecast(atlanta, spy, "metric")
+    expect(urls.filter(u => u.includes("/forecast"))).toEqual([
+      expect.stringMatching(/\/forecast\?units=si$/),
+    ])
+    urls.length = 0
+    await loadForecast(atlanta, spy)
+    expect(urls.filter(u => u.includes("/forecast"))).toEqual([
+      expect.not.stringContaining("units=si"),
+    ])
+  })
+
   test("names each active alert once", async () => {
     const forecast = await loadForecast(atlanta, fakeNwsFetch())
     expect(forecast.alerts).toEqual(["Wind Chill Advisory"])

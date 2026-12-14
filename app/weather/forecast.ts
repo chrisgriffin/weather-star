@@ -2,6 +2,7 @@
  * The point's forecast, its active alerts and the travel cities' forecasts,
  * from the same keyless api.weather.gov the current conditions come from.
  */
+import type { Units } from "../settings"
 import type { Location } from "./location"
 import {
   API,
@@ -82,11 +83,16 @@ const fahrenheit = (value: number, unit = "F") =>
 async function periodsAt(
   location: Location,
   fetchImpl: Fetch,
+  units: Units,
 ): Promise<{ place: string | null; periods: Period[] }> {
   const point = await loadPoint(location, fetchImpl)
   const url = point.properties.forecast
   if (!url) throw new NwsError("This point has no forecast")
-  const { properties } = await getJson<ForecastResponse>(url, fetchImpl)
+  // In SI, the service writes the forecast's own words in metric too.
+  const { properties } = await getJson<ForecastResponse>(
+    units === "metric" ? `${url}?units=si` : url,
+    fetchImpl,
+  )
   return {
     place: placeOf(point),
     periods: properties.periods.map(p => ({
@@ -118,13 +124,17 @@ async function alertsAt(
   }
 }
 
-/** The point's forecast periods and its active alerts. */
+/**
+ * The point's forecast periods and its active alerts. With `metric`, the
+ * periods' words are the service's metric ones; their temperatures stay °F.
+ */
 export async function loadForecast(
   location: Location,
   fetchImpl: Fetch = fetch,
+  units: Units = "imperial",
 ): Promise<Forecast> {
   const [{ place, periods }, alerts] = await Promise.all([
-    periodsAt(location, fetchImpl),
+    periodsAt(location, fetchImpl, units),
     alertsAt(location, fetchImpl),
   ])
   return { place, periods, alerts }
@@ -193,7 +203,10 @@ export async function loadTravel(
 ): Promise<TravelCity[]> {
   const results = await Promise.allSettled(
     cities.map(async city =>
-      travelOf(city.name, (await periodsAt(city, fetchImpl)).periods),
+      travelOf(
+        city.name,
+        (await periodsAt(city, fetchImpl, "imperial")).periods,
+      ),
     ),
   )
   const loaded = results.flatMap(r =>

@@ -14,7 +14,7 @@
   opacity: 0;
 }
 
-.picker {
+.panel {
   position: fixed;
   inset: auto var(--ws-inset-md) var(--ws-inset-md) auto;
   display: grid;
@@ -27,6 +27,33 @@
   color: var(--ws-color-fg-default);
   font-family: var(--ws-font-family-body);
   font-size: var(--ws-font-size-sm);
+}
+
+.choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ws-stack-xs) var(--ws-inline-md);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choice legend {
+  width: 100%;
+  margin-block-end: var(--ws-stack-xs);
+  padding: 0;
+  font-weight: var(--ws-font-weight-medium);
+}
+
+.option {
+  display: inline-flex;
+  gap: var(--ws-inline-xs);
+  align-items: center;
+}
+
+.option input {
+  margin: 0;
+  accent-color: var(--ws-color-border-focus);
 }
 
 .search {

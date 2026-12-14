@@ -1,11 +1,20 @@
 import { ConditionIcon } from "../../components/condition-icon"
+import type { Units } from "../settings"
+import * as display from "../weather/display"
 import type { TravelCity } from "../weather/forecast"
 import styles from "./travel-forecast.module.css"
 
-const temperature = (value: number | null) => (value === null ? "--" : value)
+const temperature = (value: number | null, units: Units) =>
+  value === null ? "--" : display.temperature(value, units)
 
 /** One page of the Travel Forecast: cities, each an icon, a low and a high. */
-export function TravelForecastPanel({ cities }: { cities: TravelCity[] }) {
+export function TravelForecastPanel({
+  cities,
+  units = "imperial",
+}: {
+  cities: TravelCity[]
+  units?: Units
+}) {
   return (
     <div className={styles.travel}>
       <table className={styles.table}>
@@ -40,8 +49,8 @@ export function TravelForecastPanel({ cities }: { cities: TravelCity[] }) {
                   />
                 )}
               </td>
-              <td>{temperature(city.low)}</td>
-              <td>{temperature(city.high)}</td>
+              <td>{temperature(city.low, units)}</td>
+              <td>{temperature(city.high, units)}</td>
             </tr>
           ))}
         </tbody>

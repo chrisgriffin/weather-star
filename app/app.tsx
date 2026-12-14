@@ -6,7 +6,6 @@ import { Clock } from "./clock"
 import { useCycle } from "./cycle"
 import { DevControls } from "./dev-controls"
 import { INTRO_MS, useIntro } from "./intro"
-import { LocationPicker } from "./location-picker"
 import { loadRadarCities } from "./radar/cities"
 import { CurrentConditionsPanel } from "./screens/current-conditions"
 import { ExtendedForecastPanel } from "./screens/extended-forecast"
@@ -16,10 +15,16 @@ import { Status } from "./screens/status"
 import { TitleCard } from "./screens/title-card"
 import { TravelForecastPanel } from "./screens/travel-forecast"
 import { ScreenGuard } from "./screen-guard"
+import { type Settings, useSettings } from "./settings"
+import { SettingsPanel } from "./settings-panel"
 import { Stage } from "./stage"
 import { conditionLines, Ticker, useTickerState } from "./ticker"
 import { extendedDays, loadForecast, loadTravel } from "./weather/forecast"
-import { browserStorage, DEFAULT_LOCATION } from "./weather/location"
+import {
+  browserStorage,
+  DEFAULT_LOCATION,
+  type Location,
+} from "./weather/location"
 import { type CurrentConditions, loadCurrentConditions } from "./weather/nws"
 import { useLoad } from "./weather/use-load"
 import { useLocation } from "./weather/use-location"
@@ -50,6 +55,10 @@ const TRAVEL_REFRESH_MS = 30 * 60 * 1000
 /** The travel cities are fixed, so their loader ignores the location. */
 const loadTravelCities = () => loadTravel()
 
+/** The forecast with its words in metric, for the metric setting. */
+const loadMetricForecast = (location: Location) =>
+  loadForecast(location, fetch, "metric")
+
 const chunks = <T,>(items: T[], size: number) =>
   Array.from({ length: Math.ceil(items.length / size) }, (_, i) =>
     items.slice(i * size, i * size + size),
@@ -79,10 +88,12 @@ const weekday = (timeZone: string | null | undefined) =>
 function Rotation({
   pages,
   conditions,
+  settings,
   dev,
 }: {
   pages: Page[]
   conditions: CurrentConditions | null
+  settings: Settings
   dev: boolean
 }) {
   const [paused, setPaused] = useState(false)
@@ -104,7 +115,10 @@ function Rotation({
           page.tone === "radar" ? (
             <RadarLegend />
           ) : (
-            <Clock timeZone={conditions?.timeZone} />
+            <Clock
+              timeZone={conditions?.timeZone}
+              hour12={settings.clock === "12"}
+            />
           )
         }
         bleed={page.bleed}
@@ -113,7 +127,7 @@ function Rotation({
         ticker={
           <Ticker
             mode={page.bar ?? "ads"}
-            lines={conditions ? conditionLines(conditions) : []}
+            lines={conditions ? conditionLines(conditions, settings.units) : []}
             state={ticker}
           />
         }
@@ -152,13 +166,19 @@ export function App({
   /** Shows the dev controls; on under `npm run dev`, off in a build. */
   dev?: boolean
 }) {
+  const storage = browserStorage()
   const place = useLocation(
     window.location.search,
-    browserStorage(),
+    storage,
     navigator.geolocation,
   )
+  const [settings, changeSettings] = useSettings(storage)
+  const { units } = settings
   const current = useLoad(place.location, loadCurrentConditions)
-  const forecast = useLoad(place.location, loadForecast)
+  const forecast = useLoad(
+    place.location,
+    units === "metric" ? loadMetricForecast : loadForecast,
+  )
   const travel = useLoad(DEFAULT_LOCATION, loadTravelCities, TRAVEL_REFRESH_MS)
   const radarCities = useLoad(place.location, loadRadarCities)
   const intro = useIntro(current.status === "loading", introMs)
@@ -174,7 +194,7 @@ export function App({
       bar: "conditions",
       title: "Current",
       subtitle: "Conditions",
-      panel: <CurrentConditionsPanel state={current} />,
+      panel: <CurrentConditionsPanel state={current} units={units} />,
     },
   ]
 
@@ -195,7 +215,9 @@ export function App({
       subtitle: city ? "Extended Forecast" : "Forecast",
       bleed: true,
       lead: Boolean(city),
-      panel: <ExtendedForecastPanel days={extendedDays(periods)} />,
+      panel: (
+        <ExtendedForecastPanel days={extendedDays(periods)} units={units} />
+      ),
     })
   } else {
     pages.push({
@@ -222,6 +244,7 @@ export function App({
         center={place.location}
         place={city ?? "your area"}
         cities={radarCities}
+        units={units}
       />
     ),
   })
@@ -233,7 +256,7 @@ export function App({
         title: "Travel Forecast",
         subtitle: `For ${weekday(conditions?.timeZone)}`,
         bleed: true,
-        panel: <TravelForecastPanel cities={cities} />,
+        panel: <TravelForecastPanel cities={cities} units={units} />,
       }),
     )
 
@@ -249,12 +272,19 @@ export function App({
             }
             resetKeys={[place.location, current, forecast, travel, radarCities]}
           >
-            <Rotation pages={pages} conditions={conditions} dev={dev} />
+            <Rotation
+              pages={pages}
+              conditions={conditions}
+              settings={settings}
+              dev={dev}
+            />
           </ScreenGuard>
         )}
       </Stage>
-      <aside aria-label="Location">
-        <LocationPicker
+      <aside aria-label="Settings">
+        <SettingsPanel
+          settings={settings}
+          onChange={changeSettings}
           onChoose={place.choose}
           onAskBrowser={place.askBrowser}
         />

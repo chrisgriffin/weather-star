@@ -227,7 +227,7 @@ function skyOf(
   const densest = (o.cloudLayers ?? [])
     .map(l => l.amount ?? "")
     .sort((a, b) => COVER.indexOf(b) - COVER.indexOf(a))[0]
-  const condition = o.presentWeather ?? (densest && LAYER_CONDITIONS[densest])
+  const condition = o.metarWeather ?? (densest && LAYER_CONDITIONS[densest])
   if (!condition || !o.timestamp) return null
   // ponytail: night is 6 PM to 6 AM local, not the real sunset; the icon,
   // when the station sends one, is right.
@@ -342,9 +342,12 @@ export async function loadCurrentConditions(
 
 type Station = StationsResponse["features"][number]["properties"]
 
-/** An observation, with the weather its METAR names. */
+/**
+ * An observation, with the weather its METAR names. Not `presentWeather`:
+ * the service's own observation has a field of that name, a list (#84).
+ */
 type Observation = ObservationResponse["properties"] & {
-  presentWeather?: Condition | null
+  metarWeather?: Condition | null
 }
 
 /**
@@ -368,7 +371,7 @@ function withMetar(o: ObservationResponse["properties"]): Observation {
     dewpoint:
       toFahrenheit(o.dewpoint) === null ? celsius(metar.dewpoint) : o.dewpoint,
     cloudLayers: o.cloudLayers?.length ? o.cloudLayers : metar.cloudLayers,
-    presentWeather: metar.weather,
+    metarWeather: metar.weather,
   }
 }
 

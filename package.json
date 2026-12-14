@@ -19,6 +19,7 @@
     "build": "vite build",
     "build:tokens": "node tokens/scripts/build-css.mjs",
     "build:radar-cities": "node scripts/build-radar-cities.mjs",
+    "record:nws": "RECORD_NWS=1 vitest run app/weather/recorded/record.test.ts",
     "prettier:check": "prettier --check .",
     "prettier:format": "prettier --write .",
     "lint": "eslint .",

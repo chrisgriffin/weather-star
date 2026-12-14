@@ -344,6 +344,25 @@ describe("loadCurrentConditions", () => {
     ).toBe("thunderstorm")
   })
 
+  test("the service's own presentWeather is never taken for the METAR's weather (#84)", async () => {
+    // Los Angeles downtown: no METAR, no icon, no cloud layers, and the
+    // service's own empty presentWeather list.
+    const noSky = {
+      properties: {
+        ...observationResponse.properties,
+        icon: null,
+        cloudLayers: [],
+        rawMessage: "",
+        presentWeather: [],
+      },
+    }
+    const result = await loadCurrentConditions(
+      atlanta,
+      fakeNwsFetch({ observation: new Response(JSON.stringify(noSky)) }),
+    )
+    expect(result.sky).toBeNull()
+  })
+
   test("a station with both a temperature and a sky keeps its own sky (#82)", async () => {
     const result = await loadCurrentConditions(atlanta, fakeNwsFetch())
     expect(result.station).toBe(stationsResponse.features[0].properties.name)

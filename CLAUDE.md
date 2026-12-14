@@ -23,6 +23,7 @@ rolling `release/next` PR, and merging it cuts the release; never hand-bump
 npm run dev               # the app, served by Vite
 npm run build             # the app → dist/
 npm run build:tokens      # tokens/json → tokens/css/tokens.css (semantic --ws-* only)
+npm run record:nws        # record the weather service's real responses for the tests (calls the live API)
 npm run drift:verify      # design-delta: every contract against its code and styles
 npm run scaffold -- name  # a new component directory plus a draft contract
 npm run storybook         # the stories, the Tokens page, the Design Drift page

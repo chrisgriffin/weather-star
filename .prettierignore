@@ -17,3 +17,6 @@ dist/
 # Written by `design-delta dock`, which overwrites them in its own format.
 .claude/hooks/
 .claude/skills/
+
+# Recorded weather-service responses, as the service sent them (#86).
+app/weather/recorded/*.json

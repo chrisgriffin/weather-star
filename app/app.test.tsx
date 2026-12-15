@@ -25,7 +25,9 @@ test("opens on the title card, then Current Conditions for the default place fro
   expect(await screen.findByText("54°")).toBeInTheDocument()
   expect(heading()).toBe("Current Conditions")
   expect(screen.getByText("Conditions at Atlanta, GA")).toBeInTheDocument()
-  expect(document.querySelector(".logo")).toHaveTextContent("YourLogoHere")
+  expect(document.querySelector(".logo")).toHaveTextContent(
+    "The VaporWare 101010",
+  )
   expect(fetch).toHaveBeenCalledWith(
     "https://api.weather.gov/points/33.7490,-84.3880",
     expect.anything(),
@@ -335,4 +337,23 @@ test("switching units keeps the page on screen and the forecast, even when the m
   expect(heading()).toBe("Local Forecast")
   expect(screen.getByText(/^TODAY\.\.\./)).toBeInTheDocument()
   expect(screen.queryByText("Forecast unavailable")).toBeNull()
+})
+
+test("the logo stacks The, VaporWare and 101010, in its own case, on the title card (#96)", async () => {
+  const { readFileSync } = await import("node:fs")
+  render(<App introMs={60_000} />)
+  const logo = screen.getByText("VaporWare").parentElement!
+  expect(
+    [...logo.children].map(part => [part.className, part.textContent!.trim()]),
+  ).toEqual([
+    ["article", "The"],
+    ["name", "VaporWare"],
+    ["number", "101010"],
+  ])
+  expect(logo).toHaveClass("logo")
+  const css = readFileSync("app/logo.module.css", "utf8")
+  expect(css).toMatch(
+    /\.logo\s*{[^}]*display:\s*grid[^}]*text-transform:\s*none/,
+  )
+  expect(document.body).not.toHaveTextContent(/Your\s*Logo/i)
 })

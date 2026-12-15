@@ -88,12 +88,12 @@ const chunks = <T,>(items: T[], size: number) =>
     items.slice(i * size, i * size + size),
   )
 
-/** The app's name in the logo box: "The", "VaporWare" and "101010", stacked. */
+/** The app's name in the logo box: "Vapor", "Weather" and "9000", stacked. */
 const LOGO = (
   <span className={logoStyles.logo}>
-    <span className={logoStyles.article}>The </span>
-    <span className={logoStyles.name}>VaporWare </span>
-    <span className={logoStyles.number}>101010</span>
+    <span className={logoStyles.lead}>Vapor</span>
+    <span className={logoStyles.name}>Weather </span>
+    <span className={logoStyles.number}>9000</span>
   </span>
 )
 

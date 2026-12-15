@@ -1,8 +1,13 @@
 import { render, screen } from "@testing-library/react"
-import { expect, test } from "vitest"
+import { readFileSync } from "node:fs"
+
+import { afterEach, expect, test, vi } from "vitest"
 
 import { expectNoViolations } from "../../test-utils/axe"
+import { INTRO_MS } from "../intro"
 import { TitleCard } from "./title-card"
+
+afterEach(() => vi.unstubAllGlobals())
 
 const card = () =>
   render(<TitleCard logo="Your logo here" status="Getting the weather…" />)
@@ -35,12 +40,92 @@ test("shows the status on the card when asked to (#88)", () => {
   expect(status).not.toHaveClass("hidden")
 })
 
-test("draws its scene as decoration (#50)", () => {
+test("draws its arcs as decoration (#50)", () => {
   const { container } = card()
   expect(container.querySelector("svg")).toHaveAttribute("aria-hidden", "true")
 })
 
+test("plays real time-lapse footage behind it, muted and looping, as decoration (#102)", () => {
+  const { container } = card()
+  const video = container.querySelector("video")!
+  expect(video).toHaveAttribute("aria-hidden", "true")
+  expect(video.muted).toBe(true)
+  expect(video.loop).toBe(true)
+  expect(video.autoplay).toBe(true)
+  expect(video).toHaveAttribute("playsinline")
+  expect(video.getAttribute("poster")).toMatch(/title-card-clouds\.jpg$/)
+  expect(
+    [...video.querySelectorAll("source")].map(s => [
+      s.getAttribute("type"),
+      s.getAttribute("src")?.split("/").pop(),
+    ]),
+  ).toEqual([
+    ["video/webm", "title-card-clouds.webm"],
+    ["video/mp4", "title-card-clouds.mp4"],
+  ])
+})
+
+test("under reduced motion, the footage holds on its poster (#102)", () => {
+  vi.stubGlobal("matchMedia", (q: string) => ({
+    matches: q === "(prefers-reduced-motion: reduce)",
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }))
+  const { container } = card()
+  expect(container.querySelector("video")!.autoplay).toBe(false)
+})
+
+const css = readFileSync("app/screens/title-card.module.css", "utf8").replace(
+  /\/\*[\s\S]*?\*\//g,
+  "",
+)
+const rule = (selector: string) =>
+  [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)]
+    .filter(([, s]) => s.trim().split(/,\s*/).includes(selector))
+    .map(([, , body]) => body)
+    .join("\n")
+const delay = (selector: string) =>
+  Number(/animation-delay:\s*(\d+)ms/.exec(rule(selector))![1])
+const tokens = readFileSync("tokens/css/tokens.css", "utf8")
+const token = (name: string) =>
+  Number(new RegExp(`--ws-${name}:\\s*(\\d+)ms`).exec(tokens)![1])
+
+test("comes in as the broadcasts did: the warm arc, then the title, then the logo (#102)", () => {
+  expect(rule(".warm")).toMatch(/animation-name:\s*sweep/)
+  expect(rule(".warm")).toMatch(
+    /animation-duration:\s*var\(--ws-duration-sweep\)/,
+  )
+  for (const part of [".title", ".logo"]) {
+    expect(rule(part)).toMatch(/animation-name:\s*reveal/)
+    expect(rule(part)).toMatch(
+      /animation-duration:\s*var\(--ws-duration-reveal\)/,
+    )
+  }
+  expect(css).toMatch(
+    /@keyframes reveal\s*{\s*from\s*{\s*opacity:\s*0;\s*transform:\s*scale\(0\.85\)/,
+  )
+  expect(delay(".warm")).toBeLessThan(delay(".title"))
+  expect(delay(".title")).toBeLessThan(delay(".logo"))
+  // Settled with a second to spare before the card gives way.
+  const settled = Math.max(
+    delay(".warm") + token("duration-sweep"),
+    delay(".logo") + token("duration-reveal"),
+  )
+  expect(settled + 1000).toBeLessThanOrEqual(INTRO_MS)
+})
+
+test("under reduced motion, nothing animates (#102)", () => {
+  expect(css).toMatch(
+    /@media \(prefers-reduced-motion: reduce\)\s*{\s*\.warm,\s*\.title,\s*\.logo\s*{\s*animation:\s*none;/,
+  )
+})
+
 test("has no accessibility violations (#50)", async () => {
   const { container } = card()
+  // axe waits for a video's metadata to judge its sound, and jsdom loads no
+  // media, so it would wait forever; report it loaded, as a browser would.
+  Object.defineProperty(container.querySelector("video")!, "readyState", {
+    value: HTMLMediaElement.HAVE_METADATA,
+  })
   await expectNoViolations(container)
 })

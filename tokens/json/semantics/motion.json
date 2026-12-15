@@ -11,6 +11,16 @@
     "slow": {
       "$type": "duration",
       "$value": "{duration.300}"
+    },
+    "sweep": {
+      "$type": "duration",
+      "$description": "A broadcast graphic sweeping into the picture, as the title card's warm arc does.",
+      "$value": "{duration.700}"
+    },
+    "reveal": {
+      "$type": "duration",
+      "$description": "A broadcast title or logo fading and growing into place on the title card.",
+      "$value": "{duration.900}"
     }
   },
   "easing": {

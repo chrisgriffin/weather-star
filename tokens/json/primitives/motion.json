@@ -27,6 +27,20 @@
         "value": 300,
         "unit": "ms"
       }
+    },
+    "700": {
+      "$type": "duration",
+      "$value": {
+        "value": 700,
+        "unit": "ms"
+      }
+    },
+    "900": {
+      "$type": "duration",
+      "$value": {
+        "value": 900,
+        "unit": "ms"
+      }
     }
   },
   "curve": {

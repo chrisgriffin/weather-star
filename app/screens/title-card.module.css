@@ -8,19 +8,20 @@
   color: var(--ws-color-broadcast-text);
 }
 
+/* Real footage, filling the card behind the arcs, the logo and the title. */
+.footage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .scene {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-}
-
-.skyStop {
-  stop-color: var(--ws-color-broadcast-scene-sky);
-}
-
-.cloudStop {
-  stop-color: var(--ws-color-broadcast-scene-cloud);
 }
 
 .coolDarkStop {
@@ -31,24 +32,42 @@
   stop-color: var(--ws-color-broadcast-scene-arc-cool);
 }
 
-.clouds {
-  fill: var(--ws-color-broadcast-scene-cloud);
-}
-
-.ridge {
-  fill: var(--ws-color-broadcast-scene-ridge);
-}
-
-.ridgeShade {
-  fill: var(--ws-color-broadcast-scene-ridge-shade);
-}
-
-.water {
-  fill: var(--ws-color-broadcast-scene-water);
-}
-
+/*
+ * The broadcasts' sequence, timed from their footage: the cool arc is there
+ * from the cut; the warm arc sweeps up from the bottom-left corner at 0.9s;
+ * the title fades and grows into place from 1.6s, and the logo from 1.9s, so
+ * all of it is settled by 2.8s. `INTRO_MS` holds the card past that.
+ */
 .warm {
   fill: var(--ws-color-broadcast-scene-arc-warm);
+  transform-box: fill-box;
+  transform-origin: 0 100%;
+  animation-name: sweep;
+  animation-duration: var(--ws-duration-sweep);
+  animation-timing-function: var(--ws-easing-enter);
+  animation-delay: 900ms;
+  animation-fill-mode: both;
+}
+
+@keyframes sweep {
+  from {
+    transform: translate(-100%, 60%);
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .warm,
+  .title,
+  .logo {
+    animation: none;
+  }
 }
 
 /* The frame's logo box, larger, in the cool arc's corner. */
@@ -70,6 +89,11 @@
   text-align: center;
   text-shadow: 2px 2px 0 var(--ws-color-broadcast-shadow);
   text-transform: uppercase;
+  animation-name: reveal;
+  animation-duration: var(--ws-duration-reveal);
+  animation-timing-function: var(--ws-easing-enter);
+  animation-delay: 1900ms;
+  animation-fill-mode: both;
 }
 
 .title {
@@ -82,6 +106,12 @@
   font-weight: var(--ws-font-weight-regular);
   line-height: var(--ws-line-height-tight);
   filter: drop-shadow(3px 4px 0 var(--ws-color-broadcast-shadow));
+  transform-origin: 40% 50%;
+  animation-name: reveal;
+  animation-duration: var(--ws-duration-reveal);
+  animation-timing-function: var(--ws-easing-enter);
+  animation-delay: 1600ms;
+  animation-fill-mode: both;
 }
 
 /* Silver: each line lit from the top, darker toward its foot. */

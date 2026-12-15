@@ -8,9 +8,9 @@ The fleet rules (spec, branch, commit, PR, and how a CI stub on [chrisgriffin/wo
 ## Verify gate
 
 `npm run verify`, the chain CI runs as `build / ci`, typecheck and the app's build included, then `npx --yes knip@6.46.1`; run both before opening a PR.
-`storybook / ci` is the only check that builds this checkout's Storybook; Netlify (`netlify.toml`) publishes both, production from `main` and a preview per PR through the shared `deploy-preview.yml`: the app at `/`, the Storybook at `storybook/`.
+`storybook / ci` is the only check that builds this checkout's Storybook; Netlify (`netlify.toml`) publishes both, production from `main` and a per-PR preview via `deploy-preview.yml`: the app at `/`, the Storybook at `storybook/`.
 
-CI here is the build, Storybook, deploy preview and release stubs, the Evaluator gate (`evaluator-gate.yml`), and the `@claude` mention stub (`claude-mention.yml`); Netlify deploys outside CI, and there is no branch ruleset. `test-utils/workflow-stubs.test.ts` holds the two fleet stubs and the Release PR stub to their callee, secrets and target.
+CI here is the build, Storybook, deploy preview and release stubs, the Evaluator gate (`evaluator-gate.yml`), and the `@claude` mention stub (`claude-mention.yml`); there is no branch ruleset. `test-utils/workflow-stubs.test.ts` holds the two fleet stubs and the Release PR stub to their callee, secrets and target.
 
 ## Integration branch
 

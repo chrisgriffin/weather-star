@@ -19,6 +19,11 @@
     "display": {
       "$type": "fontFamily",
       "$value": "{font-family.goudy}"
+    },
+    "logo": {
+      "$type": "fontFamily",
+      "$value": "{font-family.archivo}",
+      "$description": "The logo box's heavy condensed capitals, after the era's cable logos; set with font-stretch 75%."
     }
   },
   "font-weight": {
@@ -37,6 +42,10 @@
     "bold": {
       "$type": "fontWeight",
       "$value": "{font-weight.700}"
+    },
+    "black": {
+      "$type": "fontWeight",
+      "$value": "{font-weight.900}"
     }
   },
   "font-size": {

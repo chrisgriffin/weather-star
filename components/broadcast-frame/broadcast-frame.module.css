@@ -86,7 +86,10 @@
      logos had. */
   outline: var(--ws-border-strong) solid var(--ws-color-broadcast-logo);
   background: var(--ws-color-broadcast-logo);
-  box-shadow: 2px 2px 0 var(--ws-color-broadcast-shadow);
+
+  /* Spread by the rim's width, so the drop shadow clears the rim (which
+     paints over it) by the full offset. */
+  box-shadow: 2px 2px 0 var(--ws-border-strong) var(--ws-color-broadcast-shadow);
   font-family: var(--ws-font-family-logo);
   font-size: var(--ws-font-size-xl);
   font-weight: var(--ws-font-weight-black);

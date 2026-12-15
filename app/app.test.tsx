@@ -360,6 +360,11 @@ test("the logo sets VAPOR, WEATHER and 9000 in the era's cable-logo style (#96, 
     expect(rule).toContain("font-weight: var(--ws-font-weight-black)")
     expect(rule).toMatch(/border: [^;]*var\(--ws-color-broadcast-logo-edge\)/)
     expect(rule).toMatch(/outline: [^;]*var\(--ws-color-broadcast-logo\)/)
+    // The drop shadow is spread by the rim's width, or the rim hides it.
+    expect(rule).toMatch(/outline: var\(--ws-border-strong\) /)
+    expect(rule).toMatch(
+      /box-shadow:\s*\d+px \d+px 0 var\(--ws-border-strong\)\s+var\(--ws-color-broadcast-shadow\)/,
+    )
   }
   for (const page of ["index.html", ".storybook/preview-head.html"]) {
     expect(readFileSync(page, "utf8")).toContain(

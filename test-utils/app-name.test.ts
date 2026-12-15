@@ -9,7 +9,7 @@ import { expect, test } from "vitest"
 const root = join(dirname(fileURLToPath(import.meta.url)), "..")
 const read = (path: string) => readFileSync(join(root, path), "utf8")
 
-const NAME = "VaporSTAR 101010"
+const NAME = "VaporWeather 9000"
 
 test("the browser tab names the app (#92)", () => {
   expect(read("index.html")).toContain(`<title>${NAME}</title>`)

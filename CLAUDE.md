@@ -1,4 +1,4 @@
-# Claude Instructions — VaporSTAR 101010
+# Claude Instructions — VaporWeather 9000
 
 A browser weather app (repo `weather-star`) in the style of 1990s local cable forecasts, built on its own design system, which a coding agent can work in without drifting from its tokens and contracts. The app is `app/`; the design system is everything else.
 How it works, for a person: [`docs/architecture.md`](docs/architecture.md).

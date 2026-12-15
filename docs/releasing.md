@@ -1,6 +1,6 @@
 # Releasing
 
-A release of VaporSTAR 101010 (`weather-star` on GitHub) is a `vX.Y.Z` tag with a GitHub Release, whose notes are that version's `CHANGELOG.md` entry. The package is private: a release attaches no file and publishes to no registry.
+A release of VaporWeather 9000 (`weather-star` on GitHub) is a `vX.Y.Z` tag with a GitHub Release, whose notes are that version's `CHANGELOG.md` entry. The package is private: a release attaches no file and publishes to no registry.
 
 ## How a release happens
 

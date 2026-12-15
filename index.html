@@ -3,11 +3,70 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VaporWeather 9000 — 1990s cable-style local forecast</title>
     <meta
       name="description"
-      content="A browser weather app in the style of 1990s local cable forecasts."
+      content="VaporWeather 9000 is a free browser weather app in the style of 1990s cable TV local forecasts, with live National Weather Service data for any US city or ZIP: current conditions, local and extended forecasts, a looping radar map and a travel forecast."
     />
-    <title>VaporWeather 9000</title>
+    <link rel="canonical" href="https://chrisgriffin.github.io/weather-star/" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#13175c" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="VaporWeather 9000" />
+    <meta property="og:title" content="VaporWeather 9000" />
+    <meta
+      property="og:description"
+      content="VaporWeather 9000 is a free browser weather app in the style of 1990s cable TV local forecasts, with live National Weather Service data for any US city or ZIP: current conditions, local and extended forecasts, a looping radar map and a travel forecast."
+    />
+    <meta
+      property="og:url"
+      content="https://chrisgriffin.github.io/weather-star/"
+    />
+    <meta
+      property="og:image"
+      content="https://chrisgriffin.github.io/weather-star/og-image.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="The VaporWeather 9000 title card: the app's logo and Local Forecast over a 1990s-style sky."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="VaporWeather 9000" />
+    <meta
+      name="twitter:description"
+      content="VaporWeather 9000 is a free browser weather app in the style of 1990s cable TV local forecasts, with live National Weather Service data for any US city or ZIP: current conditions, local and extended forecasts, a looping radar map and a travel forecast."
+    />
+    <meta
+      name="twitter:image"
+      content="https://chrisgriffin.github.io/weather-star/og-image.png"
+    />
+    <link rel="sitemap" type="application/xml" href="./sitemap.xml" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "VaporWeather 9000",
+        "url": "https://chrisgriffin.github.io/weather-star/",
+        "description": "VaporWeather 9000 is a free browser weather app in the style of 1990s cable TV local forecasts, with live National Weather Service data for any US city or ZIP: current conditions, local and extended forecasts, a looping radar map and a travel forecast.",
+        "applicationCategory": "WeatherApplication",
+        "operatingSystem": "Any (web browser)",
+        "browserRequirements": "Requires JavaScript",
+        "isAccessibleForFree": true,
+        "inLanguage": "en-US",
+        "image": "https://chrisgriffin.github.io/weather-star/og-image.png",
+        "screenshot": "https://chrisgriffin.github.io/weather-star/og-image.png",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "areaServed": { "@type": "Country", "name": "United States" },
+        "isBasedOn": [
+          "https://www.weather.gov/documentation/services-web-api",
+          "https://mesonet.agron.iastate.edu/ogc/",
+          "https://open-meteo.com/en/docs/geocoding-api"
+        ],
+        "sameAs": "https://github.com/chrisgriffin/weather-star"
+      }
+    </script>
     <!-- The three families the tokens name (tokens/json/primitives/typography.json);
          .storybook/preview-head.html carries the same links. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -18,7 +77,65 @@
     />
   </head>
   <body>
-    <div id="root"></div>
+    <!-- What a crawler, or a browser without JavaScript, reads; the app
+         replaces it when it mounts (app/main.tsx). -->
+    <div id="root">
+      <main>
+        <h1>VaporWeather 9000</h1>
+        <p>
+          VaporWeather 9000 is a free browser weather app in the style of 1990s
+          cable TV local forecasts, with live National Weather Service data for
+          any US city or ZIP: current conditions, local and extended forecasts,
+          a looping radar map and a travel forecast.
+        </p>
+        <h2>What it shows</h2>
+        <ul>
+          <li>
+            Current Conditions: temperature, sky, wind, humidity, dewpoint,
+            ceiling, visibility and pressure from the nearest weather station.
+          </li>
+          <li>
+            Local Forecast: today, tonight and tomorrow in the forecast's own
+            words, headed by any active alerts.
+          </li>
+          <li>
+            Extended Forecast: the next three days' highs, lows and skies.
+          </li>
+          <li>
+            Local Radar: the last fifty minutes of NEXRAD radar over the area,
+            with nearby cities' temperatures.
+          </li>
+          <li>Travel Forecast: highs and lows for major US cities.</li>
+        </ul>
+        <p>
+          Choose a city or ZIP, imperial or metric units, and a 12- or 24-hour
+          clock in Settings. The screens cycle about every ten seconds, as cable
+          local forecasts did.
+        </p>
+        <h2>Where the data comes from</h2>
+        <ul>
+          <li>
+            <a href="https://www.weather.gov/documentation/services-web-api"
+              >The National Weather Service API</a
+            >: observations, forecasts and alerts.
+          </li>
+          <li>
+            <a href="https://mesonet.agron.iastate.edu/ogc/"
+              >Iowa State University's NEXRAD mosaic</a
+            >: the radar.
+          </li>
+          <li>
+            <a href="https://open-meteo.com/en/docs/geocoding-api"
+              >Open-Meteo's geocoder</a
+            >: the city and ZIP search.
+          </li>
+        </ul>
+        <p>
+          VaporWeather 9000 needs JavaScript to run. Its source is on
+          <a href="https://github.com/chrisgriffin/weather-star">GitHub</a>.
+        </p>
+      </main>
+    </div>
     <script type="module" src="/app/main.tsx"></script>
   </body>
 </html>

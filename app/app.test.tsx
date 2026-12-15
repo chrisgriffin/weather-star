@@ -354,12 +354,26 @@ test("the logo sets VAPOR, WEATHER and 9000 in the era's cable-logo style, the s
     "font-family: var(--ws-font-family-logo)",
     "font-weight: var(--ws-font-weight-black)",
     "text-transform: uppercase",
-    "border: 0.15em solid var(--ws-color-broadcast-logo-edge)",
-    "outline: 0.08em solid var(--ws-color-broadcast-logo)",
-    "box-shadow: 0.1em 0.1em 0 0.08em var(--ws-color-broadcast-shadow)",
+    "border: var(--ws-border-logo-ring) solid var(--ws-color-broadcast-logo-edge)",
+    "border-radius: var(--ws-radius-logo)",
+    "outline: var(--ws-border-logo-rim) solid var(--ws-color-broadcast-logo)",
+    "box-shadow: 0.1em 0.1em 0 var(--ws-border-logo-rim)",
   ])
-    expect(rule).toContain(part)
+    expect(rule.replace(/\s+/g, " ")).toContain(part)
   expect(rule).not.toMatch(/\d+px/)
+  // The ring, rim and corner are em tokens, so they scale with the slot.
+  const tokens = readFileSync("tokens/css/tokens.css", "utf8")
+  for (const [name, value] of [
+    ["border-logo-ring", "0.15em"],
+    ["border-logo-rim", "0.08em"],
+    ["radius-logo", "0.55em"],
+  ])
+    expect(tokens).toContain(`--ws-${name}: ${value};`)
+  // Until Roboto Condensed loads, the name falls to a condensed face, never
+  // a normal-width one that would run WEATHER into the ring.
+  expect(tokens).toMatch(
+    /--ws-font-family-logo: "Roboto Condensed", "Arial Narrow", sans-serif;/,
+  )
   // Both slots are 5.2 by 4.1 em at their own font size, so the logo keeps
   // its proportions on every screen.
   const px = (name: string) =>

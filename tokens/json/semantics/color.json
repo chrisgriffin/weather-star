@@ -443,56 +443,6 @@
           }
         }
       },
-      "scene-sky": {
-        "$type": "color",
-        "$value": "{color.slate.400}",
-        "$extensions": {
-          "mode": {
-            "light": "{color.slate.400}",
-            "dark": "{color.slate.400}"
-          }
-        }
-      },
-      "scene-cloud": {
-        "$type": "color",
-        "$value": "{color.sand.100}",
-        "$extensions": {
-          "mode": {
-            "light": "{color.sand.100}",
-            "dark": "{color.sand.100}"
-          }
-        }
-      },
-      "scene-ridge": {
-        "$type": "color",
-        "$value": "{color.brown.500}",
-        "$extensions": {
-          "mode": {
-            "light": "{color.brown.500}",
-            "dark": "{color.brown.500}"
-          }
-        }
-      },
-      "scene-ridge-shade": {
-        "$type": "color",
-        "$value": "{color.brown.700}",
-        "$extensions": {
-          "mode": {
-            "light": "{color.brown.700}",
-            "dark": "{color.brown.700}"
-          }
-        }
-      },
-      "scene-water": {
-        "$type": "color",
-        "$value": "{color.slate.700}",
-        "$extensions": {
-          "mode": {
-            "light": "{color.slate.700}",
-            "dark": "{color.slate.700}"
-          }
-        }
-      },
       "scene-arc-warm": {
         "$type": "color",
         "$value": "{color.red.600}",

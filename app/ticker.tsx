@@ -1,13 +1,8 @@
-import {
-  type Dispatch,
-  type SetStateAction,
-  useEffect,
-  useState,
-  useSyncExternalStore,
-} from "react"
+import { type Dispatch, type SetStateAction, useEffect, useState } from "react"
 
 import { CONDITION_LABELS } from "../components/condition-icon"
 import { ADS } from "./ads"
+import { usePrefersStill } from "./reduced-motion"
 import type { Units } from "./settings"
 import styles from "./ticker.module.css"
 import * as display from "./weather/display"
@@ -113,23 +108,6 @@ export function conditionLines(
   ].filter(Boolean)
   if (sight.length) lines.push(sight.join("   "))
   return lines
-}
-
-const REDUCED_MOTION = "(prefers-reduced-motion: reduce)"
-
-const reducedMotion = () =>
-  typeof window.matchMedia === "function"
-    ? window.matchMedia(REDUCED_MOTION)
-    : null
-
-const prefersStill = () => reducedMotion()?.matches ?? false
-
-/** Calls `onChange` whenever the reduced-motion setting changes. */
-const watchStill = (onChange: () => void) => {
-  const query = reducedMotion()
-  if (typeof query?.addEventListener !== "function") return () => {}
-  query.addEventListener("change", onChange)
-  return () => query.removeEventListener("change", onChange)
 }
 
 /** The gap between one ad and the next on the marquee. */
@@ -289,7 +267,7 @@ export function Ticker({
   ads?: readonly string[]
   state?: TickerState
 }) {
-  const still = useSyncExternalStore(watchStill, prefersStill)
+  const still = usePrefersStill()
   const own = useTickerState()
   const { lineStep, adStep, crawled } = state ?? own
   return mode === "conditions" && lines.length ? (

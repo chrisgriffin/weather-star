@@ -18,8 +18,8 @@ A release of VaporWeather 9000 (`weather-star` on GitHub) is a `vX.Y.Z` tag with
    `sync/main-to-develop-*` PR instead, for a human to merge.
 
 All three files are thin stubs calling the shared release workflows in the
-public `chrisgriffin/workflows` repo. The same push to `main` also runs
-`deploy-pages.yml`, so the published app and Storybook follow the release.
+public `chrisgriffin/workflows` repo. Netlify publishes the app and Storybook from `develop`, not `main`
+(`netlify.toml`), so the live site runs ahead of the release.
 
 ## Versioning
 
@@ -49,7 +49,7 @@ through `release-pr.yml`. Merging it runs steps 4 and 5 above.
 ## What this repo ships
 
 - A tag and a GitHub Release, nothing more: `create-github-release.yml` passes no build command, no assets and no registry.
-- The app at the repo's GitHub Pages URL and the Storybook under `storybook/` there, both rebuilt by `deploy-pages.yml` from the same push to `main`.
+- Nothing deployed: Netlify publishes [vaporweather-9000.netlify.app](https://vaporweather-9000.netlify.app/) from `develop` (`netlify.toml`).
 
 ## Manual steps
 

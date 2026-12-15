@@ -130,9 +130,19 @@ const rule = (selector: string) =>
     .filter(([, s]) => s.trim().split(/,\s*/).includes(selector))
     .map(([, , body]) => body)
     .join("\n")
-const tokens = readFileSync("tokens/css/tokens.css", "utf8")
-const token = (name: string) =>
-  Number(new RegExp(`--ws-${name}:\\s*(\\d+)ms`).exec(tokens)![1])
+// Read from the token source, not the generated, gitignored tokens.css, so
+// the test runs without a build:tokens first.
+const motion = (tier: string) =>
+  JSON.parse(readFileSync(`tokens/json/${tier}/motion.json`, "utf8"))
+const semantic = motion("semantics")
+const primitive = motion("primitives")
+const token = (name: string) => {
+  const [group, key] = name.split("-") as [string, string]
+  const alias = /^\{duration\.(\d+)\}$/.exec(semantic[group][key].$value)![1]!
+  const { value, unit } = primitive.duration[alias].$value
+  expect(unit).toBe("ms")
+  return value as number
+}
 // Each delay is a motion token, as every motion value in a stylesheet is.
 const delay = (selector: string) =>
   token(

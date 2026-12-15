@@ -91,9 +91,9 @@ const chunks = <T,>(items: T[], size: number) =>
 /** The app's name in the logo box: "Vapor", "Weather" and "9000", stacked. */
 const LOGO = (
   <span className={logoStyles.logo}>
-    <span className={logoStyles.lead}>Vapor</span>
-    <span className={logoStyles.name}>Weather </span>
-    <span className={logoStyles.number}>9000</span>
+    <span>Vapor</span>
+    <span>Weather </span>
+    <span>9000</span>
   </span>
 )
 

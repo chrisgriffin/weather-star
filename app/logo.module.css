@@ -1,23 +1,11 @@
-/* The name stacked as the era's channel logos set theirs: its first word
-   small, the second large, and the number under it, flush left in the box.
-   It keeps its own case, though the logo boxes set their text in capitals. */
+/* The name stacked as the era's cable logos set theirs: heavy condensed
+   capitals, every line the same size, centered and set close. The box's
+   typeface, weight and size come from the box around it. */
 .logo {
   display: grid;
-  justify-items: start;
-  text-align: start;
-  text-transform: none;
-}
-
-.lead {
-  font-size: 0.7em;
-}
-
-.name {
-  font-size: 1.3em;
-  letter-spacing: -0.02em;
-}
-
-.number {
-  font-size: 0.9em;
-  letter-spacing: 0.08em;
+  justify-items: center;
+  font-stretch: 75%;
+  line-height: 0.9em;
+  text-align: center;
+  text-transform: uppercase;
 }

@@ -337,21 +337,34 @@ test("switching units keeps the page on screen and the forecast, even when the m
   expect(screen.queryByText("Forecast unavailable")).toBeNull()
 })
 
-test("the logo stacks Vapor, Weather and 9000, in its own case, on the title card (#96, #98)", async () => {
+test("the logo sets VAPOR, WEATHER and 9000 in the era's cable-logo style (#96, #98, #106)", async () => {
   const { readFileSync } = await import("node:fs")
   render(<App introMs={60_000} />)
   const logo = screen.getByText("Weather").parentElement!
-  expect(
-    [...logo.children].map(part => [part.className, part.textContent!.trim()]),
-  ).toEqual([
-    ["lead", "Vapor"],
-    ["name", "Weather"],
-    ["number", "9000"],
+  expect([...logo.children].map(part => part.textContent!.trim())).toEqual([
+    "Vapor",
+    "Weather",
+    "9000",
   ])
   expect(logo).toHaveClass("logo")
   const css = readFileSync("app/logo.module.css", "utf8")
-  expect(css).toMatch(
-    /\.logo\s*{[^}]*display:\s*grid[^}]*text-transform:\s*none/,
-  )
+  expect(css).toMatch(/\.logo\s*{[^}]*justify-items:\s*center/)
+  expect(css).toMatch(/\.logo\s*{[^}]*font-stretch:\s*75%/)
+  expect(css).toMatch(/\.logo\s*{[^}]*text-transform:\s*uppercase/)
+  for (const box of [
+    "components/broadcast-frame/broadcast-frame.module.css",
+    "app/screens/title-card.module.css",
+  ]) {
+    const rule = readFileSync(box, "utf8").match(/\n\.logo\s*{[^}]*}/)![0]
+    expect(rule).toContain("font-family: var(--ws-font-family-logo)")
+    expect(rule).toContain("font-weight: var(--ws-font-weight-black)")
+    expect(rule).toMatch(/border: [^;]*var\(--ws-color-broadcast-logo-edge\)/)
+    expect(rule).toMatch(/outline: [^;]*var\(--ws-color-broadcast-logo\)/)
+  }
+  for (const page of ["index.html", ".storybook/preview-head.html"]) {
+    expect(readFileSync(page, "utf8")).toContain(
+      "family=Archivo:wdth,wght@75,900",
+    )
+  }
   expect(document.body).not.toHaveTextContent(/Your\s*Logo/i)
 })

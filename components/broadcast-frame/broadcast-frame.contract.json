@@ -3,7 +3,7 @@
   "id": "broadcast-frame",
   "title": "BroadcastFrame",
   "status": "published",
-  "_comment": "The fixed 640 by 480 frame every forecast screen shares, laid out to the broadcasts' own measure. Its gradients (the backdrop and the header band, drawn below a blank strip of sky), the logo box's overlap of the band, the panel's inset edge glow, the bar's double top line and its calc-ed inset, the tightened em line heights and the radar tone are things a style binding cannot express, so they live in the stylesheet only and Stylelint holds them to the --ws-* tier.",
+  "_comment": "The fixed 640 by 480 frame every forecast screen shares, laid out to the broadcasts' own measure. Its gradients (the backdrop and the header band, drawn below a blank strip of sky), the logo box's overlap of the band and its outer rim, the panel's inset edge glow, the bar's double top line and its calc-ed inset, the tightened em line heights and the radar tone are things a style binding cannot express, so they live in the stylesheet only and Stylelint holds them to the --ws-* tier.",
   "sources": {
     "code": {
       "path": "components/broadcast-frame/broadcast-frame.tsx",
@@ -172,16 +172,16 @@
           }
         },
         "fontSize": {
-          "token": "font-size.md"
+          "token": "font-size.xl"
         },
         "fontWeight": {
-          "token": "font-weight.bold"
+          "token": "font-weight.black"
         },
         "lineHeight": {
           "token": "line-height.tight"
         },
         "fontFamily": {
-          "token": "font-family.heading"
+          "token": "font-family.logo"
         }
       }
     },

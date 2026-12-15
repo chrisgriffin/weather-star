@@ -9,6 +9,7 @@ import { INTRO_MS, useIntro } from "./intro"
 import { loadRadarCities } from "./radar/cities"
 import { CurrentConditionsPanel } from "./screens/current-conditions"
 import { ExtendedForecastPanel } from "./screens/extended-forecast"
+import logoStyles from "./logo.module.css"
 import { LocalForecastPanel, forecastPages } from "./screens/local-forecast"
 import { LocalRadarPanel, RadarLegend } from "./screens/local-radar"
 import { Status } from "./screens/status"
@@ -87,15 +88,13 @@ const chunks = <T,>(items: T[], size: number) =>
     items.slice(i * size, i * size + size),
   )
 
-/** The placeholder in the logo box, until there is a real logo. */
+/** The app's name in the logo box: "The", "VaporWare" and "101010", stacked. */
 const LOGO = (
-  <>
-    Your
-    <br />
-    Logo
-    <br />
-    Here
-  </>
+  <span className={logoStyles.logo}>
+    <span className={logoStyles.article}>The </span>
+    <span className={logoStyles.name}>VaporWare </span>
+    <span className={logoStyles.number}>101010</span>
+  </span>
 )
 
 const weekday = (timeZone: string | null | undefined) =>

@@ -1,0 +1,23 @@
+/* The name stacked as the era's channel logos set theirs: a small article, the
+   name large, and the number under it, flush left in the box. It keeps its
+   own case, though the logo boxes set their text in capitals. */
+.logo {
+  display: grid;
+  justify-items: start;
+  text-align: start;
+  text-transform: none;
+}
+
+.article {
+  font-size: 0.7em;
+}
+
+.name {
+  font-size: 1.1em;
+  letter-spacing: -0.02em;
+}
+
+.number {
+  font-size: 0.9em;
+  letter-spacing: 0.08em;
+}

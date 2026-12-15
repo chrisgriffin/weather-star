@@ -71,32 +71,15 @@
 /* Taller than the band: it overlaps the strip of sky above and the panel
    below. */
 .logo {
-  display: grid;
   flex: none;
-  place-content: center;
   align-self: start;
-  box-sizing: border-box;
   width: 104px;
   height: 82px;
   margin-block-start: calc(-1 * var(--ws-stack-xs));
-  border: var(--ws-border-strong) solid var(--ws-color-broadcast-logo-edge);
-  border-radius: var(--ws-radius-lg);
 
-  /* A thin rim of the box's blue outside its white ring, as the era's cable
-     logos had. */
-  outline: var(--ws-border-strong) solid var(--ws-color-broadcast-logo);
-  background: var(--ws-color-broadcast-logo);
-
-  /* Spread by the rim's width, so the drop shadow clears the rim (which
-     paints over it) by the full offset. */
-  box-shadow: 2px 2px 0 var(--ws-border-strong) var(--ws-color-broadcast-shadow);
-  font-family: var(--ws-font-family-logo);
+  /* The slot's size in em, 5.2 by 4.1, is the size a logo drawn in em
+     fills. */
   font-size: var(--ws-font-size-xl);
-  font-weight: var(--ws-font-weight-black);
-  line-height: var(--ws-line-height-tight);
-  text-align: center;
-  text-shadow: none;
-  text-transform: uppercase;
 }
 
 /* Two lines set tighter than their size, as the broadcasts' titles were. */

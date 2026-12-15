@@ -16,9 +16,9 @@
       "$type": "fontFamily",
       "$value": ["Goudy Bookletter 1911", "Georgia", "serif"]
     },
-    "archivo": {
+    "roboto-condensed": {
       "$type": "fontFamily",
-      "$value": ["Archivo", "Arial Narrow", "sans-serif"]
+      "$value": ["Roboto Condensed", "Arial Narrow", "sans-serif"]
     }
   },
   "font-weight": {

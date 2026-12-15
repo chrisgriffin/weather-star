@@ -22,8 +22,8 @@
     },
     "logo": {
       "$type": "fontFamily",
-      "$value": "{font-family.archivo}",
-      "$description": "The logo box's heavy condensed capitals, after the era's cable logos; set with font-stretch 75%."
+      "$value": "{font-family.roboto-condensed}",
+      "$description": "The logo's heavy condensed capitals, after the era's cable logos, whose face is Helvetica Condensed Black; set at font-weight.black."
     }
   },
   "font-weight": {

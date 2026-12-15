@@ -48,6 +48,13 @@
         "value": 9999,
         "unit": "px"
       }
+    },
+    "em-55": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0.55,
+        "unit": "em"
+      }
     }
   },
   "border-width": {
@@ -70,6 +77,20 @@
       "$value": {
         "value": 3,
         "unit": "px"
+      }
+    },
+    "em-8": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0.08,
+        "unit": "em"
+      }
+    },
+    "em-15": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0.15,
+        "unit": "em"
       }
     }
   }

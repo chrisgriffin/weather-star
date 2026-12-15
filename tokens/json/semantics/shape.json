@@ -15,6 +15,11 @@
     "pill": {
       "$type": "dimension",
       "$value": "{radius.full}"
+    },
+    "logo": {
+      "$type": "dimension",
+      "$value": "{radius.em-55}",
+      "$description": "The logo's corner, in em so it scales with the slot's font size."
     }
   },
   "border": {
@@ -29,6 +34,16 @@
     "heavy": {
       "$type": "dimension",
       "$value": "{border-width.3}"
+    },
+    "logo-ring": {
+      "$type": "dimension",
+      "$value": "{border-width.em-15}",
+      "$description": "The logo's white ring, in em so it scales with the slot's font size."
+    },
+    "logo-rim": {
+      "$type": "dimension",
+      "$value": "{border-width.em-8}",
+      "$description": "The logo's blue rim outside its ring, in em so it scales with the slot's font size."
     }
   }
 }

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import { type ReactNode, useEffect, useRef } from "react"
 
 import footageMp4 from "../assets/title-card-clouds.mp4"
 import footageWebm from "../assets/title-card-clouds.webm"
@@ -12,7 +12,8 @@ import styles from "./title-card.module.css"
  * arc and a cool arc, the logo, and the title in a silver serif. As the
  * broadcasts did, the warm arc sweeps in, then the title fades and grows into
  * place, then the logo; under reduced motion all of it is there at once and
- * the footage holds on its first frame.
+ * the footage holds on its first frame, following the setting live: turned on
+ * mid-card, it stops the footage there; turned off, it plays again.
  *
  * The app shows it while the first conditions load, where `status` tells a
  * screen reader what is loading, and in place of a screen that failed, where
@@ -29,9 +30,24 @@ export function TitleCard({
   showStatus?: boolean
 }) {
   const still = usePrefersStill()
+  const footage = useRef<HTMLVideoElement>(null)
+  // `autoPlay` acts only at load, so a change of the setting while the card
+  // is up (the failed-screen card can stay indefinitely) is applied here.
+  useEffect(() => {
+    const video = footage.current
+    if (!video) return
+    if (still) {
+      video.pause()
+      video.currentTime = 0
+    } else {
+      // A browser that refuses autoplay rejects; the poster stands in.
+      void video.play()?.catch(() => {})
+    }
+  }, [still])
   return (
     <section className={styles.card} aria-labelledby="title-card-heading">
       <video
+        ref={footage}
         className={styles.footage}
         poster={poster}
         autoPlay={!still}

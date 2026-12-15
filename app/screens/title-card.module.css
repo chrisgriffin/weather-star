@@ -45,7 +45,7 @@
   animation-name: sweep;
   animation-duration: var(--ws-duration-sweep);
   animation-timing-function: var(--ws-easing-enter);
-  animation-delay: 900ms;
+  animation-delay: var(--ws-delay-sweep);
   animation-fill-mode: both;
 }
 
@@ -92,7 +92,7 @@
   animation-name: reveal;
   animation-duration: var(--ws-duration-reveal);
   animation-timing-function: var(--ws-easing-enter);
-  animation-delay: 1900ms;
+  animation-delay: var(--ws-delay-logo);
   animation-fill-mode: both;
 }
 
@@ -110,7 +110,7 @@
   animation-name: reveal;
   animation-duration: var(--ws-duration-reveal);
   animation-timing-function: var(--ws-easing-enter);
-  animation-delay: 1600ms;
+  animation-delay: var(--ws-delay-title);
   animation-fill-mode: both;
 }
 

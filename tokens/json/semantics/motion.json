@@ -23,6 +23,23 @@
       "$value": "{duration.900}"
     }
   },
+  "delay": {
+    "sweep": {
+      "$type": "duration",
+      "$description": "How long the title card holds before its warm arc sweeps in, as the broadcasts' did.",
+      "$value": "{duration.900}"
+    },
+    "title": {
+      "$type": "duration",
+      "$description": "How long the title card holds before its title fades and grows into place.",
+      "$value": "{duration.1600}"
+    },
+    "logo": {
+      "$type": "duration",
+      "$description": "How long the title card holds before its logo fades and grows into place.",
+      "$value": "{duration.1900}"
+    }
+  },
   "easing": {
     "standard": {
       "$type": "cubicBezier",

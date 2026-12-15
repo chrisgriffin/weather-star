@@ -1,13 +1,30 @@
-import { render, screen } from "@testing-library/react"
+import { act, render, screen } from "@testing-library/react"
 import { readFileSync } from "node:fs"
 
-import { afterEach, expect, test, vi } from "vitest"
+import { afterEach, beforeEach, expect, test, vi } from "vitest"
 
 import { expectNoViolations } from "../../test-utils/axe"
 import { INTRO_MS } from "../intro"
 import { TitleCard } from "./title-card"
 
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+})
+
+// jsdom implements no media playback; record the calls instead.
+const media = () => ({
+  play: vi
+    .spyOn(HTMLMediaElement.prototype, "play")
+    .mockResolvedValue(undefined),
+  pause: vi
+    .spyOn(HTMLMediaElement.prototype, "pause")
+    .mockImplementation(() => {}),
+})
+let playback: ReturnType<typeof media>
+beforeEach(() => {
+  playback = media()
+})
 
 const card = () =>
   render(<TitleCard logo="Your logo here" status="Getting the weather…" />)
@@ -75,6 +92,35 @@ test("under reduced motion, the footage holds on its poster (#102)", () => {
   expect(container.querySelector("video")!.autoplay).toBe(false)
 })
 
+test("follows reduced motion live: stops the footage when it turns on mid-card, plays it when it turns off (#102)", () => {
+  const { play, pause } = playback
+  let reduce = false
+  const listeners = new Set<() => void>()
+  vi.stubGlobal("matchMedia", (q: string) => ({
+    get matches() {
+      return q === "(prefers-reduced-motion: reduce)" && reduce
+    },
+    addEventListener: (_: string, f: () => void) => listeners.add(f),
+    removeEventListener: (_: string, f: () => void) => listeners.delete(f),
+  }))
+  const set = (value: boolean) =>
+    act(() => {
+      reduce = value
+      listeners.forEach(f => f())
+    })
+  const { container } = card()
+  const video = container.querySelector("video")!
+  play.mockClear()
+
+  set(true)
+  expect(pause.mock.contexts).toEqual([video])
+  expect(video.currentTime).toBe(0)
+  expect(play).not.toHaveBeenCalled()
+
+  set(false)
+  expect(play.mock.contexts).toEqual([video])
+})
+
 const css = readFileSync("app/screens/title-card.module.css", "utf8").replace(
   /\/\*[\s\S]*?\*\//g,
   "",
@@ -84,11 +130,14 @@ const rule = (selector: string) =>
     .filter(([, s]) => s.trim().split(/,\s*/).includes(selector))
     .map(([, , body]) => body)
     .join("\n")
-const delay = (selector: string) =>
-  Number(/animation-delay:\s*(\d+)ms/.exec(rule(selector))![1])
 const tokens = readFileSync("tokens/css/tokens.css", "utf8")
 const token = (name: string) =>
   Number(new RegExp(`--ws-${name}:\\s*(\\d+)ms`).exec(tokens)![1])
+// Each delay is a motion token, as every motion value in a stylesheet is.
+const delay = (selector: string) =>
+  token(
+    /animation-delay:\s*var\(--ws-(delay-[a-z]+)\)/.exec(rule(selector))![1]!,
+  )
 
 test("comes in as the broadcasts did: the warm arc, then the title, then the logo (#102)", () => {
   expect(rule(".warm")).toMatch(/animation-name:\s*sweep/)

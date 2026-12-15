@@ -337,7 +337,7 @@ test("switching units keeps the page on screen and the forecast, even when the m
   expect(screen.queryByText("Forecast unavailable")).toBeNull()
 })
 
-test("the logo sets VAPOR, WEATHER and 9000 in the era's cable-logo style (#96, #98, #106)", async () => {
+test("the logo sets VAPOR, WEATHER and 9000 in the era's cable-logo style, the same on every screen (#96, #98, #106, #108)", async () => {
   const { readFileSync } = await import("node:fs")
   render(<App introMs={60_000} />)
   const logo = screen.getByText("Weather").parentElement!
@@ -347,28 +347,42 @@ test("the logo sets VAPOR, WEATHER and 9000 in the era's cable-logo style (#96, 
     "9000",
   ])
   expect(logo).toHaveClass("logo")
+  // One logo, box and text, drawn in em: each slot only places and sizes it.
   const css = readFileSync("app/logo.module.css", "utf8")
-  expect(css).toMatch(/\.logo\s*{[^}]*justify-items:\s*center/)
-  expect(css).toMatch(/\.logo\s*{[^}]*font-stretch:\s*75%/)
-  expect(css).toMatch(/\.logo\s*{[^}]*text-transform:\s*uppercase/)
-  for (const box of [
-    "components/broadcast-frame/broadcast-frame.module.css",
-    "app/screens/title-card.module.css",
-  ]) {
-    const rule = readFileSync(box, "utf8").match(/\n\.logo\s*{[^}]*}/)![0]
-    expect(rule).toContain("font-family: var(--ws-font-family-logo)")
-    expect(rule).toContain("font-weight: var(--ws-font-weight-black)")
-    expect(rule).toMatch(/border: [^;]*var\(--ws-color-broadcast-logo-edge\)/)
-    expect(rule).toMatch(/outline: [^;]*var\(--ws-color-broadcast-logo\)/)
-    // The drop shadow is spread by the rim's width, or the rim hides it.
-    expect(rule).toMatch(/outline: var\(--ws-border-strong\) /)
-    expect(rule).toMatch(
-      /box-shadow:\s*\d+px \d+px 0 var\(--ws-border-strong\)\s+var\(--ws-color-broadcast-shadow\)/,
+  const rule = css.match(/\.logo\s*{[^}]*}/)![0]
+  for (const part of [
+    "font-family: var(--ws-font-family-logo)",
+    "font-weight: var(--ws-font-weight-black)",
+    "text-transform: uppercase",
+    "border: 0.15em solid var(--ws-color-broadcast-logo-edge)",
+    "outline: 0.08em solid var(--ws-color-broadcast-logo)",
+    "box-shadow: 0.1em 0.1em 0 0.08em var(--ws-color-broadcast-shadow)",
+  ])
+    expect(rule).toContain(part)
+  expect(rule).not.toMatch(/\d+px/)
+  // Both slots are 5.2 by 4.1 em at their own font size, so the logo keeps
+  // its proportions on every screen.
+  const px = (name: string) =>
+    Number(
+      readFileSync("tokens/css/tokens.css", "utf8").match(
+        new RegExp(`--ws-font-size-${name}: (\\d+)px`),
+      )![1],
     )
+  for (const [file, size] of [
+    ["components/broadcast-frame/broadcast-frame.module.css", "xl"],
+    ["app/screens/title-card.module.css", "3xl"],
+  ]) {
+    const slot = readFileSync(file, "utf8").match(/\n\.logo\s*{[^}]*}/)![0]
+    expect(slot).toContain(`font-size: var(--ws-font-size-${size})`)
+    expect(slot).not.toMatch(/border|background|font-family/)
+    const width = Number(slot.match(/width: (\d+)px/)![1])
+    const height = Number(slot.match(/height: (\d+)px/)![1])
+    expect(width / px(size)).toBeCloseTo(5.2, 1)
+    expect(height / px(size)).toBeCloseTo(4.1, 1)
   }
   for (const page of ["index.html", ".storybook/preview-head.html"]) {
     expect(readFileSync(page, "utf8")).toContain(
-      "family=Archivo:wdth,wght@75,900",
+      "family=Roboto+Condensed:wght@900",
     )
   }
   expect(document.body).not.toHaveTextContent(/Your\s*Logo/i)

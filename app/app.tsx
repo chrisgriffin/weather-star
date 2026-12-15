@@ -9,7 +9,7 @@ import { INTRO_MS, useIntro } from "./intro"
 import { loadRadarCities } from "./radar/cities"
 import { CurrentConditionsPanel } from "./screens/current-conditions"
 import { ExtendedForecastPanel } from "./screens/extended-forecast"
-import logoStyles from "./logo.module.css"
+import { Logo } from "./logo"
 import { LocalForecastPanel, forecastPages } from "./screens/local-forecast"
 import { LocalRadarPanel, RadarLegend } from "./screens/local-radar"
 import { Status } from "./screens/status"
@@ -88,15 +88,6 @@ const chunks = <T,>(items: T[], size: number) =>
     items.slice(i * size, i * size + size),
   )
 
-/** The app's name in the logo box: "Vapor", "Weather" and "9000", stacked. */
-const LOGO = (
-  <span className={logoStyles.logo}>
-    <span>Vapor</span>
-    <span>Weather </span>
-    <span>9000</span>
-  </span>
-)
-
 const weekday = (timeZone: string | null | undefined) =>
   new Intl.DateTimeFormat("en-US", {
     weekday: "long",
@@ -130,7 +121,7 @@ function Rotation({
   return (
     <>
       <BroadcastFrame
-        logo={LOGO}
+        logo={<Logo />}
         title={page.title}
         subtitle={page.subtitle}
         clock={
@@ -291,11 +282,15 @@ export function App({
     <>
       <Stage>
         {intro ? (
-          <TitleCard logo={LOGO} status="Getting the weather…" />
+          <TitleCard logo={<Logo />} status="Getting the weather…" />
         ) : (
           <ScreenGuard
             fallback={
-              <TitleCard logo={LOGO} status="Weather unavailable" showStatus />
+              <TitleCard
+                logo={<Logo />}
+                status="Weather unavailable"
+                showStatus
+              />
             }
             resetKeys={[place.location, current, forecast, travel, radarCities]}
           >

@@ -24,7 +24,7 @@
         "/^border(-[a-z]+)*-radius$/",
         "/^(margin|padding)(-[a-z]+)*$/",
         "/gap$/",
-        "/^(transition|animation)-(duration|timing-function)$/"
+        "/^(transition|animation)-(duration|timing-function|delay)$/"
       ],
       {
         "expandShorthand": true,

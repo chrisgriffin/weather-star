@@ -55,13 +55,14 @@ function bodyRefs(source: string) {
 }
 
 describe("every workflow stub (#28)", () => {
-  test("the seven fleet stubs each call a chrisgriffin/workflows body", () => {
+  test("the eight fleet stubs each call a chrisgriffin/workflows body", () => {
     expect(
       WORKFLOWS.filter(name => bodyRefs(read(name)).length > 0).sort(),
     ).toEqual([
       "build-check.yml",
       "claude-mention.yml",
       "create-github-release.yml",
+      "deploy-preview.yml",
       "evaluator-gate.yml",
       "release-pr.yml",
       "storybook-check.yml",
@@ -187,6 +188,21 @@ describe("release-pr.yml", () => {
   // and a name it does not declare fails the run at startup (#28).
   test("#16 #28 passes RELEASE_PR_TOKEN alone", () => {
     expect(mapUnder(source, "secrets")).toEqual({
+      RELEASE_PR_TOKEN: "${{ secrets.RELEASE_PR_TOKEN }}",
+    })
+  })
+})
+
+describe("deploy-preview.yml (#110)", () => {
+  const source = read("deploy-preview.yml")
+
+  test("calls the fleet's one preview body for this repo's Netlify site", () => {
+    expect(uses(source)).toEqual([
+      `${BODIES}/_reusable-deploy-preview.yml@develop`,
+    ])
+    expect(mapUnder(source, "with")).toEqual({ site: "vaporweather-9000" })
+    expect(mapUnder(source, "secrets")).toEqual({
+      NETLIFY_PREVIEW_HOOK: "${{ secrets.NETLIFY_PREVIEW_HOOK }}",
       RELEASE_PR_TOKEN: "${{ secrets.RELEASE_PR_TOKEN }}",
     })
   })

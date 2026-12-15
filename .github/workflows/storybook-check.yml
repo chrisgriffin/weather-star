@@ -3,7 +3,7 @@ name: Storybook Check
 # Thin trigger stub, like build-check.yml: the job body is the public
 # chrisgriffin/workflows repo's _reusable-node-ci.yml at `develop`. It reports as
 # `storybook / ci`, builds the tokens and the Storybook on every PR, and
-# Netlify (netlify.toml) publishes the same build on a push to develop. It is the one
+# Netlify (netlify.toml) publishes the same build on a push to main. It is the one
 # Storybook gate: `npm run verify`, in build-check.yml, does not build it.
 
 on:

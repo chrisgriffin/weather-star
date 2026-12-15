@@ -1,11 +1,14 @@
-# Netlify builds and hosts the app (project vaporweather-9000): a push to
-# develop publishes production at https://vaporweather-9000.netlify.app/, and
-# each PR gets a Deploy Preview at
-# https://deploy-preview-<number>--vaporweather-9000.netlify.app/. The app sits
-# at the root and the Storybook under storybook/, as one build.
+# Netlify builds and hosts the app (project vaporweather-9000), set up as every
+# fleet site is by ops's netlify:sync: a push to main publishes production at
+# https://vaporweather-9000.netlify.app/, Netlify's own PR builds are off, and
+# each PR's preview comes from deploy-preview.yml, the fleet's shared body,
+# at https://<branch>--vaporweather-9000.netlify.app/. The app sits at the root
+# and the Storybook under storybook/, as one build.
 
 [build]
-  command = "npm run build && npm run build-storybook -- --output-dir dist/storybook"
+  # The last step serves the built commit as X-Commit-Ref on every page, which
+  # the shared preview body waits for before linking a preview as current.
+  command = "npm run build && npm run build-storybook -- --output-dir dist/storybook && printf '/*\n  X-Commit-Ref: %s\n' \"$COMMIT_REF\" > dist/_headers"
   publish = "dist"
 
 [build.environment]

@@ -31,7 +31,7 @@ The contract declares the props, the element structure and the tokens the styles
 
 ### Storybook
 
-`.storybook/` runs Storybook on Vite with docs, an accessibility panel (`@storybook/addon-a11y`, which shows findings and fails nothing; the gate's accessibility check is each component's axe test) and a theme toggle that sets `data-theme` on the root. `main.ts` inlines the token manifest and `design-delta audit --json` at start, so the two system pages under `.storybook/pages/` (Tokens, Design Drift) render what the build and the gate already compute. `npm run build-storybook` writes `storybook-static/`. On every push to `develop`, Netlify (`netlify.toml`) builds the app into `dist/` and the Storybook into `dist/storybook/` and publishes that folder: the app at the site root, the Storybook under `storybook/`.
+`.storybook/` runs Storybook on Vite with docs, an accessibility panel (`@storybook/addon-a11y`, which shows findings and fails nothing; the gate's accessibility check is each component's axe test) and a theme toggle that sets `data-theme` on the root. `main.ts` inlines the token manifest and `design-delta audit --json` at start, so the two system pages under `.storybook/pages/` (Tokens, Design Drift) render what the build and the gate already compute. `npm run build-storybook` writes `storybook-static/`. On every push to `main`, Netlify (`netlify.toml`) builds the app into `dist/` and the Storybook into `dist/storybook/` and publishes that folder: the app at the site root, the Storybook under `storybook/`.
 
 ### The agent layer
 
@@ -44,7 +44,7 @@ The contract declares the props, the element structure and the tokens the styles
 - `test-utils/` — helpers the component tests import: `axe.ts` holds `expectNoViolations`, the accessibility assertion every component's test calls, and `a11y-coverage.test.ts` fails the gate on a component test that never calls it, and on a component folder with no test file; `contract-coverage.test.ts` fails it unless a component with no contract fails `drift:verify`.
 - `dist/` — the built app, not tracked.
 - `types/` — ambient declarations TypeScript cannot infer: `css-modules.d.ts` types a `*.module.css` import and a plain stylesheet's side-effect import, both of which Vite resolves at build time. It is the one declaration of either.
-- `.github/workflows/` — CI, the Storybook check, and the release and review-loop triggers. `netlify.toml` is the deploy: Netlify builds the app and the Storybook from `develop` for production and from each PR for a Deploy Preview.
+- `.github/workflows/` — CI, the Storybook check, and the release and review-loop triggers. `netlify.toml` is the deploy: Netlify builds the app and the Storybook from `main` for production, and `deploy-preview.yml`, the fleet's shared preview body, has it build each PR's branch for its preview; ops's `netlify:sync` holds the site to the fleet's one setup.
 - `.design-delta/` — the engine's output, not tracked today: its reports and state are ignored, and a gathered snapshot of the design side will be committed under `snapshots/` once `design-delta.json` names a design file (`design.files` is empty, so none exists yet).
 
 ## How it connects
@@ -68,7 +68,7 @@ npm run scaffold -- name  # a new component directory plus a draft contract
 npm run verify            # the gate CI runs as build / ci; Storybook builds in storybook / ci
 ```
 
-The gate CI runs, and the one to run before pushing, is `npm run verify`: `build:tokens`, `typecheck`, `prettier:check`, `lint`, `lint:styles`, `drift:verify`, `test` and `build`, in that order. `storybook / ci` is the only check that builds this checkout's Storybook (`npm run build:tokens && npm run build-storybook`), and Netlify builds it again, with the app, on a push to `develop`.
+The gate CI runs, and the one to run before pushing, is `npm run verify`: `build:tokens`, `typecheck`, `prettier:check`, `lint`, `lint:styles`, `drift:verify`, `test` and `build`, in that order. `storybook / ci` is the only check that builds this checkout's Storybook (`npm run build:tokens && npm run build-storybook`), and Netlify builds it again, with the app, on a push to `main`.
 
 ## Where to look next
 

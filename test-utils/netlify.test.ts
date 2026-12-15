@@ -1,4 +1,7 @@
-import { existsSync, readFileSync } from "node:fs"
+import { execFileSync } from "node:child_process"
+import { existsSync, mkdirSync, mkdtempSync, readFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 
 // Netlify hosts the site from netlify.toml (#104); GitHub Pages is retired.
@@ -7,11 +10,26 @@ const SITE = "https://vaporweather-9000.netlify.app/"
 
 describe("the Netlify deploy (#104)", () => {
   it("builds the app and the Storybook under storybook/ into dist on Node 22", () => {
-    expect(toml).toMatch(
-      /command = "npm run build && npm run build-storybook -- --output-dir dist\/storybook"/,
+    expect(toml).toContain(
+      'command = "npm run build && npm run build-storybook -- --output-dir dist/storybook &&',
     )
     expect(toml).toMatch(/publish = "dist"/)
     expect(toml).toMatch(/NODE_VERSION = "22"/)
+  })
+
+  it("serves the built commit as X-Commit-Ref, which the preview body waits for (#110)", () => {
+    // The command's last step, as Netlify's shell runs it, writes _headers.
+    const command = JSON.parse(toml.match(/^ {2}command = (".*")$/m)![1])
+    const step = command.split(" && ").at(-1)!
+    const dir = mkdtempSync(join(tmpdir(), "headers-"))
+    mkdirSync(join(dir, "dist"))
+    execFileSync("sh", ["-c", step], {
+      cwd: dir,
+      env: { ...process.env, COMMIT_REF: "abc123" },
+    })
+    expect(readFileSync(join(dir, "dist/_headers"), "utf8")).toBe(
+      "/*\n  X-Commit-Ref: abc123\n",
+    )
   })
 
   it("keeps Vite's hashed assets for a year", () => {

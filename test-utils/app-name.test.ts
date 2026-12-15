@@ -12,7 +12,10 @@ const read = (path: string) => readFileSync(join(root, path), "utf8")
 const NAME = "VaporWeather 9000"
 
 test("the browser tab names the app (#92)", () => {
-  expect(read("index.html")).toContain(`<title>${NAME}</title>`)
+  // The name leads the tab; #100 adds what the page is after it.
+  expect(read("index.html")).toMatch(
+    new RegExp(`<title>${NAME}( — [^<]+)?</title>`),
+  )
 })
 
 test("the README, CLAUDE.md and docs call the app by its name (#92)", () => {

@@ -160,11 +160,36 @@ test("paused, a page that is gone gives way to what sits at its place (#78)", ()
   expect(result.current.index).toBe(1)
 })
 
-test("running, the cycle keeps its place in the list as pages change", () => {
+test("running, the page on screen holds when pages change around it (#112)", () => {
   const { result, rerender } = renderHook(({ keys }) => useCycle(keys, 1000), {
     initialProps: { keys: ["current", "local", "radar"] },
   })
   act(() => result.current.step(2))
   rerender({ keys: ["current", "local-Today-0", "extended", "radar"] })
-  expect(result.current.index).toBe(2)
+  expect(result.current.index).toBe(3)
+})
+
+test("running, a resize that re-pages the forecast neither jumps nor stalls the cycle (#112)", () => {
+  const wide = ["current", "local-Today-0", "extended", "radar"]
+  const narrow = [
+    "current",
+    "local-Today-0",
+    "local-Today-1",
+    "extended",
+    "radar",
+  ]
+  const { result, rerender } = renderHook(({ keys }) => useCycle(keys, 1000), {
+    initialProps: { keys: wide },
+  })
+  act(() => result.current.step(2))
+  expect(wide[result.current.index]).toBe("extended")
+  act(() => vi.advanceTimersByTime(600))
+  // The window is dragged back and forth while the wait runs.
+  rerender({ keys: narrow })
+  expect(narrow[result.current.index]).toBe("extended")
+  act(() => vi.advanceTimersByTime(200))
+  rerender({ keys: wide })
+  expect(wide[result.current.index]).toBe("extended")
+  act(() => vi.advanceTimersByTime(200))
+  expect(wide[result.current.index]).toBe("radar")
 })

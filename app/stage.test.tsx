@@ -1,9 +1,9 @@
 import { act, render, screen } from "@testing-library/react"
-import { expect, test } from "vitest"
+import { expect, test, vi } from "vitest"
 
 import { expectNoViolations } from "../test-utils/axe"
 import { useScreenSize } from "./screen-size"
-import { fitScale, fitScreen, Stage } from "./stage"
+import { fitScale, fitScreen, RESIZE_SETTLE_MS, Stage } from "./stage"
 
 test("fits 4:3 inside the window's shorter side", () => {
   expect(fitScale(1280, 960)).toBe(2)
@@ -40,13 +40,51 @@ test("fills the window, tells the screens their size, and follows a resize", () 
   expect(inner.style.getPropertyValue("--screen-width")).toBe("853px")
   expect(inner.style.getPropertyValue("--screen-height")).toBe("480px")
   expect(screen.getByText("853 by 480")).toBeInTheDocument()
-  act(() => {
-    window.innerWidth = 640
-    window.innerHeight = 480
-    window.dispatchEvent(new Event("resize"))
-  })
-  expect(fit).toHaveStyle({ width: "640px", height: "480px" })
-  expect(screen.getByText("640 by 480")).toBeInTheDocument()
+  vi.useFakeTimers()
+  try {
+    act(() => {
+      window.innerWidth = 640
+      window.innerHeight = 480
+      window.dispatchEvent(new Event("resize"))
+    })
+    act(() => vi.advanceTimersByTime(RESIZE_SETTLE_MS))
+    expect(fit).toHaveStyle({ width: "640px", height: "480px" })
+    expect(screen.getByText("640 by 480")).toBeInTheDocument()
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+test("a drag rescales at once but resizes the screens only once it settles (#112)", () => {
+  vi.useFakeTimers()
+  try {
+    window.innerWidth = 1920
+    window.innerHeight = 1080
+    const sizes: string[] = []
+    const Sizes = () => {
+      const { width, height } = useScreenSize()
+      sizes.push(`${width} by ${height}`)
+      return null
+    }
+    render(
+      <Stage>
+        <Sizes />
+      </Stage>,
+    )
+    const inner = screen.getByTestId("stage-screen")
+    for (let width = 1900; width >= 1280; width -= 20)
+      act(() => {
+        window.innerWidth = width
+        window.dispatchEvent(new Event("resize"))
+        vi.advanceTimersByTime(RESIZE_SETTLE_MS / 4)
+      })
+    expect(inner.style.scale).toBe("2")
+    expect(new Set(sizes)).toEqual(new Set(["853 by 480"]))
+    act(() => vi.advanceTimersByTime(RESIZE_SETTLE_MS))
+    expect(new Set(sizes)).toEqual(new Set(["853 by 480", "640 by 540"]))
+  } finally {
+    vi.useRealTimers()
+  }
 })
 
 test("outside a stage, the screens are 640 by 480", () => {

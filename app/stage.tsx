@@ -1,4 +1,10 @@
-import { type CSSProperties, type ReactNode, useEffect, useState } from "react"
+import {
+  type CSSProperties,
+  type ReactNode,
+  useEffect,
+  useMemo,
+  useState,
+} from "react"
 
 import { SCREEN, ScreenSizeContext } from "./screen-size"
 import styles from "./stage.module.css"
@@ -24,21 +30,51 @@ export function fitScreen(width: number, height: number) {
 
 const windowScreen = () => fitScreen(window.innerWidth, window.innerHeight)
 
-/** The screen for the window, following each resize. */
+/**
+ * How long the window holds still before the screen takes its new size. A
+ * drag fires a resize at every pixel; re-laying the screens on each would
+ * refetch the radar and re-page the forecast all the way through it (#112).
+ */
+export const RESIZE_SETTLE_MS = 200
+
+/**
+ * The screen for the window, following each resize: the scale at once, so
+ * the frame tracks the drag, and the size it is drawn at once the window
+ * settles.
+ */
 export function useWindowScreen() {
-  const [screen, setScreen] = useState(windowScreen)
+  const [scale, setScale] = useState(() => windowScreen().scale)
+  const [size, setSize] = useState(() => {
+    const { width, height } = windowScreen()
+    return { width, height }
+  })
   useEffect(() => {
-    const onResize = () => setScreen(windowScreen())
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const onResize = () => {
+      setScale(windowScreen().scale)
+      clearTimeout(timer)
+      timer = setTimeout(() => {
+        const { width, height } = windowScreen()
+        setSize(was =>
+          was.width === width && was.height === height
+            ? was
+            : { width, height },
+        )
+      }, RESIZE_SETTLE_MS)
+    }
     window.addEventListener("resize", onResize)
-    return () => window.removeEventListener("resize", onResize)
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener("resize", onResize)
+    }
   }, [])
-  return screen
+  return { scale, ...size }
 }
 
 /** Centers the screen in the window, scaled to fill it. */
 export function Stage({ children }: { children: ReactNode }) {
   const { scale, width, height } = useWindowScreen()
-  const size = { width, height }
+  const size = useMemo(() => ({ width, height }), [width, height])
   return (
     <main className={styles.stage}>
       <div

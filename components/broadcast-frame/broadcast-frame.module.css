@@ -1,4 +1,5 @@
-/* Drawn at the 640 by 480 size of the screens it recalls; the app scales it. */
+/* Drawn at the 640 by 480 size of the screens it recalls, or wider or taller
+   where the app's stage stretches it to the window's shape and scales it. */
 .frame {
   display: grid;
 
@@ -6,8 +7,8 @@
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 88px 1fr 83px;
   box-sizing: border-box;
-  width: 640px;
-  height: 480px;
+  width: var(--screen-width, 640px);
+  height: var(--screen-height, 480px);
   overflow: hidden;
 
   /* Blue at the top to an orange glow at the bottom: the sides beside the

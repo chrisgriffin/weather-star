@@ -3,7 +3,8 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest"
 
 import { expectNoViolations } from "../../test-utils/axe"
 import type { RadarCity } from "../radar/cities"
-import { MAP, RADAR_FRAMES, tilesFor } from "../radar/map"
+import { MAP, RADAR_FRAMES, tilesFor, ZOOM } from "../radar/map"
+import { ScreenSizeContext } from "../screen-size"
 import { FRAME_MS, LocalRadarPanel, RadarLegend } from "./local-radar"
 
 const atlanta = { latitude: 33.749, longitude: -84.388 }
@@ -91,6 +92,30 @@ test("draws each frame on a map-sized canvas, from tiles it may read back (#62)"
     expect(canvas.height).toBe(MAP.height)
   }
   expect(requested.every(tile => tile.crossOrigin === "anonymous")).toBe(true)
+})
+
+test("on a wider screen, the map runs its width and loads the tiles it covers (#112)", () => {
+  const { container } = render(
+    <ScreenSizeContext value={{ width: 853, height: 480 }}>
+      <LocalRadarPanel
+        center={atlanta}
+        place="Atlanta"
+        cities={{ status: "ready", data: [] }}
+      />
+    </ScreenSizeContext>,
+  )
+  const wide = { width: 853, height: 372 }
+  for (const canvas of container.querySelectorAll("canvas")) {
+    expect(canvas.width).toBe(853)
+    expect(canvas.height).toBe(372)
+  }
+  expect(container.querySelector("svg")).toHaveAttribute(
+    "viewBox",
+    "0 0 853 372",
+  )
+  expect(requested).toHaveLength(
+    RADAR_FRAMES.length * tilesFor(atlanta, ZOOM, wide).length,
+  )
 })
 
 test("shows the radar while the cities load or fail (#60)", () => {

@@ -1,3 +1,5 @@
+import { SCREEN } from "../screen-size"
+import { CHAR_PX } from "../ticker"
 import type { Period } from "../weather/forecast"
 import { wrap } from "../wrap"
 import styles from "./local-forecast.module.css"
@@ -6,8 +8,15 @@ import styles from "./local-forecast.module.css"
 export const LINE_COLUMNS = 32
 export const PAGE_LINES = 7
 
+/**
+ * Characters to a line on a screen this wide: the broadcasts' 32 on a 640
+ * screen, and one more for each character's width a wider screen adds (#112).
+ */
+export const columnsFor = (width: number) =>
+  LINE_COLUMNS + Math.floor((width - SCREEN.width) / CHAR_PX)
+
 /** A starred alert has a star and a space at each end of its line. */
-const ALERT_COLUMNS = LINE_COLUMNS - 4
+const ALERT_STARS = 4
 
 /** One line of a page: an alert's, the forecast's, or blank (`text` empty). */
 export interface ForecastLine {
@@ -17,20 +26,23 @@ export interface ForecastLine {
 
 /**
  * A forecast period's words in capitals, as the screens it recalls set them,
- * headed by the active alerts, in pages of seven lines: a long forecast runs
+ * headed by the active alerts, `columns` to a line, in pages of seven lines: a long forecast runs
  * onto further pages and is never cut off.
  */
-export function forecastPages(period: Period, alerts: string[] = []) {
+export function forecastPages(
+  period: Period,
+  alerts: string[] = [],
+  columns = LINE_COLUMNS,
+) {
   const blank: ForecastLine = { alert: false, text: "" }
   const lines: ForecastLine[] = []
   for (const event of alerts) {
-    for (const text of wrap(event.toUpperCase(), ALERT_COLUMNS))
+    for (const text of wrap(event.toUpperCase(), columns - ALERT_STARS))
       lines.push({ alert: true, text })
     lines.push(blank)
   }
   const words = `${period.name}...${period.detailedForecast}`.toUpperCase()
-  for (const text of wrap(words, LINE_COLUMNS))
-    lines.push({ alert: false, text })
+  for (const text of wrap(words, columns)) lines.push({ alert: false, text })
 
   const pages: ForecastLine[][] = []
   for (let i = 0; i < lines.length; i += PAGE_LINES) {

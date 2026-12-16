@@ -1,8 +1,8 @@
-/* Drawn at the 640 by 480 size of the frame, which the stage scales. */
+/* Drawn at the frame's size: 640 by 480, or the window's shape on the stage. */
 .card {
   position: relative;
-  width: 640px;
-  height: 480px;
+  width: var(--screen-width, 640px);
+  height: var(--screen-height, 480px);
   overflow: hidden;
   background: var(--ws-color-broadcast-sky-top);
   color: var(--ws-color-broadcast-text);

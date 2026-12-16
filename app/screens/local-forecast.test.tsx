@@ -4,6 +4,7 @@ import { expect, test } from "vitest"
 import { expectNoViolations } from "../../test-utils/axe"
 import type { Period } from "../weather/forecast"
 import {
+  columnsFor,
   LINE_COLUMNS,
   LocalForecastPanel,
   PAGE_LINES,
@@ -83,4 +84,14 @@ test("has no accessibility violations", async () => {
     />,
   )
   await expectNoViolations(container)
+})
+
+test("a wider screen sets more to a line, one per character's width (#112)", () => {
+  expect(columnsFor(640)).toBe(LINE_COLUMNS)
+  expect(columnsFor(853)).toBe(LINE_COLUMNS + 14)
+  const [narrow] = forecastPages(tonight)
+  const [wide] = forecastPages(tonight, [], columnsFor(853))
+  expect(wide.length).toBeLessThan(narrow.length)
+  for (const line of wide) expect(line.text.length).toBeLessThanOrEqual(46)
+  expect(wide.some(line => line.text.length > LINE_COLUMNS)).toBe(true)
 })

@@ -86,8 +86,18 @@ test("the ads' marquee runs the bar's whole width", () => {
   )
 })
 
-test("the radar's map is as tall as the screen under its header", () => {
+test("the radar's map fills the frame's row, whatever the screen's shape", () => {
   expect(rule(sheet("screens/local-radar.module.css"), ".map")).toMatch(
-    /width: 640px; height: 372px;/,
+    /width: 100%; height: 100%;/,
   )
+})
+
+test("the frame and the title card take the stage's size, 640 by 480 without one (#112)", () => {
+  for (const [file, selector] of [
+    ["../components/broadcast-frame/broadcast-frame.module.css", ".frame"],
+    ["screens/title-card.module.css", ".card"],
+  ])
+    expect(rule(sheet(file), selector)).toMatch(
+      /width: var\(--screen-width, 640px\); height: var\(--screen-height, 480px\);/,
+    )
 })

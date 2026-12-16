@@ -41,6 +41,17 @@ test("draws a polygon's rings closed and a line open (#60)", () => {
   ).toBe("M0.0 0.0L20.0 -10.0")
 })
 
+test("draws the states across a wide screen's whole map (#112)", async () => {
+  const wide = { width: 1700, height: 372 }
+  const map = await loadBasemap({ latitude: 33.749, longitude: -84.388 }, wide)
+  const xs = map.borders
+    .split(/[ML]/)
+    .filter(Boolean)
+    .map(p => Number(p.split(" ")[0]))
+  // Lines reach the far right third of the map, past what a 640-wide map loads.
+  expect(xs.some(x => x > 1300 && x < wide.width)).toBe(true)
+})
+
 test("loads the states around a place as land and borders (#60)", async () => {
   const map = await loadBasemap({ latitude: 33.749, longitude: -84.388 })
   expect(map.land).toMatch(/^M/)

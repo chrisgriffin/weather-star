@@ -3,13 +3,15 @@ import { useEffect, useRef, useState } from "react"
 import { ConditionIcon } from "../../components/condition-icon"
 import { type Basemap, loadBasemap } from "../radar/basemap"
 import type { RadarCity } from "../radar/cities"
+import { type ScreenSize, useScreenSize } from "../screen-size"
 import {
-  MAP,
+  mapFor,
   projector,
   RADAR_FRAMES,
   radarTileUrl,
   type Tile,
   tilesFor,
+  ZOOM,
 } from "../radar/map"
 import { type RadarColors, smoothRadar } from "../radar/smooth"
 import type { Units } from "../settings"
@@ -37,12 +39,13 @@ function useLoopFrame() {
 }
 
 /** The state lines under the radar, drawn once they load. */
-function useBasemap({ latitude, longitude }: Location) {
+function useBasemap({ latitude, longitude }: Location, size: ScreenSize) {
+  const { width, height } = size
   const [map, setMap] = useState<Basemap | null>(null)
   useEffect(() => {
     let cancelled = false
     setMap(null)
-    loadBasemap({ latitude, longitude }).then(
+    loadBasemap({ latitude, longitude }, { width, height }).then(
       loaded => {
         if (!cancelled) setMap(loaded)
       },
@@ -52,7 +55,7 @@ function useBasemap({ latitude, longitude }: Location) {
     return () => {
       cancelled = true
     }
-  }, [latitude, longitude])
+  }, [latitude, longitude, width, height])
   return map
 }
 
@@ -91,21 +94,22 @@ function radarColors(element: Element): RadarColors | null {
 function paintRadar(
   canvas: HTMLCanvasElement,
   tiles: { tile: Tile; image: HTMLImageElement }[],
+  map: ScreenSize,
 ) {
   const scratch = document.createElement("canvas")
-  scratch.width = MAP.width
-  scratch.height = MAP.height
+  scratch.width = map.width
+  scratch.height = map.height
   const raw = scratch.getContext("2d", { willReadFrequently: true })
   const target = canvas.getContext("2d")
   const colors = radarColors(canvas)
   if (!raw || !target || !colors) return
   for (const { tile, image } of tiles) raw.drawImage(image, tile.left, tile.top)
-  const { data } = raw.getImageData(0, 0, MAP.width, MAP.height)
+  const { data } = raw.getImageData(0, 0, map.width, map.height)
   target.putImageData(
     new ImageData(
-      smoothRadar(data, MAP.width, MAP.height, colors),
-      MAP.width,
-      MAP.height,
+      smoothRadar(data, map.width, map.height, colors),
+      map.width,
+      map.height,
     ),
     0,
     0,
@@ -121,15 +125,18 @@ function RadarFrame({
   frame,
   center: { latitude, longitude },
   active,
+  map: { width, height },
 }: {
   frame: string
   center: Location
   active: boolean
+  map: ScreenSize
 }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     let cancelled = false
-    const tiles = tilesFor({ latitude, longitude })
+    const map = { width, height }
+    const tiles = tilesFor({ latitude, longitude }, ZOOM, map)
     Promise.all(
       tiles.map(tile =>
         loadTile(radarTileUrl(frame, tile)).then(
@@ -142,18 +149,19 @@ function RadarFrame({
         paintRadar(
           canvas.current,
           loaded.filter(tile => tile !== null),
+          map,
         )
     })
     return () => {
       cancelled = true
     }
-  }, [frame, latitude, longitude])
+  }, [frame, latitude, longitude, width, height])
   return (
     <canvas
       ref={canvas}
       className={styles.frame}
-      width={MAP.width}
-      height={MAP.height}
+      width={width}
+      height={height}
       data-active={active ? "" : undefined}
       aria-hidden="true"
     />
@@ -176,15 +184,16 @@ export function LocalRadarPanel({
   cities: LoadState<RadarCity[]>
   units?: Units
 }) {
-  const map = useBasemap(center)
+  const size = mapFor(useScreenSize())
+  const map = useBasemap(center, size)
   const frame = useLoopFrame()
-  const { project } = projector(center)
+  const { project } = projector(center, ZOOM, size)
 
   return (
     <figure className={styles.map} aria-label={`Radar around ${place}`}>
       <svg
         className={styles.base}
-        viewBox={`0 0 ${MAP.width} ${MAP.height}`}
+        viewBox={`0 0 ${size.width} ${size.height}`}
         aria-hidden="true"
       >
         {map && <path className={styles.land} d={map.land} />}
@@ -196,6 +205,7 @@ export function LocalRadarPanel({
           frame={name}
           center={center}
           active={i === frame}
+          map={size}
         />
       ))}
       {cities.status === "ready" && (

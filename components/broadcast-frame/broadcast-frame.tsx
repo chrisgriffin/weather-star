@@ -24,9 +24,10 @@ export interface BroadcastFrameProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * The 640 by 480 frame every forecast screen shares: a header band with a
- * logo box, a two-line title and a clock, the content panel, and a bar along the bottom.
- * It is drawn at that fixed size; whoever places it scales it to fit.
+ * The frame every forecast screen shares: a header band with a logo box, a
+ * two-line title and a clock, the content panel, and a bar along the bottom.
+ * It is drawn at 640 by 480, or at `--screen-width` by `--screen-height`
+ * where whoever places it sets them; whoever places it scales it to fit.
  */
 export function BroadcastFrame({
   logo,

@@ -216,6 +216,52 @@ test("shades its arcs as the broadcasts did: the warm one rust at its edges, the
     )
 })
 
+test("lights the warm arc's middle: its gradient's bright band falls on the arc, not outside it (#116)", () => {
+  const { container } = card()
+  const arc = container.querySelector('path[fill="url(#title-card-warm)"]')!
+  // The arc's path: M x0 y0 Q qx qy x1 y1 L ... — a quadratic edge whose
+  // inside lies below it, out to the left and bottom edges of its box.
+  const [x0, y0, qx, qy, x1, y1] = arc
+    .getAttribute("d")!
+    .match(/-?\d+(\.\d+)?/g)!
+    .map(Number) as [number, number, number, number, number, number]
+  const box = { x: Math.min(x0, x1), y: Math.min(y0, y1) }
+  const size = { w: Math.abs(x1 - x0), h: Math.abs(y1 - y0) }
+  const curveY = (x: number) => {
+    // Solve x(t) = x for t, by bisection: x(t) rises monotonically here.
+    let [lo, hi] = [0, 1]
+    const at = (t: number, a: number, b: number, c: number) =>
+      (1 - t) ** 2 * a + 2 * t * (1 - t) * b + t ** 2 * c
+    for (let i = 0; i < 60; i++) {
+      const mid = (lo + hi) / 2
+      if (at(mid, x0, qx, x1) < x) lo = mid
+      else hi = mid
+    }
+    return at(lo, y0, qy, y1)
+  }
+  const inside = (x: number, y: number) =>
+    x >= box.x && x <= box.x + size.w && y <= box.y + size.h && y >= curveY(x)
+  const gradient = container.querySelector("#title-card-warm")!
+  const num = (name: string) => Number(gradient.getAttribute(name))
+  const [cx, cy, r] = [num("cx"), num("cy"), num("r")]
+  const bright = Number(
+    [...gradient.querySelectorAll("stop")][1]!.getAttribute("offset"),
+  )
+  const centre = { x: box.x + cx * size.w, y: box.y + cy * size.h }
+  expect(inside(centre.x, centre.y)).toBe(true)
+  // The bright band reaches the arc's inner curve, so the curve is lit...
+  const reach = { x: bright * r * size.w, y: bright * r * size.h }
+  expect(centre.y - reach.y).toBeLessThanOrEqual(curveY(centre.x))
+  // ...and the arc's two tips lie past the gradient's end, in rust.
+  for (const [x, y] of [
+    [x0, y0],
+    [x1, y1],
+  ] as const)
+    expect(
+      Math.hypot((x - centre.x) / (r * size.w), (y - centre.y) / (r * size.h)),
+    ).toBeGreaterThanOrEqual(1)
+})
+
 test("each arc casts a soft shadow on the footage (#116)", () => {
   const { container } = card()
   const arcs = [...container.querySelectorAll("path")]

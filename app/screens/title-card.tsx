@@ -69,8 +69,9 @@ export function TitleCard({
         <defs>
           {/* Lit as the broadcasts' arcs were: the warm one bright at its
               middle, going to rust at its edges; the cool one near-black at
-              the top, light violet at the foot. */}
-          <radialGradient id="title-card-warm" cx="0.6" cy="0.4" r="0.85">
+              the top, light violet at the foot. The warm one is centred just
+              inside its inner curve, so that curve is the brightest part. */}
+          <radialGradient id="title-card-warm" cx="0.26" cy="0.7" r="0.6">
             <stop offset="0" className={styles.warmStop} />
             <stop offset="0.3" className={styles.warmStop} />
             <stop offset="1" className={styles.warmEdgeStop} />

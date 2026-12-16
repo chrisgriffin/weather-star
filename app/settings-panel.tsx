@@ -28,6 +28,11 @@ const CLOCK_CHOICES: [Settings["clock"], string][] = [
   ["24", "24-hour"],
 ]
 
+const CRT_CHOICES: [Settings["crt"], string][] = [
+  ["on", "On"],
+  ["off", "Off"],
+]
+
 /** One labeled group of radio buttons, for one choice. */
 function Choice<T extends string>({
   legend,
@@ -184,6 +189,13 @@ export function SettingsPanel({
         value={settings.clock}
         choices={CLOCK_CHOICES}
         onPick={clock => onChange({ clock })}
+      />
+      <Choice
+        legend="CRT effect"
+        name={`${name}-crt`}
+        value={settings.crt}
+        choices={CRT_CHOICES}
+        onPick={crt => onChange({ crt })}
       />
       <form className={styles.search} onSubmit={submit} aria-label="Location">
         <label htmlFor={inputId}>City or ZIP</label>

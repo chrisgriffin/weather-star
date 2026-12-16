@@ -285,7 +285,7 @@ export function App({
 
   return (
     <>
-      <Stage>
+      <Stage crt={settings.crt === "on"}>
         {intro ? (
           <TitleCard logo={<Logo />} status="Getting the weather…" />
         ) : (

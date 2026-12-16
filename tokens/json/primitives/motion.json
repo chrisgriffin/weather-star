@@ -21,10 +21,24 @@
         "unit": "ms"
       }
     },
+    "250": {
+      "$type": "duration",
+      "$value": {
+        "value": 250,
+        "unit": "ms"
+      }
+    },
     "300": {
       "$type": "duration",
       "$value": {
         "value": 300,
+        "unit": "ms"
+      }
+    },
+    "600": {
+      "$type": "duration",
+      "$value": {
+        "value": 600,
         "unit": "ms"
       }
     },
@@ -42,6 +56,13 @@
         "unit": "ms"
       }
     },
+    "1100": {
+      "$type": "duration",
+      "$value": {
+        "value": 1100,
+        "unit": "ms"
+      }
+    },
     "1600": {
       "$type": "duration",
       "$value": {
@@ -53,6 +74,27 @@
       "$type": "duration",
       "$value": {
         "value": 1900,
+        "unit": "ms"
+      }
+    },
+    "2600": {
+      "$type": "duration",
+      "$value": {
+        "value": 2600,
+        "unit": "ms"
+      }
+    },
+    "3100": {
+      "$type": "duration",
+      "$value": {
+        "value": 3100,
+        "unit": "ms"
+      }
+    },
+    "4000": {
+      "$type": "duration",
+      "$value": {
+        "value": 4000,
         "unit": "ms"
       }
     }
@@ -73,6 +115,10 @@
     "linear": {
       "$type": "cubicBezier",
       "$value": [0, 0, 1, 1]
+    },
+    "sway": {
+      "$type": "cubicBezier",
+      "$value": [0.45, 0, 0.55, 1]
     }
   }
 }

@@ -49,13 +49,6 @@
         "unit": "ms"
       }
     },
-    "1700": {
-      "$type": "duration",
-      "$value": {
-        "value": 1700,
-        "unit": "ms"
-      }
-    },
     "1900": {
       "$type": "duration",
       "$value": {
@@ -67,13 +60,6 @@
       "$type": "duration",
       "$value": {
         "value": 3100,
-        "unit": "ms"
-      }
-    },
-    "8000": {
-      "$type": "duration",
-      "$value": {
-        "value": 8000,
         "unit": "ms"
       }
     }

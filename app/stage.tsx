@@ -4,10 +4,13 @@ import {
   useEffect,
   useId,
   useMemo,
+  useRef,
   useState,
 } from "react"
 
 import { CrtSignal } from "./crt-signal"
+import { useHumBar } from "./hum-bar"
+import { usePrefersStill } from "./reduced-motion"
 import { SCREEN, ScreenSizeContext } from "./screen-size"
 import styles from "./stage.module.css"
 
@@ -104,6 +107,9 @@ export function Stage({
 }) {
   const { scale, width, height } = useWindowScreen()
   const size = useMemo(() => ({ width, height }), [width, height])
+  const hum = useRef<HTMLDivElement>(null)
+  const waver = useRef<HTMLDivElement>(null)
+  useHumBar(hum, waver, usePrefersStill() || !crt)
   const signal = `crt-signal-${useId().replace(/:/g, "")}`
   return (
     <main className={styles.stage}>
@@ -146,8 +152,8 @@ export function Stage({
                 aria-hidden="true"
               />
               <div className={styles.crt} data-testid="crt" aria-hidden="true">
-                <div className={styles.hum} data-testid="hum">
-                  <div className={styles.humWaver}>
+                <div ref={hum} className={styles.hum} data-testid="hum">
+                  <div ref={waver} className={styles.humWaver}>
                     <div className={styles.humStreaks} />
                   </div>
                 </div>

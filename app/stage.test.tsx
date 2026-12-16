@@ -227,7 +227,7 @@ test("lays faint grain over the picture, jumping four times a cycle, held still 
   )
 })
 
-test("rolls a hum bar down the picture as a CRT's did: uneven in pace, wavering, streaked, its motions out of step, and none of it under reduced motion (#118)", () => {
+test("lays a hum bar in the glass: a streaked band, waiting above the picture for hum-bar.ts to roll it, and none of it under reduced motion (#118)", () => {
   render(<Stage>screen</Stage>)
   const hum = screen.getByTestId("hum")
   expect(hum.parentElement).toBe(screen.getByTestId("crt"))
@@ -235,69 +235,32 @@ test("rolls a hum bar down the picture as a CRT's did: uneven in pace, wavering,
   const streaks = waver.firstElementChild!
   expect(waver).toHaveClass("humWaver")
   expect(streaks).toHaveClass("humStreaks")
-  // One motion to each, each a token.
-  // The roll eases into and out of each stretch on an S-curve, so its pace
-  // changes smoothly; the waver and the drift run even.
-  for (const [layer, name, duration, easing] of [
-    [".hum", "roll", "roll", "roll-pace"],
-    [".humWaver", "roll-flicker", "roll-flicker", "roll"],
-    [".humStreaks", "roll-drift", "roll-drift", "roll"],
-  ] as const) {
-    const body = rule(layer)
-    expect(body).toContain(`animation-name: ${name};`)
-    expect(body).toContain(`animation-duration: var(--ws-duration-${duration})`)
-    expect(body).toContain(
-      `animation-timing-function: var(--ws-easing-${easing});`,
-    )
-    expect(body).toContain("animation-iteration-count: infinite")
-  }
-  // A bright band with a fainter dark one, streaked by noise along the lines.
+  // Out of sight until the script rolls it; the roll and the waver are the
+  // script's, at random, so no stylesheet animation runs on either.
+  expect(rule(".hum")).toContain("transform: translateY(-100%)")
+  expect(rule(".hum")).not.toContain("animation")
+  expect(rule(".humWaver")).not.toContain("animation")
+  // A bright band with a fainter dark one, streaked by noise along the
+  // lines, the streaks drifting.
   const band = rule(".humStreaks")
   expect(band).toContain("var(--ws-color-broadcast-crt-roll-shadow) 15%")
   expect(band).toContain("var(--ws-color-broadcast-crt-roll) 60%")
   expect(band).toMatch(/mask-image: url\("data:image\/svg\+xml,.*feTurbulence/)
-  const frames = (name: string) =>
-    new RegExp(`@keyframes ${name}\\s*{([\\s\\S]*?)\\n}`).exec(css)![1]!
-  const motionTokens = JSON.parse(
-    readFileSync("tokens/json/semantics/motion.json", "utf8"),
-  )
-  expect(motionTokens.easing["roll-pace"].$value).toBe("{curve.sway}")
-  const [x1, y1, x2, y2] = JSON.parse(
-    readFileSync("tokens/json/primitives/motion.json", "utf8"),
-  ).curve.sway.$value as number[]
-  // Slow at both ends of a stretch: an S-curve, symmetric about its middle.
+  for (const part of [
+    "animation-name: roll-drift;",
+    "animation-duration: var(--ws-duration-roll-drift)",
+    "animation-timing-function: var(--ws-easing-roll)",
+    "animation-iteration-count: infinite",
+  ])
+    expect(band).toContain(part)
+  // The script eases each stretch on an S-curve token.
+  const motion = (tier: string) =>
+    JSON.parse(readFileSync(`tokens/json/${tier}/motion.json`, "utf8"))
+  expect(motion("semantics").easing["roll-pace"].$value).toBe("{curve.sway}")
+  const [x1, y1, x2, y2] = motion("primitives").curve.sway.$value as number[]
   expect([y1, y2]).toEqual([0, 1])
   expect(x1! + x2!).toBeCloseTo(1)
   expect(x1).toBeGreaterThan(0.25)
-  // The pace is uneven: the bar covers different distances in equal times.
-  const stops = [
-    ...frames("roll").matchAll(
-      /(\d+)%\s*{\s*transform: translateY\((-?\d+)%\)/g,
-    ),
-  ].map(([, at, y]) => [Number(at), Number(y)] as const)
-  expect(stops[0]).toEqual([0, -100])
-  expect(stops.at(-1)![0]).toBe(100)
-  const speeds = stops
-    .slice(1)
-    .map(([at, y], k) => (y - stops[k]![1]) / (at - stops[k]![0]))
-  expect(Math.max(...speeds) / Math.min(...speeds)).toBeGreaterThan(3)
-  // It wavers but never goes out, and never flashes past full.
-  const opacities = [
-    ...frames("roll-flicker").matchAll(/opacity: ([\d.]+)/g),
-  ].map(([, o]) => Number(o))
-  expect(Math.min(...opacities)).toBeGreaterThanOrEqual(0.5)
-  expect(Math.max(...opacities)).toBe(1)
-  // The three cycles share no common beat within a minute, so the bar
-  // never passes the same way twice in a row.
-  const motion = JSON.parse(
-    readFileSync("tokens/json/semantics/motion.json", "utf8"),
-  ).duration
-  const ms = (name: string) =>
-    Number(/\{duration\.(\d+)\}/.exec(motion[name].$value)![1])
-  const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a)
-  const [roll, flicker, drift] = ["roll", "roll-flicker", "roll-drift"].map(ms)
-  const lcm = (a: number, b: number) => (a * b) / gcd(a, b)
-  expect(lcm(lcm(roll!, flicker!), drift!)).toBeGreaterThan(60_000)
   expect(css).toMatch(
     /@media \(prefers-reduced-motion: reduce\)\s*{[^@]*\.hum\s*{\s*display:\s*none;/,
   )

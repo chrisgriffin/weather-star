@@ -96,6 +96,11 @@
       "$type": "cubicBezier",
       "$description": "A CRT coming on, its stages paced by the keyframes.",
       "$value": "{curve.linear}"
+    },
+    "roll-pace": {
+      "$type": "cubicBezier",
+      "$description": "The CRT hum bar easing into and out of each stretch of its roll, so its uneven pace changes smoothly, as a drifting beat does.",
+      "$value": "{curve.sway}"
     }
   }
 }

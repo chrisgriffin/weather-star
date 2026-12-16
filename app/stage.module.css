@@ -165,7 +165,7 @@
   height: 30%;
   animation-name: roll;
   animation-duration: var(--ws-duration-roll);
-  animation-timing-function: var(--ws-easing-roll);
+  animation-timing-function: var(--ws-easing-roll-pace);
   animation-iteration-count: infinite;
 }
 
@@ -196,7 +196,9 @@
 }
 
 /* From above the picture to below it (the bar is under a third of its
-   height), at an uneven pace: quick, slow, a near stop, then catching up. */
+   height), at an uneven pace: quick, slow, a near stop, then catching up,
+   easing into and out of each stretch on `easing.roll-pace`, so the pace
+   changes smoothly rather than at a corner. */
 @keyframes roll {
   0% {
     transform: translateY(-100%);

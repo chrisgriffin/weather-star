@@ -236,15 +236,19 @@ test("rolls a hum bar down the picture as a CRT's did: uneven in pace, wavering,
   expect(waver).toHaveClass("humWaver")
   expect(streaks).toHaveClass("humStreaks")
   // One motion to each, each a token.
-  for (const [layer, name, duration] of [
-    [".hum", "roll", "roll"],
-    [".humWaver", "roll-flicker", "roll-flicker"],
-    [".humStreaks", "roll-drift", "roll-drift"],
+  // The roll eases into and out of each stretch on an S-curve, so its pace
+  // changes smoothly; the waver and the drift run even.
+  for (const [layer, name, duration, easing] of [
+    [".hum", "roll", "roll", "roll-pace"],
+    [".humWaver", "roll-flicker", "roll-flicker", "roll"],
+    [".humStreaks", "roll-drift", "roll-drift", "roll"],
   ] as const) {
     const body = rule(layer)
     expect(body).toContain(`animation-name: ${name};`)
     expect(body).toContain(`animation-duration: var(--ws-duration-${duration})`)
-    expect(body).toContain("animation-timing-function: var(--ws-easing-roll)")
+    expect(body).toContain(
+      `animation-timing-function: var(--ws-easing-${easing});`,
+    )
     expect(body).toContain("animation-iteration-count: infinite")
   }
   // A bright band with a fainter dark one, streaked by noise along the lines.
@@ -254,6 +258,17 @@ test("rolls a hum bar down the picture as a CRT's did: uneven in pace, wavering,
   expect(band).toMatch(/mask-image: url\("data:image\/svg\+xml,.*feTurbulence/)
   const frames = (name: string) =>
     new RegExp(`@keyframes ${name}\\s*{([\\s\\S]*?)\\n}`).exec(css)![1]!
+  const motionTokens = JSON.parse(
+    readFileSync("tokens/json/semantics/motion.json", "utf8"),
+  )
+  expect(motionTokens.easing["roll-pace"].$value).toBe("{curve.sway}")
+  const [x1, y1, x2, y2] = JSON.parse(
+    readFileSync("tokens/json/primitives/motion.json", "utf8"),
+  ).curve.sway.$value as number[]
+  // Slow at both ends of a stretch: an S-curve, symmetric about its middle.
+  expect([y1, y2]).toEqual([0, 1])
+  expect(x1! + x2!).toBeCloseTo(1)
+  expect(x1).toBeGreaterThan(0.25)
   // The pace is uneven: the bar covers different distances in equal times.
   const stops = [
     ...frames("roll").matchAll(

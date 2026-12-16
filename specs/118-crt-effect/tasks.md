@@ -23,3 +23,4 @@
 - [x] T010 Replace the drawn scanlines with an analog signal filter (`app/crt-signal.tsx`: smear, convergence fringe, line wander, bloom, lift) and an aperture-grille phosphor mask, drop the unused `crt-scanline` token, and test both (`app/crt-signal.test.tsx`, `app/stage.test.tsx`)
 - [x] T011 Tone the effect down: a lighter mask, smaller fringe, smear and wander, a softer glow, lift, grain and vignette
 - [x] T012 Make the rolling band a hum bar: uneven pace, a trailing dark band, wavering brightness and drifting streaks on out-of-step cycles, in `app/stage.tsx` and `app/stage.module.css`, and test it
+- [x] T013 Ease the hum bar's roll on an S-curve (`easing.roll-pace` over a new `curve.sway`) so its pace changes smoothly, and test it

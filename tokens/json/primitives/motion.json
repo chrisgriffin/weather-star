@@ -55,6 +55,13 @@
         "value": 1900,
         "unit": "ms"
       }
+    },
+    "8000": {
+      "$type": "duration",
+      "$value": {
+        "value": 8000,
+        "unit": "ms"
+      }
     }
   },
   "curve": {

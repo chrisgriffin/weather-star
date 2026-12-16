@@ -86,8 +86,19 @@ export function useWindowScreen() {
   return screen
 }
 
-/** Centers the screen in the window, scaled to fill it. */
-export function Stage({ children }: { children: ReactNode }) {
+/**
+ * Centers the screen in the window, scaled to fill it, and lays a CRT's
+ * picture over it: scanlines, a tube's darkened edges and a faint band
+ * rolling down, which takes no clicks and which assistive technology skips.
+ */
+export function Stage({
+  children,
+  crt = true,
+}: {
+  children: ReactNode
+  /** Lays the CRT's picture over the screen; the Settings panel turns it off. */
+  crt?: boolean
+}) {
   const { scale, width, height } = useWindowScreen()
   const size = useMemo(() => ({ width, height }), [width, height])
   return (
@@ -108,7 +119,12 @@ export function Stage({ children }: { children: ReactNode }) {
             } as CSSProperties
           }
         >
-          <ScreenSizeContext value={size}>{children}</ScreenSizeContext>
+          <div className={styles.picture}>
+            <ScreenSizeContext value={size}>{children}</ScreenSizeContext>
+          </div>
+          {crt && (
+            <div className={styles.crt} data-testid="crt" aria-hidden="true" />
+          )}
         </div>
       </div>
     </main>

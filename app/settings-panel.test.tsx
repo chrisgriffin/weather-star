@@ -101,8 +101,10 @@ test("the opener steps out of the picture when idle and comes back on a move (#5
   }
 })
 
-test("opens on the chosen units, and offers units and the clock (#94)", async () => {
-  const { user } = setup({ settings: { units: "metric", clock: "24" } })
+test("opens on the chosen units, and offers units, the clock and the CRT effect (#94, #118)", async () => {
+  const { user } = setup({
+    settings: { units: "metric", clock: "24", crt: "off" },
+  })
   await user.click(screen.getByRole("button", { name: "Settings" }))
   expect(screen.getByRole("dialog", { name: "Settings" })).toBeInTheDocument()
   const units = screen.getByRole("group", { name: "Units" })
@@ -114,6 +116,10 @@ test("opens on the chosen units, and offers units and the clock (#94)", async ()
     screen.getByRole("radio", { name: "Imperial (°F, mph)" }),
   )
   expect(clock).toContainElement(screen.getByRole("radio", { name: "12-hour" }))
+  const crt = screen.getByRole("group", { name: "CRT effect" })
+  expect(crt).toContainElement(screen.getByRole("radio", { name: "Off" }))
+  expect(screen.getByRole("radio", { name: "Off" })).toBeChecked()
+  expect(crt).toContainElement(screen.getByRole("radio", { name: "On" }))
   expect(screen.getByLabelText("City or ZIP")).toBeInTheDocument()
   expect(screen.queryByRole("button", { name: "Change location" })).toBeNull()
 })
@@ -125,5 +131,7 @@ test("a pick hands back the one choice changed, and leaves the panel open (#94)"
   expect(onChange).toHaveBeenLastCalledWith({ units: "metric" })
   await user.click(screen.getByRole("radio", { name: "24-hour" }))
   expect(onChange).toHaveBeenLastCalledWith({ clock: "24" })
+  await user.click(screen.getByRole("radio", { name: "Off" }))
+  expect(onChange).toHaveBeenLastCalledWith({ crt: "off" })
   expect(screen.getByRole("dialog", { name: "Settings" })).toBeInTheDocument()
 })

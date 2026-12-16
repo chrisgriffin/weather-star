@@ -642,6 +642,36 @@
             "dark": "{color.black}"
           }
         }
+      },
+      "crt-scanline": {
+        "$type": "color",
+        "$value": "{color.black-alpha.25}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.black-alpha.25}",
+            "dark": "{color.black-alpha.25}"
+          }
+        }
+      },
+      "crt-vignette": {
+        "$type": "color",
+        "$value": "{color.black-alpha.60}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.black-alpha.60}",
+            "dark": "{color.black-alpha.60}"
+          }
+        }
+      },
+      "crt-roll": {
+        "$type": "color",
+        "$value": "{color.white-alpha.6}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.white-alpha.6}",
+            "dark": "{color.white-alpha.6}"
+          }
+        }
       }
     }
   }

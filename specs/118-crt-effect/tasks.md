@@ -1,0 +1,21 @@
+# Tasks: The display looks like it plays on a CRT television
+
+## Foundational
+
+- [x] T001 Add the CRT color and motion tokens in `tokens/json/`
+
+## CRT layer
+
+- [x] T002 Lay `.crt` over the screen in `app/stage.tsx` and `app/stage.module.css`: scanlines, darkened edges and the rolling band, none of the band under reduced motion
+- [x] T003 Test the layer's place, ARIA, clicks and styles in `app/stage.test.tsx`
+
+## Setting
+
+- [x] T004 Add `crt` to `app/settings.ts` and the "CRT effect" choice to `app/settings-panel.tsx`, and pass it to `Stage` in `app/app.tsx`
+- [x] T005 Test it in `app/settings.test.ts`, `app/settings-panel.test.tsx`, `app/stage.test.tsx` and `app/app.test.tsx`
+
+## Surfaces
+
+- [x] T006 `docs/architecture.md`: the CRT layer and the third setting
+- [x] T007 `docs/testing.md`: the tests
+- [x] T008 `README.md`: the Settings panel

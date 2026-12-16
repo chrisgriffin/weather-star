@@ -15,3 +15,69 @@
   inset: 0 auto auto 0;
   transform-origin: top left;
 }
+
+/* The screens, in a stacking context of their own, so the CRT layer stays
+   over every one of them whatever z-index they use inside. */
+.picture {
+  isolation: isolate;
+}
+
+/*
+ * A CRT's picture over the screen, in the screen's own pixels so it scales
+ * with it: a dark line every second pixel, as a tube's interlaced fields
+ * left, and edges and corners darkened as a tube's curved glass did.
+ */
+.crt {
+  position: absolute;
+  inset: 0;
+  width: var(--screen-width, 640px);
+  height: var(--screen-height, 480px);
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 1px,
+      var(--ws-color-broadcast-crt-scanline) 1px 2px
+    ),
+    radial-gradient(
+      ellipse at center,
+      transparent 60%,
+      var(--ws-color-broadcast-crt-vignette)
+    );
+  pointer-events: none;
+}
+
+/* A faint bright band rolling down the picture, as a set's refresh did. */
+.crt::after {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 20%;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    var(--ws-color-broadcast-crt-roll),
+    transparent
+  );
+  content: "";
+  animation-name: roll;
+  animation-duration: var(--ws-duration-roll);
+  animation-timing-function: var(--ws-easing-roll);
+  animation-iteration-count: infinite;
+}
+
+/* From above the picture to below it: the band is a fifth of its height. */
+@keyframes roll {
+  from {
+    transform: translateY(-100%);
+  }
+
+  to {
+    transform: translateY(500%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crt::after {
+    display: none;
+  }
+}

@@ -1,0 +1,21 @@
+# Plan: The display looks like it plays on a CRT television
+
+## Technical context
+
+`app/stage.tsx` scales one `.screen` div to the window and sizes it with `--screen-width` and `--screen-height`. The settings live in `app/settings.ts` (saved in `localStorage`) and are shown in `app/settings-panel.tsx` as radio groups.
+
+## Design
+
+- In `Stage`, the children are wrapped in `.picture` (`isolation: isolate`), followed by an `aria-hidden` `.crt` div. A new `crt` prop (default `true`) controls whether that div is drawn.
+- `.crt` is absolutely positioned at the screen's size, with `pointer-events: none`. Its background is a 2px `repeating-linear-gradient` scanline plus a `radial-gradient` that darkens the edges.
+- `.crt::after` is the rolling band: 20% of the height, animated from `translateY(-100%)` to `translateY(500%)`. It is hidden under reduced motion.
+- Tokens:
+  - primitives `black-alpha.25`, `black-alpha.60`, `white-alpha.6` and `duration.8000`
+  - semantics `broadcast.crt-scanline`, `crt-vignette` and `crt-roll`, `duration.roll`, and `easing.roll` (linear)
+- `Settings.crt` takes `"on" | "off"`, read back the same way as the other two choices. The panel adds a "CRT effect" choice, and `App` passes `crt={settings.crt === "on"}` to `Stage`.
+
+## Surfaces touched
+
+- `docs/architecture.md`: the stage's CRT layer and the third setting.
+- `docs/testing.md`: the stage, settings and app tests.
+- `README.md`: the Settings panel's description.

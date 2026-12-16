@@ -1,4 +1,5 @@
 import { act, render, screen } from "@testing-library/react"
+import { readFileSync } from "node:fs"
 import { expect, test, vi } from "vitest"
 
 import { expectNoViolations } from "../test-utils/axe"
@@ -142,6 +143,76 @@ test("while a resize settles, the fit box stays inside the window (#112)", () =>
 test("outside a stage, the screens are 640 by 480", () => {
   render(<Size />)
   expect(screen.getByText("640 by 480")).toBeInTheDocument()
+})
+
+const css = readFileSync("app/stage.module.css", "utf8").replace(
+  /\/\*[\s\S]*?\*\//g,
+  "",
+)
+const rule = (selector: string) =>
+  [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)]
+    .filter(([, s]) => s.trim() === selector)
+    .map(([, , body]) => body.replace(/\s+/g, " "))
+    .join("\n")
+
+test("lays a CRT's picture over every screen, taking no clicks and hidden from assistive technology (#118)", () => {
+  render(
+    <Stage>
+      <button type="button">Under the glass</button>
+    </Stage>,
+  )
+  const crt = screen.getByTestId("crt")
+  expect(crt).toHaveAttribute("aria-hidden", "true")
+  expect(crt).toBeEmptyDOMElement()
+  // Inside the scaled screen, after the screens, so it covers them all and
+  // scales with them, but nothing outside the stage's screen.
+  const inner = screen.getByTestId("stage-screen")
+  expect(crt.parentElement).toBe(inner)
+  expect(inner.lastElementChild).toBe(crt)
+  expect(crt.previousElementSibling).toContainElement(
+    screen.getByRole("button", { name: "Under the glass" }),
+  )
+  expect(rule(".picture")).toContain("isolation: isolate")
+  const glass = rule(".crt")
+  expect(glass).toContain("pointer-events: none")
+  expect(glass).toContain(
+    "width: var(--screen-width, 640px); height: var(--screen-height, 480px)",
+  )
+})
+
+test("draws a scanline every second pixel and darkens the tube's edges (#118)", () => {
+  const glass = rule(".crt")
+  expect(glass).toContain(
+    "repeating-linear-gradient( to bottom, transparent 0 1px, var(--ws-color-broadcast-crt-scanline) 1px 2px )",
+  )
+  expect(glass).toContain(
+    "radial-gradient( ellipse at center, transparent 60%, var(--ws-color-broadcast-crt-vignette) )",
+  )
+})
+
+test("rolls a faint band down the picture, and not under reduced motion (#118)", () => {
+  const band = rule(".crt::after")
+  expect(band).toContain("var(--ws-color-broadcast-crt-roll)")
+  for (const part of [
+    "animation-name: roll",
+    "animation-duration: var(--ws-duration-roll)",
+    "animation-timing-function: var(--ws-easing-roll)",
+    "animation-iteration-count: infinite",
+  ])
+    expect(band).toContain(part)
+  const roll = JSON.parse(
+    readFileSync("tokens/json/semantics/motion.json", "utf8"),
+  ).duration.roll.$value
+  expect(roll).toBe("{duration.8000}")
+  expect(css).toMatch(
+    /@media \(prefers-reduced-motion: reduce\)\s*{\s*\.crt::after\s*{\s*display:\s*none;/,
+  )
+})
+
+test("leaves the CRT's picture off when asked to (#118)", () => {
+  render(<Stage crt={false}>screen</Stage>)
+  expect(screen.queryByTestId("crt")).toBeNull()
+  expect(screen.getByText("screen")).toBeInTheDocument()
 })
 
 test("has no accessibility violations", async () => {

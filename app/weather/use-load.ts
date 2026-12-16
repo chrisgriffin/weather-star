@@ -14,9 +14,17 @@ const messageOf = (error: unknown) =>
 const REFRESH_MS = 10 * 60 * 1000
 
 /**
- * Loads `load(location)` and reloads it every `refreshMs`. A failed reload
- * keeps the last good data on screen; a new location starts over. `load` is
- * an effect dependency, so pass a stable function.
+ * The waits before each retry of a load that has no data yet: 15 seconds,
+ * then 30, then every 60 until one succeeds.
+ */
+const RETRY_MS = [15_000, 30_000, 60_000] as const
+
+/**
+ * Loads `load(location)` and reloads it every `refreshMs`. Until a load
+ * succeeds, a failure shows its error and tries again after each of
+ * `RETRY_MS`, holding at the last; a failed reload keeps the last good data
+ * on screen and waits the usual `refreshMs`. A new location starts over.
+ * `load` is an effect dependency, so pass a stable function.
  */
 export function useLoad<T>(
   location: Location,
@@ -28,29 +36,39 @@ export function useLoad<T>(
 
   useEffect(() => {
     let cancelled = false
+    let timer: ReturnType<typeof setTimeout> | undefined
+    let hasData = false
+    let failures = 0
     const here = { latitude, longitude }
     setState({ status: "loading" })
 
-    const refresh = () =>
-      load(here).then(
+    const run = () => {
+      void load(here).then(
         data => {
-          if (!cancelled) setState({ status: "ready", data })
+          if (cancelled) return
+          hasData = true
+          failures = 0
+          setState({ status: "ready", data })
+          timer = setTimeout(run, refreshMs)
         },
         (error: unknown) => {
           if (cancelled) return
-          setState(previous =>
-            previous.status === "ready"
-              ? previous
-              : { status: "error", message: messageOf(error) },
-          )
+          if (hasData) {
+            timer = setTimeout(run, refreshMs)
+            return
+          }
+          setState({ status: "error", message: messageOf(error) })
+          const wait = RETRY_MS[Math.min(failures, RETRY_MS.length - 1)]
+          failures += 1
+          timer = setTimeout(run, wait)
         },
       )
+    }
 
-    void refresh()
-    const timer = setInterval(() => void refresh(), refreshMs)
+    run()
     return () => {
       cancelled = true
-      clearInterval(timer)
+      clearTimeout(timer)
     }
   }, [latitude, longitude, load, refreshMs])
 

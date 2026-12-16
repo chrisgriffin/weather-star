@@ -155,50 +155,56 @@ const rule = (selector: string) =>
     .map(([, , body]) => body.replace(/\s+/g, " "))
     .join("\n")
 
-test("lays a CRT's picture over every screen, taking no clicks and hidden from assistive technology (#118)", () => {
+test("lays a CRT's picture over every screen: the signal's filter on the screens, then the phosphor mask and the glass, taking no clicks and hidden from assistive technology (#118)", () => {
   render(
     <Stage>
       <button type="button">Under the glass</button>
     </Stage>,
   )
-  const crt = screen.getByTestId("crt")
-  expect(crt).toHaveAttribute("aria-hidden", "true")
-  expect(crt).toBeEmptyDOMElement()
-  // Inside the scaled screen, after the screens, so it covers them all and
-  // scales with them, but nothing outside the stage's screen.
   const inner = screen.getByTestId("stage-screen")
-  expect(crt.parentElement).toBe(inner)
-  expect(inner.lastElementChild).toBe(crt)
-  expect(crt.previousElementSibling).toContainElement(
+  const signal = screen.getByTestId("signal")
+  const mask = screen.getByTestId("crt-mask")
+  const crt = screen.getByTestId("crt")
+  // The screens, in the signal, first; then the mask and the glass over
+  // them, inside the scaled screen, so they scale with it and cover
+  // nothing outside it.
+  expect(inner.firstElementChild).toBe(signal)
+  expect(signal).toContainElement(
     screen.getByRole("button", { name: "Under the glass" }),
   )
-  expect(rule(".picture")).toContain("isolation: isolate")
-  const glass = rule(".crt")
-  expect(glass).toContain("pointer-events: none")
-  expect(glass).toContain(
-    "width: var(--screen-width, 640px); height: var(--screen-height, 480px)",
-  )
+  expect(inner.lastElementChild).toBe(crt)
+  expect(crt.previousElementSibling).toBe(mask)
+  // The filter the signal names is the one drawn beside it.
+  const id = /url\("?#([^")]+)"?\)/.exec(signal.style.filter)![1]!
+  expect(inner.querySelector(`filter[id="${id}"]`)).not.toBeNull()
+  for (const layer of [mask, crt]) {
+    expect(layer).toHaveAttribute("aria-hidden", "true")
+    expect(layer).toBeEmptyDOMElement()
+  }
+  expect(rule(".signal")).toContain("isolation: isolate")
+  for (const layer of [".mask", ".crt"]) {
+    expect(rule(layer)).toContain("pointer-events: none")
+    expect(rule(layer)).toContain(
+      "width: var(--screen-width, 640px); height: var(--screen-height, 480px)",
+    )
+  }
 })
 
-test("draws a soft scanline every second pixel, unevenly dark, and darkens the tube's edges (#118)", () => {
-  const glass = rule(".crt")
-  expect(glass).toContain(
-    "repeating-linear-gradient( to bottom, transparent 0, var(--ws-color-broadcast-crt-scanline) 1px, transparent 2px )",
+test("multiplies a phosphor mask into the picture: red, green and blue stripes every 3px, a dark row between lines, and darkens the tube's edges (#118)", () => {
+  const mask = rule(".mask")
+  expect(mask).toContain("mix-blend-mode: multiply")
+  expect(mask).toContain(
+    "repeating-linear-gradient( to right, var(--ws-color-broadcast-crt-phosphor-red) 0 1px, var(--ws-color-broadcast-crt-phosphor-green) 1px 2px, var(--ws-color-broadcast-crt-phosphor-blue) 2px 3px )",
   )
-  // A lighter line every 7px and a darker one every 13px beat against the
-  // scanlines, so no two neighbors are quite alike.
-  expect(glass).toContain(
-    "repeating-linear-gradient( to bottom, transparent 0 5px, var(--ws-color-broadcast-crt-roll) 6px, transparent 7px )",
+  expect(mask).toContain(
+    "repeating-linear-gradient( to bottom, transparent 0 2px, var(--ws-color-broadcast-crt-mask-gap) 2px 3px )",
   )
-  expect(glass).toContain(
-    "repeating-linear-gradient( to bottom, transparent 0 11px, var(--ws-color-broadcast-crt-scanline) 12px, transparent 13px )",
-  )
-  expect(glass).toContain(
+  expect(rule(".crt")).toContain(
     "radial-gradient( ellipse at center, transparent 60%, var(--ws-color-broadcast-crt-vignette) )",
   )
 })
 
-test("lays grain stretched along the lines, jumping four times a cycle, held still under reduced motion (#118)", () => {
+test("lays faint grain over the picture, jumping four times a cycle, held still under reduced motion (#118)", () => {
   const grain = rule(".crt::before")
   expect(grain).toMatch(
     /feTurbulence type='fractalNoise' baseFrequency='0\.9 0\.08'/,
@@ -276,6 +282,9 @@ test("comes on as a CRT did: a point, a line, then the picture, its glare settli
 test("leaves the CRT's picture off when asked to, and does not power on (#118, #120)", () => {
   render(<Stage crt={false}>screen</Stage>)
   expect(screen.queryByTestId("crt")).toBeNull()
+  expect(screen.queryByTestId("crt-mask")).toBeNull()
+  expect(screen.getByTestId("signal").style.filter).toBe("")
+  expect(document.querySelector("filter")).toBeNull()
   expect(screen.getByTestId("picture")).not.toHaveClass("powerOn")
   expect(screen.getByText("screen")).toBeInTheDocument()
 })

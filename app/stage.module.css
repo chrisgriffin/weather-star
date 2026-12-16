@@ -58,12 +58,41 @@
   }
 }
 
+/* The screens as the signal drew them; `crt-signal.tsx` is its filter. */
+.signal {
+  isolation: isolate;
+}
+
 /*
- * A CRT's picture over the screen, in the screen's own pixels so it scales
- * with it: a soft dark line every second pixel, as a tube's interlaced
- * fields left, unevenly dark where a lighter line every 7px and a darker
- * one every 13px beat against it, and edges and corners darkened as a
- * tube's curved glass did.
+ * The tube's phosphor mask, in the screen's own pixels so it scales with
+ * it: a red, a green and a blue stripe to every 3px, as an aperture grille
+ * laid its phosphors, and a dark row between every 3px line, multiplied
+ * into the picture under it.
+ */
+.mask {
+  position: absolute;
+  inset: 0;
+  width: var(--screen-width, 640px);
+  height: var(--screen-height, 480px);
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 2px,
+      var(--ws-color-broadcast-crt-mask-gap) 2px 3px
+    ),
+    repeating-linear-gradient(
+      to right,
+      var(--ws-color-broadcast-crt-phosphor-red) 0 1px,
+      var(--ws-color-broadcast-crt-phosphor-green) 1px 2px,
+      var(--ws-color-broadcast-crt-phosphor-blue) 2px 3px
+    );
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+/*
+ * Over the mask: the edges and corners darkened as a tube's curved glass
+ * did, the grain and the rolling band.
  */
 .crt {
   position: absolute;
@@ -71,30 +100,11 @@
   width: var(--screen-width, 640px);
   height: var(--screen-height, 480px);
   overflow: hidden;
-  background:
-    repeating-linear-gradient(
-      to bottom,
-      transparent 0,
-      var(--ws-color-broadcast-crt-scanline) 1px,
-      transparent 2px
-    ),
-    repeating-linear-gradient(
-      to bottom,
-      transparent 0 5px,
-      var(--ws-color-broadcast-crt-roll) 6px,
-      transparent 7px
-    ),
-    repeating-linear-gradient(
-      to bottom,
-      transparent 0 11px,
-      var(--ws-color-broadcast-crt-scanline) 12px,
-      transparent 13px
-    ),
-    radial-gradient(
-      ellipse at center,
-      transparent 60%,
-      var(--ws-color-broadcast-crt-vignette)
-    );
+  background: radial-gradient(
+    ellipse at center,
+    transparent 60%,
+    var(--ws-color-broadcast-crt-vignette)
+  );
   pointer-events: none;
 }
 
@@ -109,7 +119,7 @@
   inset: -64px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9 0.08' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   content: "";
-  opacity: 0.12;
+  opacity: 0.08;
   mix-blend-mode: overlay;
   animation-name: grain;
   animation-duration: var(--ws-duration-grain);

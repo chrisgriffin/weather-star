@@ -2,10 +2,12 @@ import {
   type CSSProperties,
   type ReactNode,
   useEffect,
+  useId,
   useMemo,
   useState,
 } from "react"
 
+import { CrtSignal } from "./crt-signal"
 import { SCREEN, ScreenSizeContext } from "./screen-size"
 import styles from "./stage.module.css"
 
@@ -102,6 +104,7 @@ export function Stage({
 }) {
   const { scale, width, height } = useWindowScreen()
   const size = useMemo(() => ({ width, height }), [width, height])
+  const signal = `crt-signal-${useId().replace(/:/g, "")}`
   return (
     <main className={styles.stage}>
       <div
@@ -121,15 +124,33 @@ export function Stage({
           }
         >
           <div
-            className={
-              crt ? `${styles.picture} ${styles.powerOn}` : styles.picture
-            }
-            data-testid="picture"
+            className={styles.signal}
+            data-testid="signal"
+            style={crt ? { filter: `url(#${signal})` } : undefined}
           >
-            <ScreenSizeContext value={size}>{children}</ScreenSizeContext>
+            <div
+              className={
+                crt ? `${styles.picture} ${styles.powerOn}` : styles.picture
+              }
+              data-testid="picture"
+            >
+              <ScreenSizeContext value={size}>{children}</ScreenSizeContext>
+            </div>
           </div>
           {crt && (
-            <div className={styles.crt} data-testid="crt" aria-hidden="true" />
+            <>
+              <CrtSignal id={signal} />
+              <div
+                className={styles.mask}
+                data-testid="crt-mask"
+                aria-hidden="true"
+              />
+              <div
+                className={styles.crt}
+                data-testid="crt"
+                aria-hidden="true"
+              />
+            </>
           )}
         </div>
       </div>

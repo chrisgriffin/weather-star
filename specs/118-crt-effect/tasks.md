@@ -20,3 +20,4 @@
 - [x] T007 `docs/testing.md`: the tests
 - [x] T008 `README.md`: the Settings panel
 - [x] T009 Make the scanlines imperfect: soft lines, 7px and 13px beats, and moving grain in `app/stage.module.css`, with `duration.grain` and `easing.grain`, and test them
+- [x] T010 Replace the drawn scanlines with an analog signal filter (`app/crt-signal.tsx`: smear, convergence fringe, line wander, bloom, lift) and an aperture-grille phosphor mask, drop the unused `crt-scanline` token, and test both (`app/crt-signal.test.tsx`, `app/stage.test.tsx`)

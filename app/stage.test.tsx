@@ -179,7 +179,8 @@ test("lays a CRT's picture over every screen: the signal's filter on the screens
   expect(inner.querySelector(`filter[id="${id}"]`)).not.toBeNull()
   for (const layer of [mask, crt]) {
     expect(layer).toHaveAttribute("aria-hidden", "true")
-    expect(layer).toBeEmptyDOMElement()
+    // Nothing in it to read: the hum bar inside the glass is empty boxes.
+    expect(layer.textContent).toBe("")
   }
   expect(rule(".signal")).toContain("isolation: isolate")
   for (const layer of [".mask", ".crt"]) {
@@ -226,22 +227,64 @@ test("lays faint grain over the picture, jumping four times a cycle, held still 
   )
 })
 
-test("rolls a faint band down the picture, and not under reduced motion (#118)", () => {
-  const band = rule(".crt::after")
-  expect(band).toContain("var(--ws-color-broadcast-crt-roll)")
-  for (const part of [
-    "animation-name: roll",
-    "animation-duration: var(--ws-duration-roll)",
-    "animation-timing-function: var(--ws-easing-roll)",
-    "animation-iteration-count: infinite",
-  ])
-    expect(band).toContain(part)
-  const roll = JSON.parse(
+test("rolls a hum bar down the picture as a CRT's did: uneven in pace, wavering, streaked, its motions out of step, and none of it under reduced motion (#118)", () => {
+  render(<Stage>screen</Stage>)
+  const hum = screen.getByTestId("hum")
+  expect(hum.parentElement).toBe(screen.getByTestId("crt"))
+  const waver = hum.firstElementChild!
+  const streaks = waver.firstElementChild!
+  expect(waver).toHaveClass("humWaver")
+  expect(streaks).toHaveClass("humStreaks")
+  // One motion to each, each a token.
+  for (const [layer, name, duration] of [
+    [".hum", "roll", "roll"],
+    [".humWaver", "roll-flicker", "roll-flicker"],
+    [".humStreaks", "roll-drift", "roll-drift"],
+  ] as const) {
+    const body = rule(layer)
+    expect(body).toContain(`animation-name: ${name};`)
+    expect(body).toContain(`animation-duration: var(--ws-duration-${duration})`)
+    expect(body).toContain("animation-timing-function: var(--ws-easing-roll)")
+    expect(body).toContain("animation-iteration-count: infinite")
+  }
+  // A bright band with a fainter dark one, streaked by noise along the lines.
+  const band = rule(".humStreaks")
+  expect(band).toContain("var(--ws-color-broadcast-crt-roll-shadow) 15%")
+  expect(band).toContain("var(--ws-color-broadcast-crt-roll) 60%")
+  expect(band).toMatch(/mask-image: url\("data:image\/svg\+xml,.*feTurbulence/)
+  const frames = (name: string) =>
+    new RegExp(`@keyframes ${name}\\s*{([\\s\\S]*?)\\n}`).exec(css)![1]!
+  // The pace is uneven: the bar covers different distances in equal times.
+  const stops = [
+    ...frames("roll").matchAll(
+      /(\d+)%\s*{\s*transform: translateY\((-?\d+)%\)/g,
+    ),
+  ].map(([, at, y]) => [Number(at), Number(y)] as const)
+  expect(stops[0]).toEqual([0, -100])
+  expect(stops.at(-1)![0]).toBe(100)
+  const speeds = stops
+    .slice(1)
+    .map(([at, y], k) => (y - stops[k]![1]) / (at - stops[k]![0]))
+  expect(Math.max(...speeds) / Math.min(...speeds)).toBeGreaterThan(3)
+  // It wavers but never goes out, and never flashes past full.
+  const opacities = [
+    ...frames("roll-flicker").matchAll(/opacity: ([\d.]+)/g),
+  ].map(([, o]) => Number(o))
+  expect(Math.min(...opacities)).toBeGreaterThanOrEqual(0.5)
+  expect(Math.max(...opacities)).toBe(1)
+  // The three cycles share no common beat within a minute, so the bar
+  // never passes the same way twice in a row.
+  const motion = JSON.parse(
     readFileSync("tokens/json/semantics/motion.json", "utf8"),
-  ).duration.roll.$value
-  expect(roll).toBe("{duration.8000}")
+  ).duration
+  const ms = (name: string) =>
+    Number(/\{duration\.(\d+)\}/.exec(motion[name].$value)![1])
+  const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a)
+  const [roll, flicker, drift] = ["roll", "roll-flicker", "roll-drift"].map(ms)
+  const lcm = (a: number, b: number) => (a * b) / gcd(a, b)
+  expect(lcm(lcm(roll!, flicker!), drift!)).toBeGreaterThan(60_000)
   expect(css).toMatch(
-    /@media \(prefers-reduced-motion: reduce\)\s*{[^@]*\.crt::after\s*{\s*display:\s*none;/,
+    /@media \(prefers-reduced-motion: reduce\)\s*{[^@]*\.hum\s*{\s*display:\s*none;/,
   )
 })
 

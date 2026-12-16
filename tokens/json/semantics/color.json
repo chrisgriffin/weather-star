@@ -663,6 +663,16 @@
           }
         }
       },
+      "crt-roll-shadow": {
+        "$type": "color",
+        "$value": "{color.black-alpha.10}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.black-alpha.10}",
+            "dark": "{color.black-alpha.10}"
+          }
+        }
+      },
       "crt-phosphor-red": {
         "$type": "color",
         "$value": "{color.phosphor.red}",

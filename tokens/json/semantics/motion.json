@@ -36,6 +36,16 @@
       "$type": "duration",
       "$description": "A CRT coming on: a point, a line, then the picture, done before the title card's warm arc sweeps in.",
       "$value": "{duration.700}"
+    },
+    "roll-flicker": {
+      "$type": "duration",
+      "$description": "The CRT hum bar's brightness wavering once; out of step with the roll and the drift, so the three never repeat together.",
+      "$value": "{duration.1700}"
+    },
+    "roll-drift": {
+      "$type": "duration",
+      "$description": "The streaks in the CRT hum bar drifting once along the lines.",
+      "$value": "{duration.3100}"
     }
   },
   "delay": {

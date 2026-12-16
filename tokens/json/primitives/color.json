@@ -409,6 +409,14 @@
       }
     },
     "black-alpha": {
+      "10": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0, 0, 0],
+          "alpha": 0.1
+        }
+      },
       "45": {
         "$type": "color",
         "$value": {

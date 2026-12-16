@@ -145,11 +145,13 @@ export function Stage({
                 data-testid="crt-mask"
                 aria-hidden="true"
               />
-              <div
-                className={styles.crt}
-                data-testid="crt"
-                aria-hidden="true"
-              />
+              <div className={styles.crt} data-testid="crt" aria-hidden="true">
+                <div className={styles.hum} data-testid="hum">
+                  <div className={styles.humWaver}>
+                    <div className={styles.humStreaks} />
+                  </div>
+                </div>
+              </div>
             </>
           )}
         </div>

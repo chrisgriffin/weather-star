@@ -150,32 +150,111 @@
   }
 }
 
-/* A faint bright band rolling down the picture, as a set's refresh did. */
-.crt::after {
+/*
+ * The hum bar: mains hum beating against the picture's refresh, as on a
+ * set with a poor ground. A faint bright band with a fainter dark one
+ * trailing it drifts down the picture at an uneven pace, hesitating and
+ * catching up; its brightness wavers; and it is streaked, not smooth, as
+ * the hum caught some lines more than others, the streaks drifting along
+ * the lines. The roll, the waver and the drift run out of step, so the bar
+ * never passes the same way twice.
+ */
+.hum {
   position: absolute;
   inset: 0 0 auto;
-  height: 20%;
-  background: linear-gradient(
-    to bottom,
-    transparent,
-    var(--ws-color-broadcast-crt-roll),
-    transparent
-  );
-  content: "";
+  height: 30%;
   animation-name: roll;
   animation-duration: var(--ws-duration-roll);
   animation-timing-function: var(--ws-easing-roll);
   animation-iteration-count: infinite;
 }
 
-/* From above the picture to below it: the band is a fifth of its height. */
+.humWaver {
+  height: 100%;
+  animation-name: roll-flicker;
+  animation-duration: var(--ws-duration-roll-flicker);
+  animation-timing-function: var(--ws-easing-roll);
+  animation-iteration-count: infinite;
+}
+
+.humStreaks {
+  height: 100%;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    var(--ws-color-broadcast-crt-roll-shadow) 15%,
+    transparent 30%,
+    var(--ws-color-broadcast-crt-roll) 60%,
+    transparent
+  );
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='128'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004 0.3' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 2.2 -0.5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");
+  mask-size: 512px 100%;
+  animation-name: roll-drift;
+  animation-duration: var(--ws-duration-roll-drift);
+  animation-timing-function: var(--ws-easing-roll);
+  animation-iteration-count: infinite;
+}
+
+/* From above the picture to below it (the bar is under a third of its
+   height), at an uneven pace: quick, slow, a near stop, then catching up. */
 @keyframes roll {
-  from {
+  0% {
     transform: translateY(-100%);
   }
 
+  22% {
+    transform: translateY(60%);
+  }
+
+  48% {
+    transform: translateY(120%);
+  }
+
+  58% {
+    transform: translateY(135%);
+  }
+
+  80% {
+    transform: translateY(260%);
+  }
+
+  100% {
+    transform: translateY(340%);
+  }
+}
+
+/* Its brightness wavering, never fully out and never a flash. */
+@keyframes roll-flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  13% {
+    opacity: 0.7;
+  }
+
+  29% {
+    opacity: 0.95;
+  }
+
+  41% {
+    opacity: 0.55;
+  }
+
+  67% {
+    opacity: 0.85;
+  }
+
+  84% {
+    opacity: 0.6;
+  }
+}
+
+/* The streaks drifting along the lines, one mask tile a cycle. */
+@keyframes roll-drift {
   to {
-    transform: translateY(500%);
+    mask-position: 512px 0;
   }
 }
 
@@ -184,7 +263,7 @@
     animation: none;
   }
 
-  .crt::after {
+  .hum {
     display: none;
   }
 

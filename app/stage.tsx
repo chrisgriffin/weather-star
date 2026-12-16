@@ -38,27 +38,42 @@ const windowScreen = () => fitScreen(window.innerWidth, window.innerHeight)
 export const RESIZE_SETTLE_MS = 200
 
 /**
- * The screen for the window, following each resize: the scale at once, so
- * the frame tracks the drag, and the size it is drawn at once the window
- * settles.
+ * The scale that fits a screen of this size inside the window as it is now.
+ * While a resize settles the screen keeps its old size, so its scale is the
+ * one that fits that size, never the settled one, and the frame never
+ * outgrows the window or leaves its edges clipped (#112).
+ */
+export function holdScale(
+  size: { width: number; height: number },
+  width: number,
+  height: number,
+) {
+  return Math.min(width / size.width, height / size.height)
+}
+
+/**
+ * The screen for the window, following each resize: a scale that fits the
+ * window at once, so the frame tracks the drag, and the size it is drawn at
+ * once the window settles.
  */
 export function useWindowScreen() {
-  const [scale, setScale] = useState(() => windowScreen().scale)
-  const [size, setSize] = useState(() => {
-    const { width, height } = windowScreen()
-    return { width, height }
-  })
+  const [screen, setScreen] = useState(windowScreen)
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined
     const onResize = () => {
-      setScale(windowScreen().scale)
+      setScreen(was => {
+        const scale = holdScale(was, window.innerWidth, window.innerHeight)
+        return scale === was.scale ? was : { ...was, scale }
+      })
       clearTimeout(timer)
       timer = setTimeout(() => {
-        const { width, height } = windowScreen()
-        setSize(was =>
-          was.width === width && was.height === height
-            ? was
-            : { width, height },
+        const next = windowScreen()
+        setScreen(was =>
+          was.width === next.width && was.height === next.height
+            ? was.scale === next.scale
+              ? was
+              : { ...was, scale: next.scale }
+            : next,
         )
       }, RESIZE_SETTLE_MS)
     }
@@ -68,7 +83,7 @@ export function useWindowScreen() {
       window.removeEventListener("resize", onResize)
     }
   }, [])
-  return { scale, ...size }
+  return screen
 }
 
 /** Centers the screen in the window, scaled to fill it. */

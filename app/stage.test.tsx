@@ -3,7 +3,13 @@ import { expect, test, vi } from "vitest"
 
 import { expectNoViolations } from "../test-utils/axe"
 import { useScreenSize } from "./screen-size"
-import { fitScale, fitScreen, RESIZE_SETTLE_MS, Stage } from "./stage"
+import {
+  fitScale,
+  fitScreen,
+  holdScale,
+  RESIZE_SETTLE_MS,
+  Stage,
+} from "./stage"
 
 test("fits 4:3 inside the window's shorter side", () => {
   expect(fitScale(1280, 960)).toBe(2)
@@ -78,12 +84,58 @@ test("a drag rescales at once but resizes the screens only once it settles (#112
         window.dispatchEvent(new Event("resize"))
         vi.advanceTimersByTime(RESIZE_SETTLE_MS / 4)
       })
-    expect(inner.style.scale).toBe("2")
+    expect(Number(inner.style.scale)).toBeCloseTo(
+      holdScale({ width: 853, height: 480 }, 1280, 1080),
+    )
     expect(new Set(sizes)).toEqual(new Set(["853 by 480"]))
     act(() => vi.advanceTimersByTime(RESIZE_SETTLE_MS))
     expect(new Set(sizes)).toEqual(new Set(["853 by 480", "640 by 540"]))
   } finally {
     vi.useRealTimers()
+  }
+})
+
+test("while a resize settles, the fit box stays inside the window (#112)", () => {
+  const box = (fit: HTMLElement) => ({
+    width: parseFloat(fit.style.width),
+    height: parseFloat(fit.style.height),
+  })
+  const resizes: [number, number, number, number][] = [
+    [1000, 1500, 2000, 1500],
+    [1920, 1080, 1440, 1080],
+    [1920, 1080, 800, 1200],
+    [640, 480, 1920, 1080],
+    [1280, 960, 1280, 400],
+  ]
+  for (const [fromWidth, fromHeight, toWidth, toHeight] of resizes) {
+    vi.useFakeTimers()
+    try {
+      window.innerWidth = fromWidth
+      window.innerHeight = fromHeight
+      const { unmount } = render(<Stage>screen</Stage>)
+      const fit = screen.getByTestId("stage-fit")
+      act(() => {
+        window.innerWidth = toWidth
+        window.innerHeight = toHeight
+        window.dispatchEvent(new Event("resize"))
+      })
+      const held = box(fit)
+      expect(held.width).toBeLessThanOrEqual(toWidth + 1e-9)
+      expect(held.height).toBeLessThanOrEqual(toHeight + 1e-9)
+      expect(held.width >= toWidth - 1 || held.height >= toHeight - 1).toBe(
+        true,
+      )
+      act(() => vi.advanceTimersByTime(RESIZE_SETTLE_MS))
+      const settled = box(fit)
+      expect(settled.width).toBeLessThanOrEqual(toWidth + 1e-9)
+      expect(settled.height).toBeLessThanOrEqual(toHeight + 1e-9)
+      expect(
+        Number(screen.getByTestId("stage-screen").style.scale),
+      ).toBeCloseTo(fitScale(toWidth, toHeight))
+      unmount()
+    } finally {
+      vi.useRealTimers()
+    }
   }
 })
 

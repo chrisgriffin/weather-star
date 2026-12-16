@@ -645,11 +645,11 @@
       },
       "crt-vignette": {
         "$type": "color",
-        "$value": "{color.black-alpha.60}",
+        "$value": "{color.black-alpha.45}",
         "$extensions": {
           "mode": {
-            "light": "{color.black-alpha.60}",
-            "dark": "{color.black-alpha.60}"
+            "light": "{color.black-alpha.45}",
+            "dark": "{color.black-alpha.45}"
           }
         }
       },

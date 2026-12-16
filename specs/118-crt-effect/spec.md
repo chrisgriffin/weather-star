@@ -14,7 +14,7 @@ A layer laid over the whole screen makes the display look like a 1990s CRT telev
 
 1. The layer sits inside the scaled screen, after the screens, and is sized to the screen. It covers no part of the window outside the screen.
 2. The screens render in their own stacking context, so the layer stays above every screen.
-3. The screens are drawn through an SVG filter (`app/crt-signal.tsx`) that models the analog signal: a sideways smear, red and blue landing 0.8px either side of green, each line wandering sideways up to 1.6px with noise that changes every 0.5s (held still under reduced motion), a bloom on the brights, and a lift that makes up for the mask. Over them, an aperture-grille phosphor mask (red, green and blue stripes every 3px, with a dark row every 3px) is multiplied in, then faint grain.
+3. The screens are drawn through an SVG filter (`app/crt-signal.tsx`) that models the analog signal: a sideways smear, red and blue landing 0.5px either side of green, each line wandering sideways up to 1px with noise that changes every 0.5s (held still under reduced motion), a bloom on the brights, and a lift that makes up for the mask. Over them, an aperture-grille phosphor mask (red, green and blue stripes every 3px, with a dark row every 3px) is multiplied in, then faint grain.
 4. The darkened edges are a radial gradient, clear at the center and dark at the edges.
 5. A band, a fifth of the picture's height, rolls from above the picture to below it every eight seconds at an even speed. Under reduced motion it is hidden.
 6. The layer takes no clicks and is hidden from assistive technology.

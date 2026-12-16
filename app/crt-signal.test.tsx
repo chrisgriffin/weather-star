@@ -41,7 +41,7 @@ test("smears each line, fringes red and blue apart, wanders the lines, blooms th
   // The smear runs along the line only.
   expect(f.querySelector("feGaussianBlur")).toHaveAttribute(
     "stdDeviation",
-    "0.6 0",
+    "0.4 0",
   )
   // Red lands left of green, blue right, by the same small step.
   const [red, blue] = [...f.querySelectorAll("feOffset")]

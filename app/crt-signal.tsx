@@ -8,10 +8,10 @@ const CHANNEL = {
 }
 
 /** Where the three guns' beams land apart, in the screen's pixels. */
-export const CONVERGENCE_PX = 0.8
+export const CONVERGENCE_PX = 0.5
 
 /** How far, in the screen's pixels, a line of the picture wanders sideways. */
-export const JITTER_PX = 1.6
+export const JITTER_PX = 1
 
 /** The noise's seeds, one a step: the line wander changes this often. */
 const JITTER_SEEDS = "1;5;9;14;3;11"
@@ -46,7 +46,7 @@ export function CrtSignal({ id }: { id: string }) {
       >
         <feGaussianBlur
           in="SourceGraphic"
-          stdDeviation="0.6 0"
+          stdDeviation="0.4 0"
           result="smear"
         />
         <feColorMatrix in="smear" values={CHANNEL.red} result="red" />
@@ -115,13 +115,13 @@ export function CrtSignal({ id }: { id: string }) {
           in2="glow"
           operator="arithmetic"
           k2="1"
-          k3="0.4"
+          k3="0.25"
           result="bloomed"
         />
         <feComponentTransfer in="bloomed">
-          <feFuncR type="linear" slope="1.25" />
-          <feFuncG type="linear" slope="1.25" />
-          <feFuncB type="linear" slope="1.25" />
+          <feFuncR type="linear" slope="1.12" />
+          <feFuncG type="linear" slope="1.12" />
+          <feFuncB type="linear" slope="1.12" />
         </feComponentTransfer>
       </filter>
     </svg>

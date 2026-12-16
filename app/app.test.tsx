@@ -351,7 +351,7 @@ test("switching units keeps the page on screen and the forecast, even when the m
   expect(screen.queryByText("Forecast unavailable")).toBeNull()
 })
 
-test("the logo sets VAPOR, WEATHER and 9000 in the era's cable-logo style, the same on every screen (#96, #98, #106, #108)", async () => {
+test("the logo sets VAPOR, WEATHER and 9000 in the era's cable-logo style, the same on every screen (#96, #98, #106, #108, #116)", async () => {
   const { readFileSync } = await import("node:fs")
   render(<App introMs={60_000} />)
   const logo = screen.getByText("Weather").parentElement!
@@ -372,6 +372,8 @@ test("the logo sets VAPOR, WEATHER and 9000 in the era's cable-logo style, the s
     "border-radius: var(--ws-radius-logo)",
     "outline: var(--ws-border-logo-rim) solid var(--ws-color-broadcast-logo)",
     "box-shadow: 0.1em 0.1em 0 var(--ws-border-logo-rim)",
+    // Dark at the top, lighter at the foot (#116).
+    "background: linear-gradient( to bottom, var(--ws-color-broadcast-logo-top), var(--ws-color-broadcast-logo-bottom) )",
   ])
     expect(rule.replace(/\s+/g, " ")).toContain(part)
   expect(rule).not.toMatch(/\d+px/)

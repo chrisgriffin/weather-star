@@ -353,6 +353,26 @@
           }
         }
       },
+      "logo-top": {
+        "$type": "color",
+        "$value": "{color.navy.800}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.navy.800}",
+            "dark": "{color.navy.800}"
+          }
+        }
+      },
+      "logo-bottom": {
+        "$type": "color",
+        "$value": "{color.blue.400}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.blue.400}",
+            "dark": "{color.blue.400}"
+          }
+        }
+      },
       "logo-edge": {
         "$type": "color",
         "$value": "{color.white}",
@@ -445,21 +465,61 @@
       },
       "scene-arc-warm": {
         "$type": "color",
-        "$value": "{color.red.600}",
+        "$value": "{color.vermilion.500}",
         "$extensions": {
           "mode": {
-            "light": "{color.red.600}",
-            "dark": "{color.red.600}"
+            "light": "{color.vermilion.500}",
+            "dark": "{color.vermilion.500}"
+          }
+        }
+      },
+      "scene-arc-warm-edge": {
+        "$type": "color",
+        "$value": "{color.red.800}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.red.800}",
+            "dark": "{color.red.800}"
+          }
+        }
+      },
+      "scene-arc-cool-top": {
+        "$type": "color",
+        "$value": "{color.violet.950}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.violet.950}",
+            "dark": "{color.violet.950}"
+          }
+        }
+      },
+      "scene-arc-cool-mid": {
+        "$type": "color",
+        "$value": "{color.violet.900}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.violet.900}",
+            "dark": "{color.violet.900}"
           }
         }
       },
       "scene-arc-cool": {
         "$type": "color",
-        "$value": "{color.navy.600}",
+        "$value": "{color.violet.400}",
         "$extensions": {
           "mode": {
-            "light": "{color.navy.600}",
-            "dark": "{color.navy.600}"
+            "light": "{color.violet.400}",
+            "dark": "{color.violet.400}"
+          }
+        }
+      },
+      "scene-arc-shadow": {
+        "$type": "color",
+        "$value": "{color.shade.500}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.shade.500}",
+            "dark": "{color.shade.500}"
           }
         }
       },
@@ -480,6 +540,16 @@
           "mode": {
             "light": "{color.neutral.400}",
             "dark": "{color.neutral.400}"
+          }
+        }
+      },
+      "title-card-edge": {
+        "$type": "color",
+        "$value": "{color.neutral.600}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.neutral.600}",
+            "dark": "{color.neutral.600}"
           }
         }
       },

@@ -13,7 +13,13 @@
   border: var(--ws-border-logo-ring) solid var(--ws-color-broadcast-logo-edge);
   border-radius: var(--ws-radius-logo);
   outline: var(--ws-border-logo-rim) solid var(--ws-color-broadcast-logo);
-  background: var(--ws-color-broadcast-logo);
+
+  /* Lit from below, as the era's logo boxes were: dark at the top. */
+  background: linear-gradient(
+    to bottom,
+    var(--ws-color-broadcast-logo-top),
+    var(--ws-color-broadcast-logo-bottom)
+  );
 
   /* Spread by the rim's width, so the drop shadow clears the rim (which
      paints over it) by the full offset. */

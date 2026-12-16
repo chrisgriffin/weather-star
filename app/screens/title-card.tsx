@@ -67,12 +67,25 @@ export function TitleCard({
         aria-hidden="true"
       >
         <defs>
-          <linearGradient id="title-card-cool" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" className={styles.coolDarkStop} />
+          {/* Lit as the broadcasts' arcs were: the warm one bright at its
+              middle, going to rust at its edges; the cool one near-black at
+              the top, light violet at the foot. */}
+          <radialGradient id="title-card-warm" cx="0.6" cy="0.4" r="0.85">
+            <stop offset="0" className={styles.warmStop} />
+            <stop offset="0.3" className={styles.warmStop} />
+            <stop offset="1" className={styles.warmEdgeStop} />
+          </radialGradient>
+          <linearGradient id="title-card-cool" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" className={styles.coolTopStop} />
+            <stop offset="0.45" className={styles.coolMidStop} />
             <stop offset="1" className={styles.coolStop} />
           </linearGradient>
         </defs>
-        <path className={styles.warm} d="M0 120 Q40 410 340 480 L0 480 Z" />
+        <path
+          className={styles.warm}
+          d="M0 120 Q40 410 340 480 L0 480 Z"
+          fill="url(#title-card-warm)"
+        />
         <path
           d="M350 0 Q420 290 640 375 L640 0 Z"
           fill="url(#title-card-cool)"

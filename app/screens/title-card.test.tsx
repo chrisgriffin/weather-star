@@ -179,6 +179,57 @@ test("under reduced motion, nothing animates (#102)", () => {
   )
 })
 
+test("shades its arcs as the broadcasts did: the warm one rust at its edges, the cool one near-black at the top to violet at the foot (#116)", () => {
+  const { container } = card()
+  const fill = (id: string) =>
+    [...container.querySelectorAll("path")].find(
+      p => p.getAttribute("fill") === `url(#${id})`,
+    )
+  expect(fill("title-card-warm")).toHaveClass("warm")
+  expect(fill("title-card-cool")).toBeDefined()
+  const stops = (id: string) =>
+    [...container.querySelectorAll(`#${id} stop`)].map(s =>
+      s.getAttribute("class"),
+    )
+  expect(stops("title-card-warm")).toEqual([
+    "warmStop",
+    "warmStop",
+    "warmEdgeStop",
+  ])
+  expect(stops("title-card-cool")).toEqual([
+    "coolTopStop",
+    "coolMidStop",
+    "coolStop",
+  ])
+  // Top to bottom, not corner to corner.
+  const cool = container.querySelector("#title-card-cool")!
+  expect([cool.getAttribute("x1"), cool.getAttribute("x2")]).toEqual(["0", "0"])
+  for (const [stop, token] of [
+    [".warmStop", "scene-arc-warm"],
+    [".warmEdgeStop", "scene-arc-warm-edge"],
+    [".coolTopStop", "scene-arc-cool-top"],
+    [".coolMidStop", "scene-arc-cool-mid"],
+    [".coolStop", "scene-arc-cool"],
+  ] as const)
+    expect(rule(stop)).toMatch(
+      new RegExp(`stop-color:\\s*var\\(--ws-color-broadcast-${token}\\)`),
+    )
+})
+
+test("raises the title: three steps of a gray edge under a soft shadow (#116)", () => {
+  const filter = /filter:([^;]*);/
+    .exec(rule(".title"))![1]!
+    .replace(/\s+/g, " ")
+  expect(filter.trim()).toBe(
+    [
+      ...Array(3).fill(
+        "drop-shadow(1px 1px 0 var(--ws-color-broadcast-title-card-edge))",
+      ),
+      "drop-shadow(3px 4px 3px var(--ws-color-broadcast-shadow))",
+    ].join(" "),
+  )
+})
+
 test("has no accessibility violations (#50)", async () => {
   const { container } = card()
   // axe waits for a video's metadata to judge its sound, and jsdom loads no

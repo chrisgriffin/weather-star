@@ -24,8 +24,20 @@
   height: 100%;
 }
 
-.coolDarkStop {
-  stop-color: var(--ws-color-broadcast-sky-bottom);
+.warmStop {
+  stop-color: var(--ws-color-broadcast-scene-arc-warm);
+}
+
+.warmEdgeStop {
+  stop-color: var(--ws-color-broadcast-scene-arc-warm-edge);
+}
+
+.coolTopStop {
+  stop-color: var(--ws-color-broadcast-scene-arc-cool-top);
+}
+
+.coolMidStop {
+  stop-color: var(--ws-color-broadcast-scene-arc-cool-mid);
 }
 
 .coolStop {
@@ -39,7 +51,6 @@
  * all of it is settled by 2.8s. `INTRO_MS` holds the card past that.
  */
 .warm {
-  fill: var(--ws-color-broadcast-scene-arc-warm);
   transform-box: fill-box;
   transform-origin: 0 100%;
   animation-name: sweep;
@@ -94,7 +105,13 @@
   font-size: var(--ws-font-size-7xl);
   font-weight: var(--ws-font-weight-regular);
   line-height: var(--ws-line-height-tight);
-  filter: drop-shadow(3px 4px 0 var(--ws-color-broadcast-shadow));
+
+  /* Raised lettering: three 1px steps of a gray edge, then a soft shadow
+     under the whole of it. Each drop shadow falls from the one before. */
+  filter: drop-shadow(1px 1px 0 var(--ws-color-broadcast-title-card-edge))
+    drop-shadow(1px 1px 0 var(--ws-color-broadcast-title-card-edge))
+    drop-shadow(1px 1px 0 var(--ws-color-broadcast-title-card-edge))
+    drop-shadow(3px 4px 3px var(--ws-color-broadcast-shadow));
   transform-origin: 40% 50%;
   animation-name: reveal;
   animation-duration: var(--ws-duration-reveal);

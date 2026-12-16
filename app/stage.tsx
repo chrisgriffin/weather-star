@@ -89,7 +89,8 @@ export function useWindowScreen() {
 /**
  * Centers the screen in the window, scaled to fill it, and lays a CRT's
  * picture over it: scanlines, a tube's darkened edges and a faint band
- * rolling down, which takes no clicks and which assistive technology skips.
+ * rolling down, which takes no clicks and which assistive technology skips;
+ * the picture comes on as a CRT's did, a point, then a line, then the whole.
  */
 export function Stage({
   children,
@@ -119,7 +120,12 @@ export function Stage({
             } as CSSProperties
           }
         >
-          <div className={styles.picture}>
+          <div
+            className={
+              crt ? `${styles.picture} ${styles.powerOn}` : styles.picture
+            }
+            data-testid="picture"
+          >
             <ScreenSizeContext value={size}>{children}</ScreenSizeContext>
           </div>
           {crt && (

@@ -31,6 +31,11 @@
       "$type": "duration",
       "$description": "The CRT grain jumping through its four positions once.",
       "$value": "{duration.300}"
+    },
+    "power-on": {
+      "$type": "duration",
+      "$description": "A CRT coming on: a point, a line, then the picture, done before the title card's warm arc sweeps in.",
+      "$value": "{duration.700}"
     }
   },
   "delay": {
@@ -75,6 +80,11 @@
     "grain": {
       "$type": "cubicBezier",
       "$description": "The CRT grain, held between jumps by its keyframes.",
+      "$value": "{curve.linear}"
+    },
+    "power-on": {
+      "$type": "cubicBezier",
+      "$description": "A CRT coming on, its stages paced by the keyframes.",
       "$value": "{curve.linear}"
     }
   }

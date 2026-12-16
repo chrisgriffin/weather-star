@@ -6,8 +6,10 @@
   background: var(--ws-color-broadcast-sky-top);
 }
 
+/* The tube, black behind the picture while it comes on. */
 .fit {
   position: relative;
+  background: var(--ws-color-broadcast-shadow);
 }
 
 .screen {
@@ -20,6 +22,40 @@
    over every one of them whatever z-index they use inside. */
 .picture {
   isolation: isolate;
+}
+
+/*
+ * A CRT coming on: a bright point stretches into a line across the tube,
+ * the line opens into the picture, and the picture's glare settles; all
+ * before the title card's warm arc sweeps in.
+ */
+.powerOn {
+  transform-origin: center;
+  animation-name: power-on;
+  animation-duration: var(--ws-duration-power-on);
+  animation-timing-function: var(--ws-easing-power-on);
+}
+
+@keyframes power-on {
+  0% {
+    filter: brightness(5);
+    transform: scale(0, 0.004);
+  }
+
+  35% {
+    filter: brightness(5);
+    transform: scale(1, 0.004);
+  }
+
+  65% {
+    filter: brightness(2);
+    transform: scale(1, 1);
+  }
+
+  100% {
+    filter: brightness(1);
+    transform: scale(1, 1);
+  }
 }
 
 /*
@@ -134,6 +170,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .powerOn {
+    animation: none;
+  }
+
   .crt::after {
     display: none;
   }

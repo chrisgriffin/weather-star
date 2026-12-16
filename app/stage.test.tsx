@@ -235,13 +235,48 @@ test("rolls a faint band down the picture, and not under reduced motion (#118)",
   ).duration.roll.$value
   expect(roll).toBe("{duration.8000}")
   expect(css).toMatch(
-    /@media \(prefers-reduced-motion: reduce\)\s*{\s*\.crt::after\s*{\s*display:\s*none;/,
+    /@media \(prefers-reduced-motion: reduce\)\s*{[^@]*\.crt::after\s*{\s*display:\s*none;/,
   )
 })
 
-test("leaves the CRT's picture off when asked to (#118)", () => {
+test("comes on as a CRT did: a point, a line, then the picture, its glare settling, before the warm arc sweeps in (#120)", () => {
+  render(<Stage>screen</Stage>)
+  expect(screen.getByTestId("picture")).toHaveClass("picture", "powerOn")
+  const power = rule(".powerOn")
+  for (const part of [
+    "transform-origin: center",
+    "animation-name: power-on",
+    "animation-duration: var(--ws-duration-power-on)",
+    "animation-timing-function: var(--ws-easing-power-on)",
+  ])
+    expect(power).toContain(part)
+  const frames = /@keyframes power-on\s*{([\s\S]*?)\n}/.exec(css)![1]!
+  const at = (stop: string) =>
+    new RegExp(`${stop}\\s*{([^}]*)}`).exec(frames)![1]!.replace(/\s+/g, " ")
+  expect(at("0%")).toContain("transform: scale(0, 0.004)")
+  expect(at("35%")).toContain("transform: scale(1, 0.004)")
+  expect(at("65%")).toContain("transform: scale(1, 1)")
+  expect(at("0%")).toContain("filter: brightness(5)")
+  expect(at("100%")).toContain("filter: brightness(1)")
+  // The tube behind it is black.
+  expect(rule(".fit")).toContain("background: var(--ws-color-broadcast-shadow)")
+  // Done before the title card's warm arc sweeps in.
+  const motion = JSON.parse(
+    readFileSync("tokens/json/semantics/motion.json", "utf8"),
+  )
+  const ms = (alias: string) => Number(/\{duration\.(\d+)\}/.exec(alias)![1])
+  expect(ms(motion.duration["power-on"].$value)).toBeLessThanOrEqual(
+    ms(motion.delay.sweep.$value),
+  )
+  expect(css).toMatch(
+    /@media \(prefers-reduced-motion: reduce\)\s*{\s*\.powerOn\s*{\s*animation:\s*none;/,
+  )
+})
+
+test("leaves the CRT's picture off when asked to, and does not power on (#118, #120)", () => {
   render(<Stage crt={false}>screen</Stage>)
   expect(screen.queryByTestId("crt")).toBeNull()
+  expect(screen.getByTestId("picture")).not.toHaveClass("powerOn")
   expect(screen.getByText("screen")).toBeInTheDocument()
 })
 

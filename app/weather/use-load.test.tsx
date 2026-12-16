@@ -71,7 +71,7 @@ test("a new location loads again, and never shows the old place's data (#47)", a
 })
 
 test("a failing first load retries after 15s, then 30s, then every 60s, and shows the data once one succeeds (#113)", async () => {
-  vi.useFakeTimers({ shouldAdvanceTime: true })
+  vi.useFakeTimers()
   const down = new Error("The service is down")
   const load = vi
     .fn()
@@ -103,7 +103,7 @@ test("a failing first load retries after 15s, then 30s, then every 60s, and show
 })
 
 test("after a retry succeeds, reloads go back to the usual interval (#113)", async () => {
-  vi.useFakeTimers({ shouldAdvanceTime: true })
+  vi.useFakeTimers()
   const load = vi
     .fn()
     .mockRejectedValueOnce(new Error("timeout"))
@@ -120,7 +120,7 @@ test("after a retry succeeds, reloads go back to the usual interval (#113)", asy
 })
 
 test("a failed reload keeps the data on screen and starts no retries (#113)", async () => {
-  vi.useFakeTimers({ shouldAdvanceTime: true })
+  vi.useFakeTimers()
   const load = vi
     .fn()
     .mockResolvedValueOnce(currentConditions)
@@ -140,7 +140,7 @@ test("a failed reload keeps the data on screen and starts no retries (#113)", as
 })
 
 test("unmounting cancels a pending retry (#113)", async () => {
-  vi.useFakeTimers({ shouldAdvanceTime: true })
+  vi.useFakeTimers()
   const load = vi.fn().mockRejectedValue(new Error("The service is down"))
   const { unmount } = renderHook(() => useLoad(DEFAULT_LOCATION, load))
   await act(() => vi.advanceTimersByTimeAsync(0))
@@ -153,7 +153,7 @@ test("unmounting cancels a pending retry (#113)", async () => {
 })
 
 test("a new location drops the old place's pending retry and starts over (#113)", async () => {
-  vi.useFakeTimers({ shouldAdvanceTime: true })
+  vi.useFakeTimers()
   const load = vi
     .fn()
     .mockRejectedValueOnce(new Error("timeout"))
@@ -174,7 +174,7 @@ test("a new location drops the old place's pending retry and starts over (#113)"
 })
 
 test("a first load that never answers errors after 30 seconds, retries 15 seconds later, and ignores its late result (#113)", async () => {
-  vi.useFakeTimers({ shouldAdvanceTime: true })
+  vi.useFakeTimers()
   let answerLate: (value: unknown) => void = () => undefined
   const load = vi
     .fn()
@@ -210,7 +210,7 @@ test("a first load that never answers errors after 30 seconds, retries 15 second
 })
 
 test("a reload that never answers keeps the data, and the next reload still comes at the interval (#113)", async () => {
-  vi.useFakeTimers({ shouldAdvanceTime: true })
+  vi.useFakeTimers()
   const load = vi
     .fn()
     .mockResolvedValueOnce(currentConditions)

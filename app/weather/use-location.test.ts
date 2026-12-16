@@ -62,6 +62,31 @@ test("with neither, the default shows and the browser's late answer replaces it"
   expect(result.current.source).toBe("browser")
 })
 
+test("the browser's answer is kept, and the next visit opens on it without asking (#121)", () => {
+  const first = browser()
+  renderHook(() => useLocation("", localStorage, first.geolocation))
+  first.respond(40.7, -74)
+
+  const next = browser()
+  const { result } = renderHook(() =>
+    useLocation("", localStorage, next.geolocation),
+  )
+  expect(result.current.location).toEqual({ latitude: 40.7, longitude: -74 })
+  expect(result.current.source).toBe("saved")
+  expect(next.geolocation.getCurrentPosition).not.toHaveBeenCalled()
+})
+
+test("a place in the address is not kept (#121)", () => {
+  savePlace(localStorage, portland)
+  renderHook(() =>
+    useLocation("?lat=1&lon=2", localStorage, browser().geolocation),
+  )
+  const { result } = renderHook(() =>
+    useLocation("", localStorage, browser().geolocation),
+  )
+  expect(result.current.location).toEqual(portland)
+})
+
 test("a place chosen before the browser answers is not overridden by it", () => {
   const { geolocation, respond } = browser()
   const { result } = renderHook(() =>
@@ -75,7 +100,7 @@ test("a place chosen before the browser answers is not overridden by it", () => 
   )
 })
 
-test("asking the browser forgets the saved place", async () => {
+test("asking the browser keeps its answer in place of the saved place, for the next visit too (#121)", async () => {
   savePlace(localStorage, portland)
   const geolocation = {
     getCurrentPosition: vi.fn((ok: PositionCallback) =>
@@ -89,7 +114,14 @@ test("asking the browser forgets the saved place", async () => {
     expect(await result.current.askBrowser()).toBe(true)
   })
   expect(result.current.source).toBe("browser")
-  expect(localStorage.getItem("weather-star:place")).toBeNull()
+  const next = renderHook(() =>
+    useLocation("", localStorage, browser().geolocation),
+  )
+  expect(next.result.current.location).toEqual({
+    latitude: 40.7,
+    longitude: -74,
+  })
+  expect(next.result.current.source).toBe("saved")
 })
 
 test("a place chosen while the browser decides stands over its late answer (#48)", async () => {

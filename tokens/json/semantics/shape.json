@@ -20,6 +20,11 @@
       "$type": "dimension",
       "$value": "{radius.em-55}",
       "$description": "The logo's corner, in em so it scales with the slot's font size."
+    },
+    "tube": {
+      "$type": "dimension",
+      "$value": "{radius.5}",
+      "$description": "The rounded corner of the CRT's face, in the screen's own pixels."
     }
   },
   "border": {

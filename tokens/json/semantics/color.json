@@ -712,6 +712,76 @@
             "dark": "{color.black}"
           }
         }
+      },
+      "crt-vignette": {
+        "$type": "color",
+        "$value": "{color.black-alpha.45}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.black-alpha.45}",
+            "dark": "{color.black-alpha.45}"
+          }
+        }
+      },
+      "crt-roll": {
+        "$type": "color",
+        "$value": "{color.white-alpha.6}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.white-alpha.6}",
+            "dark": "{color.white-alpha.6}"
+          }
+        }
+      },
+      "crt-roll-shadow": {
+        "$type": "color",
+        "$value": "{color.black-alpha.10}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.black-alpha.10}",
+            "dark": "{color.black-alpha.10}"
+          }
+        }
+      },
+      "crt-phosphor-red": {
+        "$type": "color",
+        "$value": "{color.phosphor.red}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.phosphor.red}",
+            "dark": "{color.phosphor.red}"
+          }
+        }
+      },
+      "crt-phosphor-green": {
+        "$type": "color",
+        "$value": "{color.phosphor.green}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.phosphor.green}",
+            "dark": "{color.phosphor.green}"
+          }
+        }
+      },
+      "crt-phosphor-blue": {
+        "$type": "color",
+        "$value": "{color.phosphor.blue}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.phosphor.blue}",
+            "dark": "{color.phosphor.blue}"
+          }
+        }
+      },
+      "crt-mask-gap": {
+        "$type": "color",
+        "$value": "{color.phosphor.gap}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.phosphor.gap}",
+            "dark": "{color.phosphor.gap}"
+          }
+        }
       }
     }
   }

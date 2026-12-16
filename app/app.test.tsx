@@ -150,6 +150,20 @@ test("a screen that throws leaves the title card saying the weather is unavailab
   ).toBeInTheDocument()
 })
 
+test("the CRT effect is on until turned off in Settings, and stays off on the next visit (#118)", async () => {
+  const { userEvent } = await import("@testing-library/user-event")
+  const user = userEvent.setup()
+  vi.stubGlobal("fetch", fakeNwsFetch())
+  const { unmount } = render(<App introMs={0} />)
+  expect(screen.getByTestId("crt")).toBeInTheDocument()
+  await user.click(screen.getByRole("button", { name: "Settings" }))
+  await user.click(screen.getByRole("radio", { name: "Off" }))
+  expect(screen.queryByTestId("crt")).toBeNull()
+  unmount()
+  render(<App introMs={0} />)
+  expect(screen.queryByTestId("crt")).toBeNull()
+})
+
 test("a place chosen in the picker loads there and is kept for the next visit (#47)", async () => {
   const { userEvent } = await import("@testing-library/user-event")
   const user = userEvent.setup()

@@ -2,10 +2,15 @@ import {
   type CSSProperties,
   type ReactNode,
   useEffect,
+  useId,
   useMemo,
+  useRef,
   useState,
 } from "react"
 
+import { CrtSignal } from "./crt-signal"
+import { useHumBar } from "./hum-bar"
+import { usePrefersStill } from "./reduced-motion"
 import { SCREEN, ScreenSizeContext } from "./screen-size"
 import styles from "./stage.module.css"
 
@@ -86,10 +91,26 @@ export function useWindowScreen() {
   return screen
 }
 
-/** Centers the screen in the window, scaled to fill it. */
-export function Stage({ children }: { children: ReactNode }) {
+/**
+ * Centers the screen in the window, scaled to fill it, and lays a CRT's
+ * picture over it: scanlines, a tube's darkened edges and a faint band
+ * rolling down, which takes no clicks and which assistive technology skips;
+ * the picture comes on as a CRT's did, a point, then a line, then the whole.
+ */
+export function Stage({
+  children,
+  crt = true,
+}: {
+  children: ReactNode
+  /** Lays the CRT's picture over the screen; the Settings panel turns it off. */
+  crt?: boolean
+}) {
   const { scale, width, height } = useWindowScreen()
   const size = useMemo(() => ({ width, height }), [width, height])
+  const hum = useRef<HTMLDivElement>(null)
+  const waver = useRef<HTMLDivElement>(null)
+  useHumBar(hum, waver, usePrefersStill() || !crt)
+  const signal = `crt-signal-${useId().replace(/:/g, "")}`
   return (
     <main className={styles.stage}>
       <div
@@ -103,12 +124,43 @@ export function Stage({ children }: { children: ReactNode }) {
           style={
             {
               scale: String(scale),
+              "--screen-scale": String(scale),
               "--screen-width": `${width}px`,
               "--screen-height": `${height}px`,
             } as CSSProperties
           }
         >
-          <ScreenSizeContext value={size}>{children}</ScreenSizeContext>
+          <div
+            className={styles.signal}
+            data-testid="signal"
+            style={crt ? { filter: `url(#${signal})` } : undefined}
+          >
+            <div
+              className={
+                crt ? `${styles.picture} ${styles.powerOn}` : styles.picture
+              }
+              data-testid="picture"
+            >
+              <ScreenSizeContext value={size}>{children}</ScreenSizeContext>
+            </div>
+          </div>
+          {crt && (
+            <>
+              <CrtSignal id={signal} />
+              <div
+                className={styles.mask}
+                data-testid="crt-mask"
+                aria-hidden="true"
+              />
+              <div className={styles.crt} data-testid="crt" aria-hidden="true">
+                <div ref={hum} className={styles.hum} data-testid="hum">
+                  <div ref={waver} className={styles.humWaver}>
+                    <div className={styles.humStreaks} />
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
         </div>
       </div>
     </main>

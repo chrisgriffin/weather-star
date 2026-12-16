@@ -36,6 +36,36 @@
       "$type": "duration",
       "$description": "The streaks in the CRT hum bar drifting once along the lines.",
       "$value": "{duration.3100}"
+    },
+    "roll-stretch-short": {
+      "$type": "duration",
+      "$description": "The quickest stretch of the CRT hum bar's uneven roll.",
+      "$value": "{duration.700}"
+    },
+    "roll-stretch-long": {
+      "$type": "duration",
+      "$description": "The slowest stretch of the CRT hum bar's uneven roll.",
+      "$value": "{duration.2600}"
+    },
+    "roll-hesitate-short": {
+      "$type": "duration",
+      "$description": "The shortest while the CRT hum bar all but stops in its roll.",
+      "$value": "{duration.600}"
+    },
+    "roll-hesitate-long": {
+      "$type": "duration",
+      "$description": "The longest while the CRT hum bar all but stops in its roll.",
+      "$value": "{duration.1600}"
+    },
+    "roll-waver-short": {
+      "$type": "duration",
+      "$description": "The quickest change in the CRT hum bar's brightness.",
+      "$value": "{duration.250}"
+    },
+    "roll-waver-long": {
+      "$type": "duration",
+      "$description": "The slowest change in the CRT hum bar's brightness.",
+      "$value": "{duration.1100}"
     }
   },
   "delay": {
@@ -53,6 +83,11 @@
       "$type": "duration",
       "$description": "How long the title card holds before its logo fades and grows into place.",
       "$value": "{duration.1900}"
+    },
+    "roll-gap": {
+      "$type": "duration",
+      "$description": "The longest the CRT hum bar waits off the bottom before it comes in at the top; each wait is a random while up to it.",
+      "$value": "{duration.4000}"
     }
   },
   "easing": {

@@ -1,16 +1,38 @@
+import { readFileSync } from "node:fs"
+
 import { act, render } from "@testing-library/react"
 import { useRef } from "react"
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
 
 import {
-  GAP,
   HESITATION,
+  msOf,
   ROLL_FROM,
   ROLL_TO,
   STRETCH,
+  TIMING,
   useHumBar,
   WAVER,
 } from "./hum-bar"
+
+// The timing tokens as the built stylesheet ships them.
+const css = readFileSync("tokens/css/tokens.css", "utf8")
+const token = (name: string) =>
+  new RegExp(`${name}: ([^;]+);`).exec(css)?.[1] ?? ""
+const TOKENS = Object.fromEntries(
+  [...Object.values(TIMING).flat(), "--ws-easing-roll-pace"].map(name => [
+    name,
+    token(name),
+  ]),
+)
+const ms = (name: string) => msOf(TOKENS[name]!)!
+const [stretchShort, stretchLong] = TIMING.stretch.map(ms) as [number, number]
+const [hesitateShort, hesitateLong] = TIMING.hesitate.map(ms) as [
+  number,
+  number,
+]
+const [waverShort, waverLong] = TIMING.waver.map(ms) as [number, number]
+const gapLong = ms(TIMING.gap[0])
 
 interface Played {
   element: Element
@@ -50,21 +72,17 @@ const seeded = (seed: number) => () => {
 function Bar({
   still = false,
   random,
+  tokens = TOKENS,
 }: {
   still?: boolean
   random: () => number
+  tokens?: Record<string, string>
 }) {
   const bar = useRef<HTMLDivElement>(null)
   const waver = useRef<HTMLDivElement>(null)
   useHumBar(bar, waver, still, random)
   return (
-    <div
-      ref={bar}
-      data-testid="bar"
-      style={{
-        ["--ws-easing-roll-pace" as string]: "cubic-bezier(0.45, 0, 0.55, 1)",
-      }}
-    >
+    <div ref={bar} data-testid="bar" style={tokens}>
       <div ref={waver} data-testid="waver" />
     </div>
   )
@@ -82,7 +100,7 @@ const run = (steps: number) => {
         animation.onfinish = null
         finish?.()
       }
-      vi.advanceTimersByTime(GAP.maxMs)
+      vi.advanceTimersByTime(gapLong)
     })
 }
 
@@ -123,12 +141,12 @@ test("goes a random way at a random pace, now and then all but stopping (#118)",
   expect(hesitations.length + stretches.length).toBe(all.length)
   for (const r of stretches) {
     expect(r.to - r.from).toBeLessThanOrEqual(STRETCH.maxPercent)
-    expect(r.ms).toBeGreaterThanOrEqual(STRETCH.minMs)
-    expect(r.ms).toBeLessThanOrEqual(STRETCH.maxMs)
+    expect(r.ms).toBeGreaterThanOrEqual(stretchShort)
+    expect(r.ms).toBeLessThanOrEqual(stretchLong)
   }
   for (const r of hesitations) {
-    expect(r.ms).toBeGreaterThanOrEqual(HESITATION.minMs)
-    expect(r.ms).toBeLessThanOrEqual(HESITATION.maxMs)
+    expect(r.ms).toBeGreaterThanOrEqual(hesitateShort)
+    expect(r.ms).toBeLessThanOrEqual(hesitateLong)
   }
   const share = hesitations.length / all.length
   expect(share).toBeGreaterThan(HESITATION.chance / 2)
@@ -179,7 +197,7 @@ test("waits a random while off the bottom before it comes in again (#118)", () =
       .animation.onfinish?.()
   })
   expect(rolls(bar)).toHaveLength(before)
-  act(() => vi.advanceTimersByTime(GAP.maxMs))
+  act(() => vi.advanceTimersByTime(gapLong))
   expect(rolls(bar)).toHaveLength(before + 1)
   expect(rolls(bar).at(-1)!.from).toBe(ROLL_FROM)
 })
@@ -198,8 +216,8 @@ test("wavers the bar's brightness at random, never out and never past full (#118
   for (let k = 1; k < wavers.length; k++)
     expect(Number(wavers[k]!.keyframes[0]!.opacity)).toBe(levels[k - 1])
   for (const { options } of wavers) {
-    expect(Number(options.duration)).toBeGreaterThanOrEqual(WAVER.minMs)
-    expect(Number(options.duration)).toBeLessThanOrEqual(WAVER.maxMs)
+    expect(Number(options.duration)).toBeGreaterThanOrEqual(waverShort)
+    expect(Number(options.duration)).toBeLessThanOrEqual(waverLong)
   }
   expect(new Set(levels).size).toBe(levels.length)
 })
@@ -216,9 +234,47 @@ test("plays nothing under reduced motion, and stops when it goes (#118)", () => 
   for (const animation of live) expect(animation.cancel).toHaveBeenCalled()
   act(() => {
     for (const animation of live) animation.onfinish?.()
-    vi.advanceTimersByTime(GAP.maxMs)
+    vi.advanceTimersByTime(gapLong)
   })
   expect(played).toHaveLength(count)
+})
+
+test("runs every duration on a semantic token, a hesitation shorter than a stretch can be and no wait past the gap's (#118)", () => {
+  for (const name of Object.values(TIMING).flat())
+    expect(msOf(TOKENS[name]!), name).toBeGreaterThan(0)
+  expect(hesitateShort).toBeLessThan(hesitateLong)
+  expect(stretchShort).toBeLessThan(stretchLong)
+  expect(waverShort).toBeLessThan(waverLong)
+  const source = readFileSync("app/hum-bar.ts", "utf8")
+  expect(source).not.toMatch(/\d+\s*(ms|s)\b|Ms:/)
+  expect(msOf("700ms")).toBe(700)
+  expect(msOf(" 0.7s ")).toBe(700)
+  expect(msOf("")).toBeUndefined()
+  expect(msOf("fast")).toBeUndefined()
+})
+
+test("reads the timing tokens live, in seconds as well as milliseconds (#118)", () => {
+  const tokens = {
+    ...TOKENS,
+    "--ws-duration-roll-stretch-short": "5s",
+    "--ws-duration-roll-stretch-long": "5s",
+    "--ws-duration-roll-hesitate-short": "5s",
+    "--ws-duration-roll-hesitate-long": "5s",
+  }
+  const { getByTestId } = render(<Bar random={seeded(2)} tokens={tokens} />)
+  run(20)
+  for (const r of rolls(getByTestId("bar"))) expect(r.ms).toBe(5000)
+})
+
+test("plays nothing where a timing token is not loaded (#118)", () => {
+  for (const name of Object.values(TIMING).flat()) {
+    played = []
+    const { unmount } = render(
+      <Bar random={seeded(1)} tokens={{ ...TOKENS, [name]: "" }} />,
+    )
+    expect(played, name).toHaveLength(0)
+    unmount()
+  }
 })
 
 test("does nothing where the browser cannot animate (#118)", () => {

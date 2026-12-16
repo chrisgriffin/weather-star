@@ -274,6 +274,8 @@ test("a still page fits the bar's 36px text, inside its inset (#66)", () => {
   expect(BAR_INSET_PX).toBe(72)
   expect(STILL_CHARS * CHAR_PX).toBeLessThan(640 - 2 * BAR_INSET_PX)
   expect(crawlMs("x".repeat(10))).toBe(((10 * 15 + 640) / 100) * 1000)
+  // A wider bar crawls farther at the same speed (#112).
+  expect(crawlMs("x".repeat(10), 853)).toBe(((10 * 15 + 853) / 100) * 1000)
 })
 
 /** The frame's owner: holds the bar's place, and shows the bar or not. */

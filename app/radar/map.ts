@@ -1,10 +1,20 @@
+import { SCREEN, type ScreenSize } from "../screen-size"
 import type { Location } from "../weather/location"
 
+/** The radar screen's own header, taller than the other screens'. */
+const HEADER = 108
+
 /**
- * The map's size on screen: everything under the radar's own header, edge to
- * edge and down to the bottom of the screen (480 less the 108px header).
+ * The map's size on a screen this size: everything under the radar's own
+ * header, edge to edge and down to the bottom of the screen.
  */
-export const MAP = { width: 640, height: 372 }
+export const mapFor = ({ width, height }: ScreenSize): ScreenSize => ({
+  width,
+  height: height - HEADER,
+})
+
+/** The map on a 640 by 480 screen, which every city label is chosen for. */
+export const MAP = mapFor(SCREEN)
 /** Web Mercator zoom: about 650 km across the map, a region around a city. */
 export const ZOOM = 7
 const TILE = 256
@@ -39,10 +49,10 @@ export function fromWorld([x, y]: [number, number], zoom = ZOOM): Location {
  * Projects a place onto the map centered on `center`: pixels from the map's
  * top left corner, the same grid the radar tiles are drawn on.
  */
-export function projector(center: Location, zoom = ZOOM) {
+export function projector(center: Location, zoom = ZOOM, map = MAP) {
   const [cx, cy] = toWorld(center, zoom)
-  const left = cx - MAP.width / 2
-  const top = cy - MAP.height / 2
+  const left = cx - map.width / 2
+  const top = cy - map.height / 2
   return {
     project: (place: Location): [number, number] => {
       const [x, y] = toWorld(place, zoom)
@@ -63,12 +73,12 @@ export interface Tile {
   top: number
 }
 
-/** The tiles that cover the map centered on `center`. */
-export function tilesFor(center: Location, zoom = ZOOM): Tile[] {
-  const { left, top } = projector(center, zoom)
+/** The tiles that cover a map this size centered on `center`. */
+export function tilesFor(center: Location, zoom = ZOOM, map = MAP): Tile[] {
+  const { left, top } = projector(center, zoom, map)
   const tiles: Tile[] = []
-  for (let y = Math.floor(top / TILE); y * TILE < top + MAP.height; y++)
-    for (let x = Math.floor(left / TILE); x * TILE < left + MAP.width; x++)
+  for (let y = Math.floor(top / TILE); y * TILE < top + map.height; y++)
+    for (let x = Math.floor(left / TILE); x * TILE < left + map.width; x++)
       tiles.push({ x, y, left: x * TILE - left, top: y * TILE - top })
   return tiles
 }

@@ -10,7 +10,11 @@ import { loadRadarCities } from "./radar/cities"
 import { CurrentConditionsPanel } from "./screens/current-conditions"
 import { ExtendedForecastPanel } from "./screens/extended-forecast"
 import { Logo } from "./logo"
-import { LocalForecastPanel, forecastPages } from "./screens/local-forecast"
+import {
+  columnsFor,
+  LocalForecastPanel,
+  forecastPages,
+} from "./screens/local-forecast"
 import { LocalRadarPanel, RadarLegend } from "./screens/local-radar"
 import { Status } from "./screens/status"
 import { TitleCard } from "./screens/title-card"
@@ -18,7 +22,7 @@ import { TravelForecastPanel } from "./screens/travel-forecast"
 import { ScreenGuard } from "./screen-guard"
 import { type Settings, useSettings } from "./settings"
 import { SettingsPanel } from "./settings-panel"
-import { Stage } from "./stage"
+import { Stage, useWindowScreen } from "./stage"
 import { conditionLines, Ticker, useTickerState } from "./ticker"
 import {
   extendedDays,
@@ -200,6 +204,7 @@ export function App({
   const travel = useLoad(DEFAULT_LOCATION, loadTravelCities, TRAVEL_REFRESH_MS)
   const radarCities = useLoad(place.location, loadRadarCities)
   const intro = useIntro(current.status === "loading", introMs)
+  const columns = columnsFor(useWindowScreen().width)
 
   const conditions = current.status === "ready" ? current.data : null
   const city = (
@@ -219,7 +224,7 @@ export function App({
   if (forecast.status === "ready") {
     const { periods, alerts } = forecast.data
     periods.slice(0, LOCAL_PERIODS).forEach((period, i) =>
-      forecastPages(period, i ? [] : alerts).forEach((lines, page) =>
+      forecastPages(period, i ? [] : alerts, columns).forEach((lines, page) =>
         pages.push({
           key: `local-${period.name}-${page}`,
           title: "Local Forecast",

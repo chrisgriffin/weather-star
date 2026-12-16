@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 
 /** About as long as each screen held on the broadcasts it recalls. */
 const PAGE_MS = 10_000
@@ -32,9 +32,11 @@ export interface Cycle {
  * The page on screen, of the pages named by `keys`: it moves on every
  * `pageMs` unless `paused`, and the left and right arrow keys step back and
  * forth, restarting the wait, unless the press belongs to a field, a dialog
- * or the browser. While paused, the page on screen holds when pages are
- * added or removed around it, found again by its key; only a page that is
- * gone gives way to whatever now sits at its place.
+ * or the browser. The page on screen holds when pages are added or removed
+ * around it, found again by its key, and the wait runs on undisturbed, so a
+ * page list that follows the window's width never jumps or stalls the cycle
+ * (#112); only a page that is gone gives way to whatever now sits at its
+ * place.
  */
 export function useCycle(
   keys: readonly string[],
@@ -53,15 +55,24 @@ export function useCycle(
     const held = seen.keys.length
       ? seen.keys[index % seen.keys.length]
       : undefined
-    const at = paused && held !== undefined ? keys.indexOf(held) : -1
+    const at = held !== undefined ? keys.indexOf(held) : -1
     if (at >= 0 && at !== index) setIndex(at)
   }
 
+  // Read when the wait ends, so a change in the count never restarts it.
+  const counted = useRef(count)
   useEffect(() => {
-    if (count < 2 || paused) return
-    const timer = setInterval(() => setIndex(i => (i + 1) % count), pageMs)
+    counted.current = count
+  })
+  const running = count > 1 && !paused
+  useEffect(() => {
+    if (!running) return
+    const timer = setInterval(
+      () => setIndex(i => (i + 1) % counted.current),
+      pageMs,
+    )
     return () => clearInterval(timer)
-  }, [count, pageMs, paused, stepped])
+  }, [running, pageMs, stepped])
 
   const step = useCallback(
     (by: number) => {

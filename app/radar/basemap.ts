@@ -3,7 +3,8 @@ import { feature, mesh } from "topojson-client"
 import type { GeometryCollection, Topology } from "topojson-specification"
 
 import type { Location } from "../weather/location"
-import { MAP, projector } from "./map"
+import type { ScreenSize } from "../screen-size"
+import { MAP, projector, ZOOM } from "./map"
 
 export interface Basemap {
   /** The states filled: the land. */
@@ -35,10 +36,11 @@ const positionsOf = (geometry: Geometry): Position[] =>
  * wholly elsewhere is left out of the paths, so the browser draws a handful
  * of states, not fifty.
  */
-function nearMap(project: Project, positions: Position[], pad = MAP.width) {
+function nearMap(project: Project, positions: Position[], map: ScreenSize) {
+  const pad = map.width
   return positions.some(([longitude, latitude]) => {
     const [x, y] = project({ latitude, longitude })
-    return x > -pad && x < MAP.width + pad && y > -pad && y < MAP.height + pad
+    return x > -pad && x < map.width + pad && y > -pad && y < map.height + pad
   })
 }
 
@@ -67,19 +69,22 @@ type States = Topology<{ states: GeometryCollection }>
  * boundaries, 1:10m), projected onto the radar's grid around `center`.
  * Loaded on demand, so the other screens never pay for it.
  */
-export async function loadBasemap(center: Location): Promise<Basemap> {
+export async function loadBasemap(
+  center: Location,
+  map: ScreenSize = MAP,
+): Promise<Basemap> {
   const { default: atlas } = await import("us-atlas/states-10m.json")
   const topology = atlas as unknown as States
-  const { project } = projector(center)
+  const { project } = projector(center, ZOOM, map)
   const states = feature(topology, topology.objects.states)
   const borders = mesh(topology, topology.objects.states, (a, b) => a !== b)
   return {
     land: states.features
-      .filter(f => nearMap(project, positionsOf(f.geometry)))
+      .filter(f => nearMap(project, positionsOf(f.geometry), map))
       .map(f => pathFor(f.geometry, project))
       .join(""),
     borders: borders.coordinates
-      .filter(l => nearMap(project, l))
+      .filter(l => nearMap(project, l, map))
       .map(l => pathFor({ type: "LineString", coordinates: l }, project))
       .join(""),
   }

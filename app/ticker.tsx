@@ -3,6 +3,7 @@ import { type Dispatch, type SetStateAction, useEffect, useState } from "react"
 import { CONDITION_LABELS } from "../components/condition-icon"
 import { ADS } from "./ads"
 import { usePrefersStill } from "./reduced-motion"
+import { SCREEN, useScreenSize } from "./screen-size"
 import type { Units } from "./settings"
 import styles from "./ticker.module.css"
 import * as display from "./weather/display"
@@ -21,7 +22,7 @@ const CRAWL_PX_PER_S = 100
  * and of the bar.
  */
 export const CHAR_PX = 15
-const BAR_PX = 640
+const BAR_PX = SCREEN.width
 /** The bar's text inset at each side: `--ws-inset-3xl` plus `--ws-inset-md`. */
 export const BAR_INSET_PX = 56 + 16
 /**
@@ -31,8 +32,8 @@ export const BAR_INSET_PX = 56 + 16
 export const STILL_CHARS = Math.floor((BAR_PX - 2 * BAR_INSET_PX) / CHAR_PX) - 1
 
 /** How long `text` takes to crawl in from the right and out at the left. */
-export const crawlMs = (text: string) =>
-  Math.round(((text.length * CHAR_PX + BAR_PX) / CRAWL_PX_PER_S) * 1000)
+export const crawlMs = (text: string, barPx = BAR_PX) =>
+  Math.round(((text.length * CHAR_PX + barPx) / CRAWL_PX_PER_S) * 1000)
 
 /**
  * `text` cut into pages that each fit the bar, for an ad that cannot crawl.
@@ -147,7 +148,7 @@ function Marquee({
   const onPage = Math.min(page, pages.length - 1)
   const last = onPage >= pages.length - 1
   const text = ads.join(AD_GAP)
-  const duration = crawlMs(text)
+  const duration = crawlMs(text, useScreenSize().width)
   const [delay] = useState(() => -(crawled.ms % duration))
 
   useEffect(() => {

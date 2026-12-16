@@ -1,9 +1,9 @@
 /* The map fills the frame's row edge to edge; everything on it is placed in
-   its pixels. `MAP` in `app/radar/map.ts` holds this size. */
+   its pixels. `mapFor` in `app/radar/map.ts` holds this size. */
 .map {
   position: relative;
-  width: 640px;
-  height: 372px;
+  width: 100%;
+  height: 100%;
   margin: 0;
   overflow: hidden;
   background: var(--ws-color-broadcast-map-water);

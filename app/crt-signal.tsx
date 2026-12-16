@@ -13,9 +13,11 @@ export const CONVERGENCE_PX = 0.5
 /** How far, in the screen's pixels, a line of the picture wanders sideways. */
 export const JITTER_PX = 1
 
-/** The noise's seeds, one a step: the line wander changes this often. */
-const JITTER_SEEDS = "1;5;9;14;3;11"
-const JITTER_STEP = "0.5s"
+/** The noise's seeds, each held one step as the line wander cycles them. */
+export const JITTER_SEEDS = [1, 5, 9, 14, 3, 11]
+
+/** How long, in seconds, each seed holds: the line wander changes this often. */
+export const JITTER_STEP_S = 0.5
 
 /**
  * The picture as a CRT drew it from an analog signal, as an SVG filter the
@@ -83,8 +85,10 @@ export function CrtSignal({ id }: { id: string }) {
           {!still && (
             <animate
               attributeName="seed"
-              values={JITTER_SEEDS}
-              dur={JITTER_STEP}
+              values={JITTER_SEEDS.join(";")}
+              // SMIL's dur spans the whole values list, so each seed holds
+              // one step only when dur is the seeds times the step.
+              dur={`${JITTER_SEEDS.length * JITTER_STEP_S}s`}
               calcMode="discrete"
               repeatCount="indefinite"
             />

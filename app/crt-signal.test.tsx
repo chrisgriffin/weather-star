@@ -1,7 +1,13 @@
 import { render } from "@testing-library/react"
 import { afterEach, expect, test, vi } from "vitest"
 
-import { CONVERGENCE_PX, CrtSignal, JITTER_PX } from "./crt-signal"
+import {
+  CONVERGENCE_PX,
+  CrtSignal,
+  JITTER_PX,
+  JITTER_SEEDS,
+  JITTER_STEP_S,
+} from "./crt-signal"
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -68,6 +74,13 @@ test("the lines wander as the noise changes, and hold still under reduced motion
   expect(animate).toHaveAttribute("attributeName", "seed")
   expect(animate).toHaveAttribute("calcMode", "discrete")
   expect(animate).toHaveAttribute("repeatCount", "indefinite")
+  // Each seed holds half a second: dur spans the whole list of seeds.
+  expect(JITTER_STEP_S).toBe(0.5)
+  const seeds = animate.getAttribute("values")!.split(";")
+  expect(seeds).toEqual(JITTER_SEEDS.map(String))
+  expect(parseFloat(animate.getAttribute("dur")!) / seeds.length).toBe(
+    JITTER_STEP_S,
+  )
   vi.stubGlobal("matchMedia", (q: string) => ({
     matches: q === "(prefers-reduced-motion: reduce)",
     addEventListener: () => {},

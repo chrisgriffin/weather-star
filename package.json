@@ -26,6 +26,7 @@
     "lint:styles": "stylelint \"**/*.css\" --allow-empty-input",
     "typecheck": "tsc --noEmit",
     "scaffold": "node scripts/scaffold-component.mjs",
+    "pretest": "npm run build:tokens",
     "test": "node --test tokens/scripts/*.test.mjs && vitest run",
     "verify": "npm run build:tokens && npm run typecheck && npm run prettier:check && npm run lint && npm run lint:styles && npm run drift:verify && npm test && npm run build",
     "drift:audit": "design-delta audit",

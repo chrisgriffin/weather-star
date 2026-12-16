@@ -79,6 +79,17 @@ describe("savedPlace and savePlace (#47)", () => {
     expect(savedPlace(localStorage)).toBeNull()
   })
 
+  test("a position with no name, as the browser gives, comes back too (#121)", () => {
+    savePlace(localStorage, { latitude: 40.7, longitude: -74 })
+    expect(savedPlace(localStorage)).toEqual({ latitude: 40.7, longitude: -74 })
+    localStorage.setItem(
+      "weather-star:place",
+      JSON.stringify({ name: 7, latitude: 40.7, longitude: -74 }),
+    )
+    expect(savedPlace(localStorage)).toBeNull()
+    localStorage.clear()
+  })
+
   test("junk, a place off the globe and a storage that throws all read as none", () => {
     localStorage.setItem("weather-star:place", "{not json")
     expect(savedPlace(localStorage)).toBeNull()

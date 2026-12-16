@@ -80,23 +80,30 @@ export function browserStorage(win: Window = window): Storage | undefined {
 const SAVED_KEY = "weather-star:place"
 
 /** The place the viewer chose on an earlier visit, or null. */
-export function savedPlace(storage: Storage | undefined): Place | null {
+export function savedPlace(storage: Storage | undefined): Location | null {
   try {
     const value: unknown = JSON.parse(storage?.getItem(SAVED_KEY) ?? "null")
     const place = value as Partial<Place> | null
+    // A place picked by name, or a position the browser gave, which has none.
     if (
-      typeof place?.name === "string" &&
-      locationFromQuery(`?lat=${place.latitude}&lon=${place.longitude}`)
+      (place?.name === undefined || typeof place.name === "string") &&
+      locationFromQuery(`?lat=${place?.latitude}&lon=${place?.longitude}`)
     )
-      return place as Place
+      return place as Location
   } catch {
     // Storage that is blocked, full or holding junk is the same as none.
   }
   return null
 }
 
-/** Keeps the chosen place for the next visit; null forgets it. */
-export function savePlace(storage: Storage | undefined, place: Place | null) {
+/**
+ * Keeps the place set, a picked place or the browser's position, for the
+ * next visit; null forgets it.
+ */
+export function savePlace(
+  storage: Storage | undefined,
+  place: Location | null,
+) {
   try {
     if (place) storage?.setItem(SAVED_KEY, JSON.stringify(place))
     else storage?.removeItem(SAVED_KEY)

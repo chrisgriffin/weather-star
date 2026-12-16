@@ -18,8 +18,9 @@ export interface LocationState {
   /** Keeps `place` for the next visit and shows it now. */
   choose: (place: Place) => void
   /**
-   * Forgets the chosen place and asks the browser; false if it would not say.
-   * A place chosen while the browser was still deciding stands over its answer.
+   * Asks the browser and keeps its answer in place of the chosen place; false
+   * if it would not say. A place chosen while the browser was still deciding
+   * stands over its answer.
    */
   askBrowser: () => Promise<boolean>
 }
@@ -34,9 +35,11 @@ function initial(search: string, storage: Storage | undefined) {
 }
 
 /**
- * The place the screens are for. The address's `lat`/`lon` wins, then the
- * place the viewer saved; with neither, the default shows at once and the
- * browser's position replaces it whenever the browser answers, however late.
+ * The place the screens are for. The address's `lat`/`lon` wins for the
+ * visit, then the place last set, picked or given by the browser; with
+ * neither, the default shows at once and the browser's position replaces it
+ * whenever the browser answers, however late, and is kept, so the next visit
+ * opens on it without asking again.
  */
 export function useLocation(
   search: string,
@@ -44,7 +47,10 @@ export function useLocation(
   geolocation: Geolocation | undefined,
 ): LocationState {
   const [state, setState] = useState(() => initial(search, storage))
-  /** Counts the viewer's choices, so a browser answer can tell it came late. */
+  /**
+   * Counts the viewer's choices, a place picked or the browser's answer to
+   * "Use my location", so a browser answer can tell it came late.
+   */
   const choices = useRef(0)
 
   useEffect(() => {
@@ -52,18 +58,15 @@ export function useLocation(
     let cancelled = false
     geolocation.getCurrentPosition(
       ({ coords }) => {
-        if (cancelled) return
-        setState(current =>
-          current.source === "default"
-            ? {
-                location: {
-                  latitude: coords.latitude,
-                  longitude: coords.longitude,
-                },
-                source: "browser",
-              }
-            : current,
-        )
+        // Too late if the viewer has picked a place, or had the browser
+        // asked and answered, meanwhile.
+        if (cancelled || choices.current > 0) return
+        const location = {
+          latitude: coords.latitude,
+          longitude: coords.longitude,
+        }
+        savePlace(storage, location)
+        setState({ location, source: "browser" })
       },
       () => {
         // Refused or unavailable: the default stays, and the picker is there.
@@ -75,7 +78,7 @@ export function useLocation(
     }
     // Asked once, on the first render that has no other place: a later
     // choice changes the source but never asks again.
-  }, [geolocation]) // ponytail: state.source read once on purpose
+  }, [geolocation, storage]) // ponytail: state.source read once on purpose
 
   const choose = useCallback(
     (place: Place) => {
@@ -92,7 +95,9 @@ export function useLocation(
     // The viewer chose a place while the browser decided: that choice stands.
     if (choices.current !== asked) return true
     if (!location) return false
-    savePlace(storage, null)
+    // A choice too: a load-time answer arriving after it never overrides it.
+    choices.current += 1
+    savePlace(storage, location)
     setState({ location, source: "browser" })
     return true
   }, [geolocation, storage])

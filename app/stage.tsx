@@ -124,6 +124,7 @@ export function Stage({
           style={
             {
               scale: String(scale),
+              "--screen-scale": String(scale),
               "--screen-width": `${width}px`,
               "--screen-height": `${height}px`,
             } as CSSProperties

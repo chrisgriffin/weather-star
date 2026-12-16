@@ -25,3 +25,4 @@
 - [x] T012 Make the rolling band a hum bar: uneven pace, a trailing dark band, wavering brightness and drifting streaks on out-of-step cycles, in `app/stage.tsx` and `app/stage.module.css`, and test it
 - [x] T013 Ease the hum bar's roll on an S-curve (`easing.roll-pace` over a new `curve.sway`) so its pace changes smoothly, and test it
 - [x] T014 Roll the hum bar and waver its brightness at random from `app/hum-bar.ts` instead of fixed keyframes, drop the unused roll and flicker durations, and test it in `app/hum-bar.test.tsx`
+- [x] T015 Rework the look for glow and legibility: bloom and halo in linear light, no color fringe or line wander, an overlaid mask one window pixel to a stripe, and the tube's rounded face, holding the frame rate, and test it

@@ -1,15 +1,12 @@
 import { render } from "@testing-library/react"
-import { afterEach, expect, test, vi } from "vitest"
+import { expect, test } from "vitest"
 
-import { CONVERGENCE_PX, CrtSignal, JITTER_PX } from "./crt-signal"
-
-afterEach(() => vi.unstubAllGlobals())
+import { BLOOM_PX, CrtSignal, HALO_PX, LIGHT } from "./crt-signal"
 
 const filter = () => {
   const { container } = render(<CrtSignal id="signal" />)
   return container.querySelector("filter#signal")!
 }
-const steps = (f: Element) => [...f.children].map(step => step.tagName)
 
 test("is drawn nowhere and hidden from assistive technology (#118)", () => {
   const { container } = render(<CrtSignal id="signal" />)
@@ -19,59 +16,38 @@ test("is drawn nowhere and hidden from assistive technology (#118)", () => {
   expect(svg).toHaveAttribute("height", "0")
 })
 
-test("smears each line, fringes red and blue apart, wanders the lines, blooms the brights and lifts the whole (#118)", () => {
+test("softens each line, then adds a tight bloom and a wide halo in linear light (#118)", () => {
   const f = filter()
-  expect(steps(f)).toEqual([
-    "feGaussianBlur",
-    "feColorMatrix",
-    "feOffset",
-    "feColorMatrix",
-    "feColorMatrix",
-    "feOffset",
-    "feComposite",
-    "feComposite",
-    "feTurbulence",
-    "feColorMatrix",
-    "feDisplacementMap",
-    "feColorMatrix",
-    "feGaussianBlur",
-    "feComposite",
-    "feComponentTransfer",
-  ])
-  // The smear runs along the line only.
-  expect(f.querySelector("feGaussianBlur")).toHaveAttribute(
-    "stdDeviation",
-    "0.4 0",
-  )
-  // Red lands left of green, blue right, by the same small step.
-  const [red, blue] = [...f.querySelectorAll("feOffset")]
-  expect(red).toHaveAttribute("dx", String(-CONVERGENCE_PX))
-  expect(blue).toHaveAttribute("dx", String(CONVERGENCE_PX))
-  expect(CONVERGENCE_PX).toBeLessThan(1)
-  // The lines move sideways only: noise along the picture's height, its
-  // vertical channel held at the middle.
-  expect(f.querySelector("feTurbulence")).toHaveAttribute(
-    "baseFrequency",
-    "0.0001 0.35",
-  )
-  const shift = f.querySelector("feDisplacementMap")!
-  expect(shift).toHaveAttribute("scale", String(JITTER_PX))
-  expect(shift).toHaveAttribute("xChannelSelector", "R")
-  expect(shift).toHaveAttribute("yChannelSelector", "G")
-  expect(
-    f.querySelector('feColorMatrix[result="sideways"]')!.getAttribute("values"),
-  ).toMatch(/^1 0 0 0 0\s+0 0 0 0 0\.5\s/)
+  // Linear light is what keeps the dark ground dark under the glow.
+  expect(f).toHaveAttribute("color-interpolation-filters", "linearRGB")
+  const [beam, bloom, halo] = [...f.querySelectorAll("feGaussianBlur")]
+  // Along the line only, and under half a pixel, so small text stays sharp.
+  const [x, y] = beam!.getAttribute("stdDeviation")!.split(" ").map(Number)
+  expect(x).toBeLessThan(0.5)
+  expect(y).toBe(0)
+  expect(bloom).toHaveAttribute("stdDeviation", String(BLOOM_PX))
+  expect(halo).toHaveAttribute("stdDeviation", String(HALO_PX))
+  expect(HALO_PX).toBeGreaterThan(BLOOM_PX * 3)
+  const [addBloom, addHalo] = [...f.querySelectorAll("feComposite")]
+  expect(addBloom).toHaveAttribute("in", "beam")
+  expect(addBloom).toHaveAttribute("in2", "bloom")
+  expect(addBloom).toHaveAttribute("k2", String(LIGHT.beam))
+  expect(addBloom).toHaveAttribute("k3", String(LIGHT.bloom))
+  expect(addHalo).toHaveAttribute("in", "bloomed")
+  expect(addHalo).toHaveAttribute("in2", "halo")
+  expect(addHalo).toHaveAttribute("k3", String(LIGHT.halo))
 })
 
-test("the lines wander as the noise changes, and hold still under reduced motion (#118)", () => {
-  const animate = filter().querySelector("feTurbulence > animate")!
-  expect(animate).toHaveAttribute("attributeName", "seed")
-  expect(animate).toHaveAttribute("calcMode", "discrete")
-  expect(animate).toHaveAttribute("repeatCount", "indefinite")
-  vi.stubGlobal("matchMedia", (q: string) => ({
-    matches: q === "(prefers-reduced-motion: reduce)",
-    addEventListener: () => {},
-    removeEventListener: () => {},
-  }))
-  expect(filter().querySelector("animate")).toBeNull()
+test("stays legible: the beam outweighs its glow, and a flat part keeps its brightness (#118)", () => {
+  expect(LIGHT.beam).toBeGreaterThan(2 * (LIGHT.bloom + LIGHT.halo))
+  // All three add up on a flat part, such as a panel's ground.
+  const flat = LIGHT.beam + LIGHT.bloom + LIGHT.halo
+  expect(flat).toBeGreaterThanOrEqual(1)
+  expect(flat).toBeLessThanOrEqual(1.25)
+})
+
+test("is five still steps: splitting the colors apart took eight more and dropped the frame rate from 60 to under 40 (#118)", () => {
+  const f = filter()
+  expect(f.children).toHaveLength(5)
+  expect(f.querySelector("animate, feTurbulence")).toBeNull()
 })

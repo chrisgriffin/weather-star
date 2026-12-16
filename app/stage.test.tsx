@@ -191,18 +191,38 @@ test("lays a CRT's picture over every screen: the signal's filter on the screens
   }
 })
 
-test("multiplies a phosphor mask into the picture: red, green and blue stripes every 3px, a dark row between lines, and darkens the tube's edges (#118)", () => {
+test("overlays a phosphor mask on the picture: red, green and blue stripes a window pixel each, whatever the scale, and soft scanlines, so bright text stays solid (#118)", () => {
+  render(<Stage>screen</Stage>)
   const mask = rule(".mask")
-  expect(mask).toContain("mix-blend-mode: multiply")
+  // Overlay, not multiply: it shows in the mid tones and leaves white white.
+  expect(mask).toContain("mix-blend-mode: overlay")
+  expect(mask).toContain("--triad: calc(3px / var(--screen-scale, 1))")
   expect(mask).toContain(
-    "repeating-linear-gradient( to right, var(--ws-color-broadcast-crt-phosphor-red) 0 1px, var(--ws-color-broadcast-crt-phosphor-green) 1px 2px, var(--ws-color-broadcast-crt-phosphor-blue) 2px 3px )",
+    "repeating-linear-gradient( to bottom, transparent 0, var(--ws-color-broadcast-crt-mask-gap) 1px, transparent 2px )",
   )
   expect(mask).toContain(
-    "repeating-linear-gradient( to bottom, transparent 0 2px, var(--ws-color-broadcast-crt-mask-gap) 2px 3px )",
+    "var(--ws-color-broadcast-crt-phosphor-red) 0 calc(var(--triad) / 3)",
   )
+  expect(mask).toContain("var(--ws-color-broadcast-crt-phosphor-green)")
+  expect(mask).toContain("var(--ws-color-broadcast-crt-phosphor-blue)")
+  // The stage tells the mask the scale it draws the screen at.
+  const { style } = screen.getByTestId("stage-screen")
+  expect(Number(style.getPropertyValue("--screen-scale"))).toBeCloseTo(
+    Number(style.scale),
+    5,
+  )
+  expect(Number(style.scale)).toBeGreaterThan(0)
+})
+
+test("shapes the tube's face: rounded corners, black outside them, the edges darkened (#118)", () => {
   expect(rule(".crt")).toContain(
-    "radial-gradient( ellipse at center, transparent 60%, var(--ws-color-broadcast-crt-vignette) )",
+    "radial-gradient( ellipse at center, transparent 72%, var(--ws-color-broadcast-crt-vignette) )",
   )
+  const face = rule(".crt::after")
+  expect(face).toContain("border-radius: var(--ws-radius-tube)")
+  expect(face).toContain("0 0 0 32px var(--ws-color-broadcast-shadow)")
+  expect(face).toContain("var(--ws-color-broadcast-crt-vignette)")
+  expect(rule(".crt")).toContain("overflow: hidden")
 })
 
 test("lays faint grain over the picture, jumping four times a cycle, held still under reduced motion (#118)", () => {

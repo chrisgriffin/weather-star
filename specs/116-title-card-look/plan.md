@@ -14,6 +14,7 @@ The title card (`app/screens/title-card.tsx` and its module CSS) draws its arcs 
 - Gradients:
   - Warm arc: `<radialGradient id="title-card-warm">` with stops at 0, 0.3 and 1.
   - Cool arc: `title-card-cool` runs top to bottom with three stops.
+- Arcs: `filter: drop-shadow(0 0 12px scene-arc-shadow)` on both, a new semantic over `shade.500`, black at 65% (the first primitive with alpha).
 - Title: chained `drop-shadow`s, three of 1px each, then a soft 3px 4px 3px shadow.
 - Logo: `background: linear-gradient(to bottom, logo-top, logo-bottom)`. The rim stays `broadcast-logo`.
 

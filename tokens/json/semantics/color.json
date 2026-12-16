@@ -513,6 +513,16 @@
           }
         }
       },
+      "scene-arc-shadow": {
+        "$type": "color",
+        "$value": "{color.shade.500}",
+        "$extensions": {
+          "mode": {
+            "light": "{color.shade.500}",
+            "dark": "{color.shade.500}"
+          }
+        }
+      },
       "title-card-light": {
         "$type": "color",
         "$value": "{color.white}",

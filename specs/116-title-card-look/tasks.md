@@ -16,3 +16,4 @@
 - [x] T006 `docs/architecture.md`: the title card and the logo
 - [x] T007 `docs/testing.md`: the title card test
 - [x] T008 `public/og-image.png`: retake the title card screenshot
+- [x] T009 Give both arcs a soft drop shadow in `app/screens/title-card.module.css`, with `scene-arc-shadow` over a new `shade.500` primitive, and test it

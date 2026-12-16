@@ -24,6 +24,12 @@
   height: 100%;
 }
 
+/* Each arc casts a soft shadow onto the footage, so it stands above it. */
+.warm,
+.cool {
+  filter: drop-shadow(0 0 12px var(--ws-color-broadcast-scene-arc-shadow));
+}
+
 .warmStop {
   stop-color: var(--ws-color-broadcast-scene-arc-warm);
 }

@@ -216,6 +216,16 @@ test("shades its arcs as the broadcasts did: the warm one rust at its edges, the
     )
 })
 
+test("each arc casts a soft shadow on the footage (#116)", () => {
+  const { container } = card()
+  const arcs = [...container.querySelectorAll("path")]
+  expect(arcs.map(a => a.getAttribute("class"))).toEqual(["warm", "cool"])
+  for (const arc of [".warm", ".cool"])
+    expect(rule(arc)).toMatch(
+      /filter:\s*drop-shadow\(0 0 12px var\(--ws-color-broadcast-scene-arc-shadow\)\)/,
+    )
+})
+
 test("raises the title: three steps of a gray edge under a soft shadow (#116)", () => {
   const filter = /filter:([^;]*);/
     .exec(rule(".title"))![1]!

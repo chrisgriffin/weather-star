@@ -87,6 +87,7 @@ export function TitleCard({
           fill="url(#title-card-warm)"
         />
         <path
+          className={styles.cool}
           d="M350 0 Q420 290 640 375 L640 0 Z"
           fill="url(#title-card-cool)"
         />

@@ -21,6 +21,7 @@ The title card is the loading screen. Next to the broadcasts it is modeled on, i
 
 - [ ] The warm arc shades from a bright red-orange at its middle to a dark rust at its edges.
 - [ ] The cool arc runs from near-black violet at the top to light violet at the bottom.
+- [ ] Each arc casts a subtle soft shadow on the footage.
 - [ ] The title reads as raised silver lettering: a stepped gray edge under a soft shadow.
 - [ ] The logo's box shades from a dark blue at the top to a lighter blue at the bottom, on every screen.
 - [ ] Every new color is a semantic `--ws-*` token aliased to a primitive.

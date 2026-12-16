@@ -144,3 +144,61 @@ test("a place chosen while the browser decides stands over its late answer (#48)
     portland,
   )
 })
+
+test("the load-time answer arriving after Use my location does not override it", async () => {
+  const answers: PositionCallback[] = []
+  const geolocation = {
+    getCurrentPosition: vi.fn((ok: PositionCallback) => {
+      answers.push(ok)
+    }),
+  } as unknown as Geolocation
+  const give = (ok: PositionCallback, latitude: number, longitude: number) =>
+    ok({ coords: { latitude, longitude } } as GeolocationPosition)
+  const { result } = renderHook(() =>
+    useLocation("", localStorage, geolocation),
+  )
+  const [loadTime] = answers
+  let asked: Promise<boolean> = Promise.resolve(false)
+  act(() => {
+    asked = result.current.askBrowser()
+  })
+  give(answers[1], 40.7, -74)
+  await act(async () => {
+    expect(await asked).toBe(true)
+  })
+  act(() => give(loadTime, 1, 2))
+  expect(result.current.location).toEqual({ latitude: 40.7, longitude: -74 })
+  expect(result.current.source).toBe("browser")
+  expect(JSON.parse(localStorage.getItem("weather-star:place")!)).toEqual({
+    latitude: 40.7,
+    longitude: -74,
+  })
+})
+
+test("a load-time answer while Use my location waits is replaced by the newer answer", async () => {
+  const answers: PositionCallback[] = []
+  const geolocation = {
+    getCurrentPosition: vi.fn((ok: PositionCallback) => {
+      answers.push(ok)
+    }),
+  } as unknown as Geolocation
+  const give = (ok: PositionCallback, latitude: number, longitude: number) =>
+    ok({ coords: { latitude, longitude } } as GeolocationPosition)
+  const { result } = renderHook(() =>
+    useLocation("", localStorage, geolocation),
+  )
+  let asked: Promise<boolean> = Promise.resolve(false)
+  act(() => {
+    asked = result.current.askBrowser()
+  })
+  act(() => give(answers[0], 1, 2))
+  give(answers[1], 40.7, -74)
+  await act(async () => {
+    expect(await asked).toBe(true)
+  })
+  expect(result.current.location).toEqual({ latitude: 40.7, longitude: -74 })
+  expect(JSON.parse(localStorage.getItem("weather-star:place")!)).toEqual({
+    latitude: 40.7,
+    longitude: -74,
+  })
+})

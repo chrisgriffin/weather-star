@@ -47,7 +47,10 @@ export function useLocation(
   geolocation: Geolocation | undefined,
 ): LocationState {
   const [state, setState] = useState(() => initial(search, storage))
-  /** Counts the viewer's choices, so a browser answer can tell it came late. */
+  /**
+   * Counts the viewer's choices, a place picked or the browser's answer to
+   * "Use my location", so a browser answer can tell it came late.
+   */
   const choices = useRef(0)
 
   useEffect(() => {
@@ -55,7 +58,8 @@ export function useLocation(
     let cancelled = false
     geolocation.getCurrentPosition(
       ({ coords }) => {
-        // Too late if the viewer has picked a place meanwhile.
+        // Too late if the viewer has picked a place, or had the browser
+        // asked and answered, meanwhile.
         if (cancelled || choices.current > 0) return
         const location = {
           latitude: coords.latitude,
@@ -91,6 +95,8 @@ export function useLocation(
     // The viewer chose a place while the browser decided: that choice stands.
     if (choices.current !== asked) return true
     if (!location) return false
+    // A choice too: a load-time answer arriving after it never overrides it.
+    choices.current += 1
     savePlace(storage, location)
     setState({ location, source: "browser" })
     return true

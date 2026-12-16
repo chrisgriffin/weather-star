@@ -14,7 +14,7 @@ A layer laid over the whole screen makes the display look like a 1990s CRT telev
 
 1. The layer sits inside the scaled screen, after the screens, and is sized to the screen. It covers no part of the window outside the screen.
 2. The screens render in their own stacking context, so the layer stays above every screen.
-3. The scanlines are one dark line every two of the screen's pixels.
+3. The scanlines are one soft dark line every two of the screen's pixels, made uneven by a lighter line every 7px and a darker one every 13px, and by grain stretched along the lines that jumps to a new place four times every 300ms (held still under reduced motion).
 4. The darkened edges are a radial gradient, clear at the center and dark at the edges.
 5. A band, a fifth of the picture's height, rolls from above the picture to below it every eight seconds at an even speed. Under reduced motion it is hidden.
 6. The layer takes no clicks and is hidden from assistive technology.
@@ -24,6 +24,7 @@ A layer laid over the whole screen makes the display look like a 1990s CRT telev
 ## Success criteria
 
 - [ ] Every screen, the title card included, shows scanlines one line every two of the screen's pixels, at any window size.
+- [ ] The scanlines are imperfect: neighbors differ in darkness, and grain runs along them.
 - [ ] The picture darkens toward its edges and corners, as a CRT's tube did.
 - [ ] A faint bright band rolls down the picture every eight seconds; under reduced motion it does not show.
 - [ ] The layer takes no clicks, is hidden from assistive technology, and covers nothing outside the screen (the Settings control and the dev bar stay clear).

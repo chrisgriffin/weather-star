@@ -8,10 +8,11 @@
 
 - In `Stage`, the children are wrapped in `.picture` (`isolation: isolate`), followed by an `aria-hidden` `.crt` div. A new `crt` prop (default `true`) controls whether that div is drawn.
 - `.crt` is absolutely positioned at the screen's size, with `pointer-events: none`. Its background is a 2px `repeating-linear-gradient` scanline plus a `radial-gradient` that darkens the edges.
+- `.crt::before` is the grain: an inline `feTurbulence` SVG (`baseFrequency 0.9 0.08`, desaturated), at 12% opacity with `overlay` blending, drawn 64px past the picture and jumping through four held positions in `duration.grain` (300ms, linear, the holds in the keyframes). Two more repeating gradients, 7px and 13px, beat against the 2px scanline.
 - `.crt::after` is the rolling band: 20% of the height, animated from `translateY(-100%)` to `translateY(500%)`. It is hidden under reduced motion.
 - Tokens:
   - primitives `black-alpha.25`, `black-alpha.60`, `white-alpha.6` and `duration.8000`
-  - semantics `broadcast.crt-scanline`, `crt-vignette` and `crt-roll`, `duration.roll`, and `easing.roll` (linear)
+  - semantics `broadcast.crt-scanline`, `crt-vignette` and `crt-roll`, `duration.roll`, `easing.roll` (linear), `duration.grain` and `easing.grain`
 - `Settings.crt` takes `"on" | "off"`, read back the same way as the other two choices. The panel adds a "CRT effect" choice, and `App` passes `crt={settings.crt === "on"}` to `Stage`.
 
 ## Surfaces touched

@@ -19,3 +19,4 @@
 - [x] T006 `docs/architecture.md`: the CRT layer and the third setting
 - [x] T007 `docs/testing.md`: the tests
 - [x] T008 `README.md`: the Settings panel
+- [x] T009 Make the scanlines imperfect: soft lines, 7px and 13px beats, and moving grain in `app/stage.module.css`, with `duration.grain` and `easing.grain`, and test them

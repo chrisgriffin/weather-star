@@ -180,13 +180,43 @@ test("lays a CRT's picture over every screen, taking no clicks and hidden from a
   )
 })
 
-test("draws a scanline every second pixel and darkens the tube's edges (#118)", () => {
+test("draws a soft scanline every second pixel, unevenly dark, and darkens the tube's edges (#118)", () => {
   const glass = rule(".crt")
   expect(glass).toContain(
-    "repeating-linear-gradient( to bottom, transparent 0 1px, var(--ws-color-broadcast-crt-scanline) 1px 2px )",
+    "repeating-linear-gradient( to bottom, transparent 0, var(--ws-color-broadcast-crt-scanline) 1px, transparent 2px )",
+  )
+  // A lighter line every 7px and a darker one every 13px beat against the
+  // scanlines, so no two neighbors are quite alike.
+  expect(glass).toContain(
+    "repeating-linear-gradient( to bottom, transparent 0 5px, var(--ws-color-broadcast-crt-roll) 6px, transparent 7px )",
+  )
+  expect(glass).toContain(
+    "repeating-linear-gradient( to bottom, transparent 0 11px, var(--ws-color-broadcast-crt-scanline) 12px, transparent 13px )",
   )
   expect(glass).toContain(
     "radial-gradient( ellipse at center, transparent 60%, var(--ws-color-broadcast-crt-vignette) )",
+  )
+})
+
+test("lays grain stretched along the lines, jumping four times a cycle, held still under reduced motion (#118)", () => {
+  const grain = rule(".crt::before")
+  expect(grain).toMatch(
+    /feTurbulence type='fractalNoise' baseFrequency='0\.9 0\.08'/,
+  )
+  for (const part of [
+    "mix-blend-mode: overlay",
+    "animation-name: grain",
+    "animation-duration: var(--ws-duration-grain)",
+    "animation-timing-function: var(--ws-easing-grain)",
+    "animation-iteration-count: infinite",
+  ])
+    expect(grain).toContain(part)
+  // Four places, each held: every jump sits a hair after the hold before it.
+  const frames = /@keyframes grain\s*{([\s\S]*?)\n}/.exec(css)![1]!
+  expect(frames.match(/translate\(/g)).toHaveLength(4)
+  for (const hold of ["24.9%", "49.9%", "74.9%"]) expect(frames).toContain(hold)
+  expect(css).toMatch(
+    /@media \(prefers-reduced-motion: reduce\)\s*{[^@]*\.crt::before\s*{\s*animation:\s*none;/,
   )
 })
 

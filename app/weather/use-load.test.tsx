@@ -172,3 +172,63 @@ test("a new location drops the old place's pending retry and starts over (#113)"
   await act(() => vi.advanceTimersByTimeAsync(15_000))
   expect(load).toHaveBeenCalledTimes(2)
 })
+
+test("a first load that never answers errors after 30 seconds, retries 15 seconds later, and ignores its late result (#113)", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true })
+  let answerLate: (value: unknown) => void = () => undefined
+  const load = vi
+    .fn()
+    .mockReturnValueOnce(
+      new Promise(resolve => {
+        answerLate = resolve
+      }),
+    )
+    .mockResolvedValue({ ...currentConditions, temperature: 60 })
+  const { result } = renderHook(() => useLoad(DEFAULT_LOCATION, load))
+  await act(() => vi.advanceTimersByTimeAsync(29_999))
+  expect(result.current).toEqual({ status: "loading" })
+  await act(() => vi.advanceTimersByTimeAsync(1))
+  expect(result.current).toEqual({
+    status: "error",
+    message: "No answer in 30 seconds",
+  })
+
+  await act(() => {
+    answerLate(currentConditions)
+    return vi.advanceTimersByTimeAsync(0)
+  })
+  expect(result.current.status).toBe("error")
+
+  await act(() => vi.advanceTimersByTimeAsync(14_999))
+  expect(load).toHaveBeenCalledTimes(1)
+  await act(() => vi.advanceTimersByTimeAsync(1))
+  expect(load).toHaveBeenCalledTimes(2)
+  expect(result.current).toMatchObject({
+    status: "ready",
+    data: { temperature: 60 },
+  })
+})
+
+test("a reload that never answers keeps the data, and the next reload still comes at the interval (#113)", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true })
+  const load = vi
+    .fn()
+    .mockResolvedValueOnce(currentConditions)
+    .mockReturnValueOnce(new Promise(() => undefined))
+    .mockResolvedValue({ ...currentConditions, temperature: 60 })
+  const { result } = renderHook(() => useLoad(DEFAULT_LOCATION, load, 120_000))
+  await act(() => vi.advanceTimersByTimeAsync(0))
+  await act(() => vi.advanceTimersByTimeAsync(120_000))
+  expect(load).toHaveBeenCalledTimes(2)
+
+  await act(() => vi.advanceTimersByTimeAsync(30_000))
+  expect(result.current).toEqual({ status: "ready", data: currentConditions })
+  await act(() => vi.advanceTimersByTimeAsync(119_999))
+  expect(load).toHaveBeenCalledTimes(2)
+  await act(() => vi.advanceTimersByTimeAsync(1))
+  expect(load).toHaveBeenCalledTimes(3)
+  expect(result.current).toMatchObject({
+    status: "ready",
+    data: { temperature: 60 },
+  })
+})

@@ -19,8 +19,13 @@ const REFRESH_MS = 10 * 60 * 1000
  */
 const RETRY_MS = [15_000, 30_000, 60_000] as const
 
+/** How long one load may take before it counts as failed. */
+const LOAD_TIMEOUT_MS = 30_000
+
 /**
- * Loads `load(location)` and reloads it every `refreshMs`. Until a load
+ * Loads `load(location)` and reloads it every `refreshMs`. A load that has
+ * not settled after `LOAD_TIMEOUT_MS` fails, and its late result is ignored.
+ * Until a load
  * succeeds, a failure shows its error and tries again after each of
  * `RETRY_MS`, holding at the last; a failed reload keeps the last good data
  * on screen and waits the usual `refreshMs`. A new location starts over.
@@ -37,14 +42,24 @@ export function useLoad<T>(
   useEffect(() => {
     let cancelled = false
     let timer: ReturnType<typeof setTimeout> | undefined
+    let deadline: ReturnType<typeof setTimeout> | undefined
     let hasData = false
     let failures = 0
     const here = { latitude, longitude }
     setState({ status: "loading" })
 
     const run = () => {
-      void load(here).then(
+      const timedOut = new Promise<never>((_, reject) => {
+        deadline = setTimeout(() => {
+          reject(
+            new Error(`No answer in ${String(LOAD_TIMEOUT_MS / 1000)} seconds`),
+          )
+        }, LOAD_TIMEOUT_MS)
+      })
+      // The race settles once, so a timed-out load's late result is dropped.
+      void Promise.race([load(here), timedOut]).then(
         data => {
+          clearTimeout(deadline)
           if (cancelled) return
           hasData = true
           failures = 0
@@ -52,6 +67,7 @@ export function useLoad<T>(
           timer = setTimeout(run, refreshMs)
         },
         (error: unknown) => {
+          clearTimeout(deadline)
           if (cancelled) return
           if (hasData) {
             timer = setTimeout(run, refreshMs)
@@ -69,6 +85,7 @@ export function useLoad<T>(
     return () => {
       cancelled = true
       clearTimeout(timer)
+      clearTimeout(deadline)
     }
   }, [latitude, longitude, load, refreshMs])
 

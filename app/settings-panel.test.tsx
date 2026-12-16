@@ -135,3 +135,16 @@ test("a pick hands back the one choice changed, and leaves the panel open (#94)"
   expect(onChange).toHaveBeenLastCalledWith({ crt: "off" })
   expect(screen.getByRole("dialog", { name: "Settings" })).toBeInTheDocument()
 })
+
+test("the dialog never grows past a short window's top: it scrolls instead (#118)", async () => {
+  const { readFileSync } = await import("node:fs")
+  const css = readFileSync("app/settings-panel.module.css", "utf8").replace(
+    /\/\*[\s\S]*?\*\//g,
+    "",
+  )
+  const panel = css.match(/\n\.panel\s*{([^}]*)}/)![1].replace(/\s+/g, " ")
+  expect(panel).toMatch(
+    /max-height: calc\( 100vh - 4 \* var\(--ws-inset-md\) - 2 \* var\(--ws-border-default\) \);/,
+  )
+  expect(panel).toContain("overflow-y: auto;")
+})

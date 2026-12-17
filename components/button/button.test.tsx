@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs"
+
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { expect, test, vi } from "vitest"
@@ -72,7 +74,7 @@ test("keyboard: a disabled Button is skipped by Tab and fires nothing on Enter o
 })
 
 const SIZES = ["sm", "md", "lg"] as const
-const VARIANTS = ["default", "outline"] as const
+const VARIANTS = ["default", "outline", "ghost"] as const
 
 test.each(SIZES.flatMap(size => VARIANTS.map(variant => ({ size, variant }))))(
   "size $size, variant $variant has no accessibility violations",
@@ -91,4 +93,29 @@ test("with an icon before the label has no accessibility violations", async () =
     <Button iconBefore={<span aria-hidden="true">→</span>}>Continue</Button>,
   )
   await expectNoViolations(container)
+})
+
+test("a ghost Button with only an icon is named by its aria-label, and has no accessibility violations (#131)", async () => {
+  const { container } = render(
+    <Button
+      variant="ghost"
+      aria-label="Settings"
+      title="Settings"
+      iconBefore={<svg aria-hidden="true" />}
+    />,
+  )
+  const button = screen.getByRole("button", { name: "Settings" })
+  expect(button).toHaveClass("button", "ghost")
+  expect(button).toHaveTextContent("")
+  await expectNoViolations(container)
+})
+
+test("ghost is bare and half faded, full on hover or focus (#131)", () => {
+  const css = readFileSync("components/button/button.module.css", "utf8")
+  const ghost = css.slice(css.indexOf(".ghost {"))
+  expect(ghost).toContain("background: transparent")
+  expect(ghost).toContain("border-color: transparent")
+  expect(ghost).toContain("color: inherit")
+  expect(ghost).toContain("opacity: 0.5")
+  expect(ghost).toMatch(/&:hover,\s*&:focus-visible \{\s*opacity: 1;\s*\}/)
 })

@@ -16,7 +16,8 @@
   transition:
     background-color var(--ws-duration-fast) var(--ws-easing-standard),
     border-color var(--ws-duration-fast) var(--ws-easing-standard),
-    color var(--ws-duration-fast) var(--ws-easing-standard);
+    color var(--ws-duration-fast) var(--ws-easing-standard),
+    opacity var(--ws-duration-fast) var(--ws-easing-standard);
 
   &:hover {
     background: var(--ws-color-accent-hover);
@@ -49,5 +50,25 @@
 
   &:hover {
     background: var(--ws-color-accent-subtle);
+  }
+}
+
+/* Bare: no fill or edge, in the color around it, half faded so it does not
+   draw the eye; a pointer over it or focus on it brings it up full. */
+.ghost {
+  padding: var(--ws-inset-xs);
+  border-color: transparent;
+  background: transparent;
+  color: inherit;
+  opacity: 0.5;
+
+  &:hover,
+  &:active {
+    background: transparent;
+  }
+
+  &:hover,
+  &:focus-visible {
+    opacity: 1;
   }
 }

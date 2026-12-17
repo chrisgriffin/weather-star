@@ -1,4 +1,5 @@
 import { Button } from "../components/button"
+import { PauseIcon, PlayIcon } from "./icons"
 import { MUSIC_BUTTON_ATTRIBUTE } from "./music"
 
 export interface MusicButtonProps {
@@ -12,12 +13,12 @@ export interface MusicButtonProps {
 export function MusicButton({ playing, onToggle }: MusicButtonProps) {
   return (
     <Button
-      size="sm"
-      variant="outline"
+      variant="ghost"
+      aria-label={playing ? "Pause music" : "Play music"}
+      title={playing ? "Pause music" : "Play music"}
+      iconBefore={playing ? <PauseIcon /> : <PlayIcon />}
       onClick={onToggle}
       {...{ [MUSIC_BUTTON_ATTRIBUTE]: "" }}
-    >
-      {playing ? "Pause music" : "Play music"}
-    </Button>
+    />
   )
 }

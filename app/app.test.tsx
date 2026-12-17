@@ -189,6 +189,28 @@ test("the music starts with the page, its Play/Pause beside Settings (#125)", ()
   play.mockRestore()
 })
 
+test("Fullscreen sits between Play/Pause and Settings (#150)", () => {
+  Object.defineProperty(document, "fullscreenEnabled", {
+    configurable: true,
+    get: () => true,
+  })
+  try {
+    vi.stubGlobal("fetch", fakeNwsFetch())
+    render(<App introMs={0} />)
+    const corner = screen.getByRole("complementary", { name: "Settings" })
+    const names = within(corner)
+      .getAllByRole("button")
+      .map(button => button.getAttribute("aria-label"))
+    expect(names).toEqual([
+      expect.stringMatching(/^(Play|Pause) music$/),
+      "Fullscreen",
+      "Settings",
+    ])
+  } finally {
+    Reflect.deleteProperty(document, "fullscreenEnabled")
+  }
+})
+
 test("a place chosen in the picker loads there and is kept for the next visit (#47)", async () => {
   const { userEvent } = await import("@testing-library/user-event")
   const user = userEvent.setup()
@@ -215,7 +237,7 @@ test("a place chosen in the picker loads there and is kept for the next visit (#
   )
   render(<App introMs={0} />)
   await user.click(screen.getByRole("button", { name: "Settings" }))
-  await user.type(screen.getByLabelText("City or ZIP"), "Portland{Enter}")
+  await user.type(screen.getByLabelText("Location"), "Portland{Enter}")
   await user.click(
     await screen.findByRole("button", { name: "Portland, Oregon" }),
   )
@@ -296,7 +318,7 @@ test("a new place puts the title card up while it loads (#50)", async () => {
   render(<App introMs={0} />)
   await screen.findByText("54°")
   await user.click(screen.getByRole("button", { name: "Settings" }))
-  await user.type(screen.getByLabelText("City or ZIP"), "Portland{Enter}")
+  await user.type(screen.getByLabelText("Location"), "Portland{Enter}")
   await user.click(
     await screen.findByRole("button", { name: "Portland, Oregon" }),
   )

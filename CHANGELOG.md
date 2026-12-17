@@ -3,6 +3,20 @@
 Entries start with the first release; `release-pr.yml` writes each one from
 the Conventional Commits since the previous tag.
 
+## [0.3.0](https://github.com/chrisgriffin/weather-star/compare/v0.2.1...v0.3.0) (2026-12-17)
+
+### Features
+
+* **app:** a Fullscreen button between Play/Pause and Settings ([2c1c950](https://github.com/chrisgriffin/weather-star/commit/2c1c950d611de7bd5f7daaf8e3d9dcf709294832))
+* **app:** a Location field with the locate icon before it ([e682ac8](https://github.com/chrisgriffin/weather-star/commit/e682ac8bcd59a9738653d681527df6d24f629ba7))
+* **app:** Google Analytics on the production site ([#156](https://github.com/chrisgriffin/weather-star/issues/156)) ([9932a90](https://github.com/chrisgriffin/weather-star/commit/9932a90b2e6c844fbdbd4ae0be911d744e870962))
+* **radar:** draw Canada, Mexico and nearby islands as land, lakes as water ([30a7b5f](https://github.com/chrisgriffin/weather-star/commit/30a7b5fb6492259862584679496123a6805549c5))
+
+### Bug Fixes
+
+* **app:** keep the location row inside the Settings panel ([#149](https://github.com/chrisgriffin/weather-star/issues/149)) ([9381c24](https://github.com/chrisgriffin/weather-star/commit/9381c249d47b3bfd07461cdece1e553ad35bfbb7))
+* **radar:** fill the seam between the states and the neighbors as land ([cfce705](https://github.com/chrisgriffin/weather-star/commit/cfce7053108df23e6afd2c75b485063c245b1a9c))
+
 ## [0.2.1](https://github.com/chrisgriffin/weather-star/compare/v0.2.0...v0.2.1) (2026-12-16)
 
 ### Bug Fixes

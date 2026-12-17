@@ -1,79 +1,132 @@
 # Architecture
 
-How this repo works, written for a person rather than a parser. It describes
-the repo as it is on `develop` today, and a change that adds, removes or
-renames a directory, or changes what a part does, updates this file in the
-same PR.
+How VaporWeather 9000 fits together.
 
-## What it is
+## Overview
 
-VaporWeather 9000 (the repo `weather-star`) is a browser weather app in the style of 1990s local cable forecasts, built on its own design system. The app opens on a "Local Forecast" title card while the first conditions load, then cycles five screens from live National Weather Service data (Current Conditions, Local Forecast, Extended Forecast, Local Radar and Travel Forecast) in the broadcast frame they share. The design system under it is a token source, a handful of example components with contracts, a Storybook, and the hooks and rulebook that let an agent build the next component and get told, before it finishes, when its code, its stylesheet and its contract disagree.
+```
+index.html
+└─ app/main.tsx
+   └─ app/app.tsx        title card, then the screen cycle
+      ├─ app/weather/    data from api.weather.gov
+      ├─ app/radar/      the Local Radar map
+      └─ components/     the design system's components
 
-The design system is shaped the way it is because a design system maintained by agents fails in one particular way: the code quietly stops matching the design. Its answer is the one the [design-delta](https://github.com/chrisgriffin/design-delta) engine takes: a per-component **contract** is the fixed point, and every check compares one side against it.
+tokens/json  ── npm run build:tokens ──  tokens/css/tokens.css
+```
 
-## How it works
+- **The app** in `app/` is a React single-page app built with Vite. It has no server. The browser calls each weather service directly, and none of them needs a key.
+- **The design system** in `tokens/`, `components/` and `.storybook/` is what the screens are drawn with. Each component has a contract, and CI fails when a component and its contract disagree.
 
-### The app
+## The app
 
-`index.html` at the repo root is the page Vite serves and builds, and `app/` is the app it loads. For search engines and AI search, its head carries the description, the canonical address, Open Graph and Twitter cards and `WebApplication` structured data, and `#root` holds a plain-HTML description of the app, its screens and its data sources, which a crawler reads without running the script and which the app replaces when it mounts; an inline style in the head hides it and paints the page the tube's black, so it never flashes on white before the app loads; `public/` adds the favicon (`favicon.svg`, the logo's blue box, white ring and blue rim with "VW" drawn as shapes in it, in the logo tokens' colors, and from it `favicon.ico` at 32px and the 180px `apple-touch-icon.png`), `sitemap.xml`, `llms.txt` and the 1200 by 630 preview image `og-image.png`, a screenshot of the title card. `public/robots.txt` lets every crawler read the whole site and names the sitemap. The app: `main.tsx` mounts React and imports the built token CSS and `global.css` (the page's own background, color and font), and `app.tsx` shows `screens/title-card.tsx` (after the broadcasts' opening card: public-domain time-lapse footage of clouds over hills, from `app/assets/`, which credits it and says how it was cut, under an SVG warm arc, bright red-orange going to rust at its edges, and cool arc, near-black at the top going to light violet at its foot, each casting a soft shadow on the footage, the logo, and the title in `font-family.display`, Goudy Bookletter 1911, raised silver: three 1px steps of a gray edge under a soft shadow; as the broadcasts did, the warm arc sweeps in at 0.9s, the title fades and grows in at 1.6s and the logo at 1.9s, in the `duration.sweep` and `duration.reveal` tokens, all at once and with the footage still under reduced motion, which `reduced-motion.ts` reads for it and for the bar) while the current conditions load, held at least four and a half seconds by `intro.ts` and put up again while a new place loads, then builds the cycle's pages and shows one at a time, starting on Current Conditions (inside `screen-guard.tsx`, which shows the title card with "Weather unavailable" if a screen throws while rendering, rather than a blank page, and tries the screens again when the data reloads or the place changes): `cycle.ts` moves on every ten seconds and on the arrow keys, and can be paused (`footer.tsx` credits Chris Griffin in the window's bottom-left corner in plain white text, no box, linking to his site, always shown, centered in a 48px strip `stage.tsx` keeps clear under the screen (`FOOTER_STRIP`, the height of `inset-2xl`, tall enough that a corner button's focus ring stays on screen) so it never covers the bar, on one line with the Settings corner, which sits centered in the same strip; under `npm run dev` only, `dev-controls.tsx` puts a bar above it in that corner, outside the stage, to step back and forth, pause and resume, and name the page and its place in the cycle; a build leaves it out), `stage.tsx` scales the screen as far as a 640 by 480 one fits the window and stretches it to the window's shape at that scale, wider or taller in its own pixels, so it fills the window above the footer's strip with no bars, lays a CRT television's picture over it (the picture coming on as a set's did, a bright point stretching into a line that opens into the picture as its glare settles, done in 700ms, before the title card's warm arc sweeps in, with the tube black behind it; the screens drawn through `crt-signal.tsx`, an SVG filter that softens each line sideways a touch, then adds a tight bloom and a wide halo in linear light, so bright text glows and the dark ground stays dark (five still steps: it redraws with every frame at the window's size, and eight more to fringe the colors dropped it below 40 frames a second); then an aperture-grille phosphor mask of red, green and blue stripes, each one window pixel wide at any scale, and soft scanlines, laid on with overlay so white text stays solid, and the tube's face, its rounded corners (`radius.tube`) black outside; faint grain that jumps four times a cycle, held still under reduced motion; edges darkened as a tube's were; and a hum bar, as on a set with a poor ground: a faint bright band with a fainter dark one trailing it, which `hum-bar.ts` rolls down at random, each stretch a random distance and pace, now and then all but stopping, each eased into and out of on an S-curve (`easing.roll-pace`), off the bottom for a random while before it comes in again, its brightness wandering at random between half and full, and its streaks drifting along the lines every 3.1 seconds, so it never passes the same way twice, all of which reduced motion leaves out; it takes no clicks, assistive technology skips it, and the Settings panel turns it off), and tells the screens their size through `screen-size.ts` (`--screen-width` and `--screen-height` for the frame and the title card, `useScreenSize` for the radar map and the bar's crawl), `BroadcastFrame` from `components/` draws the frame, the app puts its name, "VAPOR", "WEATHER" and "9000" in the era's cable-logo style, one `logo.tsx` drawn in em so every slot shows the same logo at its own size, heavy condensed capitals all one size and centered in `font-family.logo` (Roboto Condensed Black, the web face nearest Helvetica Condensed Black) in a blue box, dark at the top and lighter at its foot, with a white ring inside a thin blue rim (`logo.module.css`), in its logo box and the title card's, `clock.tsx` fills its clock slot, `ticker.tsx` fills its bar (on Current Conditions, the condition lines typed out left to right a letter at a time, no cursor; on every other screen, and before the conditions load, `ads.ts`'s invented ads, written for laughs, with one real one, Chris Griffin's, pointing to his site, as a looping right-to-left marquee; under reduced motion a line appears whole and each ad pages still a bar's width at a time), and each of `screens/` (`current-conditions`, `local-forecast`, `extended-forecast`, `local-radar`, `travel-forecast`, with `status` for loading and errors) fills its panel, drawing the sky with `ConditionIcon`. Each is laid out to the broadcasts' own measure: `local-forecast` sets 32 characters to a line on a 640-wide screen, one more for each character's width a wider one adds, and seven lines to a page, breaking a period's words with `wrap.ts` so a long forecast runs onto further pages; `extended-forecast` and `travel-forecast` bleed, with no panel, the first as three columns on the sky, each edged like the broadcasts' in a light line between a dark outer and a dark navy inner one (words too long for two lines of ten set smaller), the second on blue fading from dark at both ends to lighter in the middle. `app/radar/` is the Local Radar's map: `map.ts` projects places onto the Web Mercator grid of Iowa State's keyless NEXRAD tiles (zoom 7, the screen's width by its height less the radar's 108px header, 640 by 372 on a 640 by 480 screen: everything under that header, down to the bottom of the screen, drawn edge to edge with `bleed` in the frame's `radar` tone, which has a lavender header and no bar, the screen's `RadarLegend` set where the clock would be) and names the tiles and the six frames of the last fifty minutes; `smooth.ts` classes each radar pixel light, moderate or heavy by hue, leaving out the faint blue returns, and smooths each level's area so speckle drops out and gaps fill, as the broadcasts drew solid areas; the screen draws each frame's tiles on a canvas and paints the result in the `radar-*` token colors; `basemap.ts` draws the states near the view from `us-atlas` (Census 1:10m boundaries) over the other North American countries near it from `sane-topojson` (Natural Earth 1:50m), with Natural Earth's lakes over both as water, all loaded on demand, as land, lake and border paths, so Canada, Mexico and the islands near a border are land and the Great Lakes still water, and Natural Earth's own US outline, drawn only in a band along the US's borders (`SEAM_BAND`, masked), fills the seam where the two sources' borders part, so no water shows along a border (#151); `cities.ts` labels the city the map is centered on, then the largest cities on the map, from `us-cities.json`, large as the broadcasts' regional maps set them (the name and the temperature in `font-family.map`, Courier Prime Bold, a free Courier, tracked in by 0.08em, as the broadcasts' lettering looks, at `font-size.3xl`; the sky icon 56px), spaced so labels never overlap, each with its latest observation, leaving off any with no temperature. `us-cities.json` is built from `scripts/radar-city-names.txt` by `npm run build:radar-cities` (`scripts/build-radar-cities.mjs`), which looks each name up in Open-Meteo's geocoder; run it by hand when the list changes. `settings-panel.tsx` is the Settings control in the window's corner, a gear icon (`icons.tsx`, drawn in the text's color, on the design system's `Button` in its `ghost` variant: a bare icon named by its label and tooltip, in the screen's text color at half strength until a pointer or focus brings it up full) that always stays in place; it opens a dialog, closed by an x at its top (a ghost `Button`, named "Close settings") or Escape, with Units (imperial or metric), Clock (12- or 24-hour), CRT effect (on or off) and the location search, and `settings.ts` keeps the three choices in `localStorage`; the panel ends with the music's credit. `music.ts` plays the background music: ten slow lo-fi tracks by Purrple Cat (CC BY 4.0) from `app/assets/music/`, which credits them and says how they were encoded, on from the start, each running into the next and the last back into the first; a browser that holds sound until the page has had a click or a key gets it played on the first one, though not when that is a press of the music's own button. `music-button.tsx` is its Play/Pause, a triangle or two bars beside the gear, always in place, named for what a press does and showing Play until sound actually plays. `app/fullscreen.tsx` is the Fullscreen button between it and the gear: the four-corner expand icon, the collapse icon while the page is fullscreen, and nothing in a browser that cannot go fullscreen. The loaders return US units, exact and unrounded; `weather/display.ts` rounds each value once, in the viewer's units, as a screen or the bar sets it (°F, mph, inHg, miles, feet, or °C, km/h, hPa, km, m), so a metric value is never converted from a rounded US one. With metric, the forecast is also asked for in the service's SI units so the Local Forecast's own words read in metric; the imperial forecast stays loaded and on screen until it arrives, and stands in if it fails. `app/weather/` is the data: `location.ts` reads the address's `lat`/`lon`, keeps the chosen place in `localStorage`, and searches US places by city or ZIP through Open-Meteo's keyless geocoder; `use-location.ts` picks the place (the address, for that visit only, then the place last set, picked or the browser's, then the default, replaced by the browser's position whenever it answers, which is then kept); `nws.ts` follows api.weather.gov from the point to the latest observation of its nearest station that answers with a temperature (of the five nearest; if none has one, the nearest that answers), filling what the service's decoded fields left out (the temperature, dewpoint and cloud layers) from the raw METAR the observation carries with `metar.ts`, reads the sky from that observation's icon code (else the weather its METAR names, else its cloud layers; and when the station reports no sky at all, from the nearest that does) and the pressure trend from the reading three hours earlier, `forecast.ts` loads the point's forecast periods and active alerts and the fixed travel cities' forecasts, `units.ts` turns the service's SI values into US units, without rounding, and `use-load.ts` loads any of them for the place and reloads on an interval, retrying a load that has no data yet after 15 seconds, then 30, then every 60 until one succeeds; a load with no answer in 30 seconds counts as failed. The browser calls the service directly; it needs no key and there is no backend. `fixtures.ts` holds canned responses in the service's shapes, so no test touches the network; `recorded/` holds the service's real responses, unchanged, for Atlanta, Los Angeles, Palm Springs and Honolulu, written through the app's own loaders by `npm run record:nws` (`recorded/record.test.ts`, which the gate skips) and replayed by `recorded/replay.ts`, so a test sees every field the service sends. Record them again by hand when a station's quirk needs catching. `npm run dev` serves it and `npm run build` writes it to `dist/`, with a relative base (`base: "./"` in `vite.config.ts`) so the built page finds its files at any address. `app/analytics.ts` is a Vite plugin that adds Google Analytics' gtag.js to the page's head when `vite.config.ts` hands it an ID, which `netlify.toml` sets (`GA_MEASUREMENT_ID`, chrisgriffin.io's GA4 property) for production builds alone, so a deploy preview, `npm run dev` and a local build carry no tag; the Storybook turns it off (`.storybook/main.ts`) (#156). `app/` is not under `components/`, so the engine asks it for no contract; Stylelint holds its stylesheets to the tokens all the same, and each file's test sits beside it.
+### The page
+
+- `index.html` carries the search and social tags and the structured data. Its `#root` holds a plain-HTML description of the app for crawlers, hidden on screen and replaced when the app mounts.
+- `public/` holds the favicons, `robots.txt`, `sitemap.xml`, `llms.txt` and the social preview image.
+
+### The screen cycle
+
+| File                    | Does                                                                      |
+| ----------------------- | ------------------------------------------------------------------------- |
+| `app.tsx`               | Shows the title card while data loads, then cycles the screens            |
+| `intro.ts`              | Holds the title card at least 4.5 seconds, and again for a new place      |
+| `cycle.ts`              | Moves to the next screen every 10 seconds or on an arrow key              |
+| `screen-guard.tsx`      | Shows "Weather unavailable" when a screen crashes                         |
+| `stage.tsx`             | Scales the 640×480 screen to the window and keeps a strip for the footer  |
+| `screen-size.ts`        | Tells the screens their size once the stage stretches them                |
+| `screens/`              | One file per screen, plus the title card and the loading and error states |
+| `ticker.tsx`, `ads.ts`  | The bottom bar, with the conditions typed out or a marquee of fake ads    |
+| `clock.tsx`, `logo.tsx` | The header's clock and logo                                               |
+| `wrap.ts`               | Breaks forecast text to the screen's line length                          |
+
+### The CRT effect
+
+`stage.tsx` lays a CRT television over the screen. It has a power-on animation, glowing text from an SVG filter (`crt-signal.tsx`), a phosphor mask, scanlines, grain, darkened edges and a rolling hum bar (`hum-bar.ts`). Settings turns it off, and reduced motion holds it still.
+
+### Controls
+
+- `settings-panel.tsx` is the gear in the corner. Its dialog holds units, the clock format, the CRT toggle, the location search and the music credit. `settings.ts` saves the choices in `localStorage`.
+- `music.ts` loops ten lo-fi tracks, and `music-button.tsx` plays and pauses them. Browsers hold sound until the page gets a click or a key, so the music starts on the first one.
+- `fullscreen.tsx` is the Fullscreen button, left out in browsers that can't go fullscreen.
+- `footer.tsx` is the "Made by Chris Griffin" credit in the bottom-left corner.
+- `dev-controls.tsx` adds a bar to pause and step through screens, in `npm run dev` only.
+- `icons.tsx` draws the app's icons.
+
+### Weather data
+
+All in `app/weather/`.
+
+| File              | Does                                                                             |
+| ----------------- | -------------------------------------------------------------------------------- |
+| `location.ts`     | Reads `?lat=&lon=`, saves the chosen place and searches cities and ZIPs          |
+| `use-location.ts` | Picks the place from the address, the saved place or the browser, else Atlanta   |
+| `nws.ts`          | Gets the latest observation from the nearest station that reports a temperature  |
+| `metar.ts`        | Fills in readings the service leaves out, from the station's raw METAR report    |
+| `forecast.ts`     | Gets the forecast, active alerts and the travel cities' forecasts                |
+| `use-load.ts`     | Loads data for the place, refreshes it and retries failures                      |
+| `units.ts`        | Converts the service's metric values to US units                                 |
+| `display.ts`      | Rounds each value once, in the viewer's units                                    |
+| `fixtures.ts`     | Canned responses for tests                                                       |
+| `recorded/`       | Real responses from four cities for tests, re-recorded with `npm run record:nws` |
+
+### Local Radar
+
+All in `app/radar/`.
+
+- `map.ts` places the map on Iowa State's NEXRAD tiles and lists the frames from the last 50 minutes.
+- `smooth.ts` sorts radar pixels into light, moderate and heavy and fills them in as solid areas, the way the broadcasts drew radar.
+- `basemap.ts` draws US states from `us-atlas`, and neighboring countries and lakes from `sane-topojson`. Both load only when the radar screen does.
+- `cities.ts` picks which cities to label without overlaps. The list is `us-cities.json`, built from `scripts/radar-city-names.txt` with `npm run build:radar-cities`.
+
+### Analytics
+
+`analytics.ts` is a Vite plugin that adds Google Analytics to the page when it gets an ID. Netlify sets `GA_MEASUREMENT_ID` in `netlify.toml` for production builds only, so previews and local builds have no tracking. Storybook leaves the plugin out.
+
+## The design system
 
 ### Tokens
 
-`tokens/json/` is the source, in the DTCG format, in two tiers: `primitives/` (the raw palette, scale and families) and `semantics/` (the names a component may use, each an alias of a primitive, the colors with a value per theme). `tokens/scripts/source.mjs` merges the tiers into one document and holds `PREFIX`, the one constant every custom property starts with.
-
-`npm run build:tokens` runs `tokens/scripts/build-css.mjs`: Terrazzo parses the document with `terrazzo.config.mjs`, its CSS plugin writes `tokens/css/tokens.css` with the dark theme under `[data-theme="dark"]`, and a post-pass, `inlinePrimitives` in `tokens/scripts/inline-primitives.mjs`, inlines every primitive with its final value (following a primitive that aliases another, and failing the build on a reference cycle, a primitive declared twice, or a primitive left in its output) and drops its declaration, so only the semantic `--ws-*` properties ship; `tokens/scripts/inline-primitives.test.mjs` tests it on its own. `tokens/scripts/build-manifest.mjs` computes the same tokens as literal values, per theme, for the Storybook Tokens page, and `build-manifest.d.mts` beside it types that export for `.storybook/main.ts` and the page. `tokens/scripts/tokens.test.mjs` holds all of that.
+- `tokens/json/primitives/` holds raw values for color, spacing, type, radii and motion.
+- `tokens/json/semantics/` names those values by role, like `color.bg.canvas` or `inset.md`. Components use only these.
+- `npm run build:tokens` builds them with [Terrazzo](https://terrazzo.app) into `tokens/css/tokens.css`, one `--ws-*` property per semantic token. Primitives are inlined and never ship ([ADR-001](adr/ADR-001-semantic-tokens-ship.md)).
 
 ### Components
 
-`components/<name>/` is one component: `<name>.tsx` (a React function component over a CSS Module), `<name>.module.css` (every value a `--ws-*` property), `<name>.stories.tsx`, `<name>.test.tsx`, `<name>.figma.tsx` (Code Connect, a placeholder file key until one is set), `<name>.contract.json` and `index.ts`. A composed part (`card-header`) adds its own `.tsx`, `.module.css` and `.contract.json` to the parent's directory. `badge` is the minimal one; `button` shows enum props with defaults, a slot and a design-only axis; `card` shows composition; `broadcast-frame` is the app's frame and `condition-icon` its sky icons, their colors and font the `color.broadcast.*` and `font-family.broadcast` (VT323, a bitmap face, since the screens it recalls were never anti-aliased) tokens; their gradients, the panel's inset glow and SVG fills are things a contract's style binding cannot express, so they live in the stylesheet only.
+Each component is one folder in `components/` with seven files, covering the component, its CSS Module, stories, tests, Figma Code Connect, contract and `index.ts`.
 
-The contract declares the props, the element structure and the tokens the stylesheet binds. `design-delta.json` tells the engine where everything is, and `npm run drift:verify` fails when a component or a stylesheet disagrees with its contract. Stylelint (`.stylelintrc.json`) refuses a literal where a token belongs, reading the token names from the built CSS.
+| Component         | What it is                                                                        |
+| ----------------- | --------------------------------------------------------------------------------- |
+| `badge`           | The simplest component, and the one to copy                                       |
+| `button`          | Variants, sizes and an icon slot, with the `ghost` variant behind the app's icons |
+| `card`            | `Card` and `Card.Header`, an example of composition                               |
+| `broadcast-frame` | The frame every screen shares, with header, logo, title, clock, panel and bar     |
+| `condition-icon`  | Sky icons for clear, cloudy, rain, snow, storms and fog, by day or night          |
+
+A contract (`<name>.contract.json`) lists a component's props, its element structure and the tokens it uses. When the code disagrees with it, the code changes ([ADR-002](adr/ADR-002-contract-is-the-source.md)). `npm run drift:verify` runs [design-delta](https://github.com/chrisgriffin/design-delta) to check every component against its contract.
+
+Stylelint fails any color, size or font in a stylesheet that isn't a `--ws-*` token.
 
 ### Storybook
 
-`.storybook/` runs Storybook on Vite with docs, an accessibility panel (`@storybook/addon-a11y`, which shows findings and fails nothing; the gate's accessibility check is each component's axe test) and a theme toggle that sets `data-theme` on the root. `main.ts` inlines the token manifest and `design-delta audit --json` at start, so the two system pages under `.storybook/pages/` (Tokens, Design Drift) render what the build and the gate already compute. `npm run build-storybook` writes `storybook-static/`. On every push to `main`, Netlify (`netlify.toml`) builds the app into `dist/` and the Storybook into `dist/storybook/` and publishes that folder: the app at the site root, the Storybook under `storybook/`.
+`.storybook/` serves the component stories and two pages. **Tokens** shows every token in both themes, and **Design Drift** shows design-delta's latest report. The accessibility panel reports issues without failing anything. Each component's axe test is what fails CI.
 
-### The agent layer
+## Deploys and CI
 
-`.claude/settings.json` wires `hooks/design-delta-verify.mjs` after every edit, which `design-delta dock` generates and which runs the gate; it is the only hook wired here. `.claude/skills/` holds the dock's two skills: `design-delta/SKILL.md` is a stub pointing at the installed engine's own skill, and `design-delta-verify/SKILL.md` carries its own instructions: run `npx design-delta verify --json`, fix what it finds, and re-run until it passes. `scripts/scaffold-component.mjs` (`npm run scaffold -- <name>`) writes a new component directory in the shape of `badge` plus the contract the engine drafts from its props. `CLAUDE.md` is the rulebook an agent reads first.
+- **Netlify** builds the app into `dist/` and Storybook into `dist/storybook/`, as `netlify.toml` sets out. A push to `main` publishes the live site, and `deploy-preview.yml` builds a preview for each PR.
+- **CI** workflows in `.github/workflows/` each call a shared workflow in [chrisgriffin/workflows](https://github.com/chrisgriffin/workflows). `build / ci` runs `npm run verify`, and `storybook / ci` builds Storybook.
+- **Releases** ship when the rolling `release/next` PR merges into `main`. [releasing.md](releasing.md) has the steps.
 
-### Everything else in the repo
+## Tooling
 
-- `docs/` — this file and the rest of the written record; `docs/adr/` holds the decision records.
-- `specs/` — the Spec Kit spec, plan and tasks behind each build.
-- `test-utils/` — helpers the component tests import: `axe.ts` holds `expectNoViolations`, the accessibility assertion every component's test calls, and `a11y-coverage.test.ts` fails the gate on a component test that never calls it, and on a component folder with no test file; `contract-coverage.test.ts` fails it unless a component with no contract fails `drift:verify`.
-- `dist/` — the built app, not tracked.
-- `types/` — ambient declarations TypeScript cannot infer: `css-modules.d.ts` types a `*.module.css` import and a plain stylesheet's side-effect import, both of which Vite resolves at build time. It is the one declaration of either.
-- `.github/workflows/` — CI, the Storybook check, and the release and review-loop triggers. `netlify.toml` is the deploy: Netlify builds the app and the Storybook from `main` for production, and `deploy-preview.yml`, the fleet's shared preview body, has it build each PR's branch for its preview; ops's `netlify:sync` holds the site to the fleet's one setup.
-- `.design-delta/` — the engine's output, not tracked today: its reports and state are ignored, and a gathered snapshot of the design side will be committed under `snapshots/` once `design-delta.json` names a design file (`design.files` is empty, so none exists yet).
+- **design-delta** installs from npm on a caret range, so moving to a new minor version is a deliberate upgrade ([ADR-003](adr/ADR-003-engine-from-the-registry.md)).
+- **Prettier, ESLint and TypeScript** settings come from the shared `@chrisgriffin/config`.
+- **Coding agents** read `CLAUDE.md` first. `.claude/settings.json` runs design-delta after every edit, and `npm run scaffold -- <name>` creates a component folder with a draft contract.
 
-## How it connects
+## Other folders
 
-- **design-delta** is the engine, a dev dependency from the public npm registry on a caret range (`^0.27.0`: patch releases within the minor), so installing it needs no git access and `npm ci` gets exactly the engine the lockfile records. A copy's owner moves to a new minor deliberately, with `npm install design-delta@^<version>` and a green `npm run verify` read against the previous `drift:verify` report ([ADR-003](./adr/ADR-003-engine-from-the-registry.md)). It reads `design-delta.json` and the contracts; nothing in this repo reimplements a check.
-- **Terrazzo** builds the tokens; **Vite**, **Vitest**, **Testing Library** and **Storybook** build and test the components; **Code Connect** maps each component to its Figma node once a file key is set.
-- **The shared configs** `@chrisgriffin/config` supply Prettier, ESLint and the TypeScript base.
-- **CI.** Every workflow in `.github/workflows/` is a thin trigger stub calling one of the `_reusable-*.yml` workflows in the public [chrisgriffin/workflows](https://github.com/chrisgriffin/workflows) repo at its `develop` branch, passing this repo's own facts as inputs.
-- **Nothing depends on this repo as code.** It is a one-off app; its design system was made by a design system template's `create` command and is not published as a package.
-
-## Running it
-
-```bash
-npm install
-npm run dev               # the app, served by Vite
-npm run build             # the app → dist/
-npm run build:tokens      # tokens/json → tokens/css/tokens.css; dev, build and both Storybook scripts run it first
-npm run storybook         # the stories and the two system pages
-npm run drift:verify      # every contract against its code and styles
-npm run scaffold -- name  # a new component directory plus a draft contract
-npm run verify            # the gate CI runs as build / ci; Storybook builds in storybook / ci
-```
-
-The gate CI runs, and the one to run before pushing, is `npm run verify`: `build:tokens`, `typecheck`, `prettier:check`, `lint`, `lint:styles`, `drift:verify`, `test` and `build`, in that order. `storybook / ci` is the only check that builds this checkout's Storybook (`npm run build:tokens && npm run build-storybook`), and Netlify builds it again, with the app, on a push to `main`.
-
-## Where to look next
-
-- [README.md](../README.md) — what the app is and how to run it.
-- [testing.md](./testing.md) — what each test covers and where a new one belongs.
-- [releasing.md](./releasing.md) — how a change becomes a tagged release.
-- [adr/README.md](./adr/README.md) — the decision records.
-- [CLAUDE.md](../CLAUDE.md) — the rules an agent working in this repo follows.
+- `docs/` holds these docs, and `docs/adr/` the decision records.
+- `specs/` holds the spec, plan and tasks behind each change.
+- `test-utils/` holds shared test helpers and repo-wide checks.
+- `scripts/` holds the component scaffolder and the radar city builder.
+- `types/` holds TypeScript declarations for CSS Module imports.

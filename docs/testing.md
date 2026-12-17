@@ -1,77 +1,102 @@
 # Testing
 
-The tests prove that the token build emits what the components may use and nothing else, that each component renders what its contract says, that the engine's gate agrees with both, and that the app renders and builds.
+What the tests check in VaporWeather 9000, and how to add one.
 
-## The gate
+## Running them
 
-- CI runs this repo's gate on every PR; the commands are the `run:` steps of
-  its CI workflow in `.github/workflows/`.
-- A PR merges only when that gate is green.
-- Run the same commands locally before pushing. A failing test is fixed in
-  the code, never by weakening the assertion.
-- A behavior change starts with a test that fails without it.
+```bash
+npm run verify                        # everything CI runs
+npx vitest                            # watch mode
+npx vitest run components/badge       # one folder
+node --test tokens/scripts/*.test.mjs # the token build alone
+```
 
-## Running tests
+## What `npm run verify` runs
 
-`build-check.yml` runs `npm run verify`, which is these eight in order:
+CI runs this as `build / ci`, and a PR merges only when it passes.
 
-- `npm run build:tokens` — Terrazzo over `tokens/json`, then the primitive inlining; the later steps read its output.
-- `npm run typecheck` — `tsc --noEmit` over the program `tsconfig.json` includes: `app`, `components`, `.storybook` (named by its `.storybook/**/*` glob, since `tsc` skips a dot-directory a bare name reaches), `types`, `vitest.setup.ts`, and from `tokens/scripts` only `build-manifest.d.mts`, its `.mjs` scripts being plain ESM outside the program; a type error fails it, naming the file and the line.
-- `npm run prettier:check` — Prettier over everything `.prettierignore` does not exclude, in the shared `@chrisgriffin/config/prettier` style.
-- `npm run lint` — ESLint from `eslint.config.mjs`, which spreads `@chrisgriffin/config/eslint` first.
-- `npm run lint:styles` — Stylelint over every `.css` file: a color, fill or stroke, font family, size or weight, line height, border radius, margin or padding, gap, or transition or animation duration or timing value that is not a `--ws-*` property fails (other sizes, such as `width`, are not checked), and so does a property name the built CSS does not define.
-- `npm run drift:verify` — `design-delta verify`: every contract validated, then compared with its component and stylesheet; an error-severity finding fails it, and a component no contract references is one (`coverage/uncontracted-component`, raised to `error` in `design-delta.json`).
-- `npm test` — its `pretest` builds the tokens again, since `app/app.test.tsx` reads `tokens/css/tokens.css`; then `node --test` over `tokens/scripts/*.test.mjs`, then `vitest run` over `app/**/*.test.{ts,tsx}`, `components/**/*.test.tsx` and `test-utils/**/*.test.ts` in jsdom (`test-utils/contract-coverage.test.ts` in Node, since it runs the engine).
-- `npm run build` — `vite build` of the app into `dist/`; a module that does not resolve or bundle fails it. Its `prebuild` builds the tokens again, as `predev`, `prestorybook`, `prebuild-storybook` and `pretest` do, since the app, the Storybook and the tests read the generated `tokens/css/tokens.css`; `test-utils/package-scripts.test.ts` holds those five hooks in place.
+| Step             | Fails when                                                                  |
+| ---------------- | --------------------------------------------------------------------------- |
+| `build:tokens`   | The token build breaks                                                      |
+| `typecheck`      | TypeScript finds a type error                                               |
+| `prettier:check` | A file isn't formatted                                                      |
+| `lint`           | ESLint finds a problem                                                      |
+| `lint:styles`    | A stylesheet uses a color, size, font or timing that isn't a `--ws-*` token |
+| `drift:verify`   | A component disagrees with its contract, or has no contract                 |
+| `test`           | A token test (`node --test`) or a Vitest test fails                         |
+| `build`          | The app doesn't build                                                       |
 
-`storybook-check.yml` is the Storybook gate, `storybook / ci`, and the only check that builds this checkout's Storybook: `npm run build:tokens && npm run build-storybook`, the Storybook build also running the engine's audit for the Design Drift page. Run it with `verify` before pushing a change to a component, a story or `.storybook/`.
+`storybook / ci` builds Storybook separately. Run `npm run build-storybook` before pushing a change to a component, a story or `.storybook/`.
 
-Narrower runs while working: `npx vitest run components/badge` for one component, `npx vitest` to watch, `node --test tokens/scripts/*.test.mjs` for the tokens alone.
+## What's covered
 
-## What is tested
+Vitest runs in jsdom, with `fetch` stubbed, so no test touches the network.
 
-- `tokens/scripts/tokens.test.mjs` — the built CSS declares no `--ws-primitive-*` property, has no `var()` left and declares more than 40 `--ws-*` properties, both themes are present and differ, and every manifest value is a literal.
-- `tokens/scripts/inline-primitives.test.mjs` — `inlinePrimitives` on its own, without running the build: a primitive reference becomes the primitive's value, primitive declarations are gone from the output, an undeclared primitive throws, a primitive aliasing another inlines to its final value, a reference cycle throws naming it (a self-reference and a cycle nothing references too), a reference with whitespace or a fallback is inlined, a semantic name containing `-primitive-` is left alone, a primitive declared in two blocks throws, and a primitive left in the output in any other form throws.
+### The app
 
-- `app/screen-guard.test.tsx` — a child that throws shows the guard's fallback, and the screens are tried again only when a reset key changes; `app/app.test.tsx` checks that a screen that throws leaves the title card saying the weather is unavailable, and the place picker (#88).
-- `app/recorded.test.tsx` — replays the weather service's real responses from `app/weather/recorded/` (Atlanta, Los Angeles, Palm Springs, Honolulu): every sky loaded, the place's and each radar city's, is a known condition or none, and each place runs the whole cycle with every page headed and nothing logged as an error. The hand-cut fixtures leave out fields the service sends; these do not (#86).
-- `app/app.test.tsx` — with `fetch` stubbed by `app/weather/fixtures.ts`, the app opens on the title card, then renders the Current Conditions heading and loads the default place's observation into the panel (the tests pass `introMs={0}`, except the one that checks the card holds its time and the one that checks a new place puts it back up), steps with the arrow keys through Local Forecast (alert heading included), Extended Forecast and Travel Forecast, loads and keeps a place chosen in the picker, still shows its screens when the browser blocks site data, says "Conditions unavailable" when the service fails, and `expectNoViolations` finds no violation once it has loaded.
-- `app/ticker.test.tsx` and `app/ads.test.ts` — the condition lines in the broadcasts' words with missing readings skipped, each line typed a letter at a time with no cursor, held, then the next, on fake timers, the whole line kept for a screen reader, the ads' looping marquee off Current Conditions and on it before the conditions load, the still ad under reduced motion paged a bar's width at a time (every ad's pages fit, words whole) and the bar following the setting as it changes, the place kept when the lines refresh, axe; every ad's phone number in the fictional 555-01xx range, at least ten ads and no two sharing a number (#127), and one ad, Chris Griffin's, giving chrisgriffin.io instead of a number (#134).
-- `app/footer.test.tsx` — the footer credits Chris Griffin and links to chrisgriffin.io, in plain white text with no background, border or padding, axe, and it and the Settings corner sit centered on one line in the strip `stage.tsx` keeps under the screen; `app/app.test.tsx` checks it is on the page (#127).
-- `test-utils/favicon.test.ts` — the head links the SVG favicon, the ICO and the home-screen icon; the SVG draws the logo's box in the logo tokens' colors with VW as shapes, no text; the ICO holds one 32px PNG and the home-screen icon is 180px (#138).
-- `test-utils/seo.test.ts` — parses `index.html` and `public/`: the page starting in the tube's black with the description never shown (#145), the description's length, one canonical address, the Open Graph and Twitter tags, the `WebApplication` JSON-LD named as the fallback's visible heading, the fallback's screens and data-source links, the sitemap's one address, `llms.txt`'s heading, summary and link sections, and the preview image's 1200 by 630 size (#100).
-- `app/settings-panel.test.tsx` also holds the panel's close button: an x icon at its top, named "Close settings", that closes it, and no other close button (#141).
-- `app/music.test.tsx` — with a stand-in player, since jsdom plays no media: the music starts on the first track, runs each into the next and the last into the first, waits for the first click or key while the browser holds it and starts once, stops on Pause and stays stopped through later clicks, stops when the page goes, and its button reads Play until sound plays, a first press on it while held plays rather than pausing, and it is an icon, a triangle to play and two bars to pause (#131). `vitest.setup.ts` stands in a `play` that resolves and a `pause` that does nothing on every media element, so the app mounts its music quietly in every test.
-- `app/screens/title-card.test.tsx` — besides the heading, logo and status, the footage: a muted, looping, inline video with a WebM and an MP4 source and a poster, hidden from assistive technology, that does not autoplay under reduced motion; and, from the stylesheet and the built tokens, the warm arc's sweep, then the title's and then the logo's reveal, settled at least a second before `INTRO_MS`, none of it under reduced motion; the arcs' gradients, the warm one centred inside the arc so its bright band lights the inner curve and both tips fall past it in rust, and the cool one running top to bottom, each stop a token, the arcs' soft shadow, and the title's stepped edge and shadow (#116). jsdom loads no media, so the axe test reports the video's metadata loaded, which axe waits for (#102).
-- `test-utils/app-name.test.ts` — the browser tab, the README, CLAUDE.md and the docs call the app VaporWeather 9000, while the package name, the fleet target and the saved-place key keep the repo's name, `weather-star` (#92).
-- `test-utils/frame-look.test.ts` — reads the frame's stylesheet, since jsdom computes no shadows or borders: the panel glows inward with one inset shadow and no border, a bled panel drops its margin, padding, glow and background, the bar's top edge is a black line over a white one, the header band starts below a blank strip of sky, the rows, panel inset and logo box hold the broadcasts' measure with the panel flush to the bar, the radar tone's header is lavender with a white title, a leading place name white too, and the forecast tone's clock is stretched half again as wide from its right edge while the radar's legend is not, and, summed from the stylesheet and the built tokens, the title has room for one line of "Extended Forecast" beside the clock at its widest time.
-- `test-utils/screen-look.test.ts` — reads each screen's stylesheet the same way: Current Conditions' rows 42px apart with the wind level with the sixth, the Local Forecast's whole lines and blank-line height, the Extended Forecast's three-line column edge (dark, light, dark navy) and Lo color, the Travel Forecast's smooth fade and 72px rows, the marquee running the bar's whole width, and the radar map's height.
-- `app/wrap.test.ts` — words broken into lines no longer than the columns, a line filled exactly, an overlong word split.
-- `app/radar/*.test.ts` and `app/screens/local-radar.test.tsx` — the projection against the tile server's numbering and back, the tiles covering the map, the frame list and tile URLs; the base map's paths and the states around Atlanta, Canada and Mexico as land across the border from Detroit, El Paso and San Diego and the ocean off San Diego and Lake Erie's Canadian half still water, and no water within 4px of a US border near El Paso, Laredo, San Diego, Grand Forks, Buffalo and Detroit where Natural Earth calls it the US (#151); the cities chosen with the center city first, then largest first, every listed city labeled on its own map (#129), each label whole on the map and clear of the other labels for every center across the lower 48, each with its reading and none without a temperature, and the label box sized at the stylesheet's 30px Courier Prime Bold, tracked in, and 56px icon, and the face linked from both pages (#129); the radar colors classed by hue, lone speckle dropped, a dotted area filled solid and heavier cores nested inside lighter ones (`smooth.test.ts`); the screen's labels, two same-named cities each keeping its own, every frame's tiles requested readable on a map-sized canvas with one showing at a time, the radar shown while the cities load or fail, the legend, and axe.
-- `test-utils/banded-days.test.ts` — reads `extended-forecast.module.css`, since jsdom draws no gradients: each day column's gradient is at least six hard bands, each starting where the last ended, from `day-top` to `day-bottom`, and the yellow title and white text hold 4.5:1 on every band, computed from the primitives since jsdom cannot measure contrast.
-- `app/intro.test.ts` — the title card holds its full time after a quick load, stays while loading runs long, comes back for a new load, and follows the load alone with a zero hold.
-- `app/settings.test.ts` and `app/weather/display.test.ts` — the units, clock and CRT effect choices read back from storage, junk or blocked storage falling back to imperial, a 12-hour clock and the CRT effect on, and each value converted to metric as a screen sets it; the screens', the bar's, the radar's and the app's own tests show the metric readings, the 24-hour clock, the forecast asked for in SI and both choices kept across a reload (#94).
-- `app/cycle.test.ts`, `app/settings-panel.test.tsx` and `app/screens/*.test.tsx` — the cycle's timing, wrap and arrow keys, and the arrow keys a field, a dialog or a modifier claims, which never step it; the Settings panel's units, clock and CRT effect choices, opening on the chosen units, and its search, matches, failures, "Use my location" as the locate icon left of the Location field (#149), Escape and focus, its opener a gear icon named Settings that stays in sight however long it is left alone, with axe closed and open; and each screen's content, with axe on each, the title card's heading, logo and status line included.
-- `app/fullscreen.test.tsx` — the Fullscreen button entering and leaving fullscreen, its name and icon following the page (Escape included), and no button where fullscreen is unavailable, with axe (#150).
-- `app/analytics.test.ts` — a bare page built through Vite with the analytics plugin: gtag.js loaded and configured in the head when given the GA4 ID, no tag without one, anything but a GA4 ID refused, the Storybook's plugin list with it turned off, and `netlify.toml` setting the ID for the production context alone (#156).
-- `app/weather/*.test.ts` — the unit conversions; the NWS client's requests, the US units it returns, a missing reading, an unknown sky against a clear one, the sky each icon code draws and the cloud-layer fallback when there is none, the pressure trend from the reading three hours earlier and its absence when that reading fails, no stations, an offline nearest station falling through to the next, and a failed status; the forecast's periods, alerts, extended days (today skipped after midnight too, each labelled with its weekday even on a holiday) and travel cities, with a failed alert request or city left out; the saved place, a browser position with no name among them, junk or blocked storage, and the place search; the location order (address, saved place, default, then a late browser answer that never overrides a chosen place, whether it was asked for at load or with "Use my location"; the browser's answer kept and opened on next visit without asking, and the address never kept, #121); and the load hook's load, error, reload that keeps the last good data, and fresh start for a new place. None touches the network.
-- `app/hum-bar.test.tsx` — the hum bar's random roll, with Web Animations recorded and a seeded generator: stretches that pick up where the last stopped, eased on the roll-pace token, within their bounds, hesitations about as often as asked, speeds spread widely, no two passes alike, a random gap off the bottom, a brightness that wanders between half and full, nothing under reduced motion, and everything stopped on unmount (#118).
-- `app/crt-signal.test.tsx` — the CRT signal filter: hidden and drawn nowhere, the line softened sideways by under half a pixel, the tight bloom and wide halo added in linear light, the beam outweighing its glow so text stays legible, a flat part kept near its own brightness, and no more than five still steps, for the frame rate (#118).
-- `app/clock.test.tsx`, `app/stage.test.tsx`, `app/screens/current-conditions.test.tsx` — the clock's format and tick, the stage's fit to the window, index.html's hide rule matching only the crawler copy and never the stage's own `<main>` (#145), its CRT layer and power-on (the point, line and picture stages done before the warm arc's sweep, the black tube, none of it under reduced motion or with the effect off; over every screen and only the screen, hidden from assistive technology, taking no clicks, the signal's filter named on the screens, its phosphor mask at the screen's scale, the tube's rounded face, grain, darkened edges and hum bar from the tokens (its streaks and their drift, waiting above the picture for its script, and the S-curve it rolls on), the grain held still and none of the band under reduced motion, and none of it when turned off, which `app/app.test.tsx` checks from the Settings panel through the next visit), and the panel's readings, its calm, gust, unlimited and missing cases, and its loading and error states, each with `expectNoViolations`.
-- `components/<name>/<name>.test.tsx` — each component renders its content and the class its stylesheet keys off, with Testing Library; CSS Module class names are unscoped in tests so an assertion can name them.
-- The same files' accessibility tests — `expectNoViolations` from `test-utils/axe.ts` runs axe-core over the rendered DOM and fails on any violation, naming the rule, how many elements broke it and the first one. It covers each component's default and every variant its contract gives code: `badge`'s four tones, `button`'s three sizes by two variants plus the `iconBefore` slot, `card`'s two paddings, each with a `Card.Header`, which is also `card-header`'s coverage, `broadcast-frame` with a logo, a two-line title, clock and ticker, with a one-line title alone and with its content bled edge to edge, and `condition-icon`'s seven conditions by day and by night. `color-contrast` is switched off: jsdom has no layout and no computed colour, so axe cannot measure it, and rules that need layout report incomplete rather than failing. Contrast is checked only by the Storybook accessibility panel (`@storybook/addon-a11y`), which shows findings in the browser and fails nothing.
-- `test-utils/a11y-coverage.test.ts` — the gate enforces the rule that every component test calls `expectNoViolations`: it reads each `components/**/*.test.tsx` and fails, naming the file, when one never calls it (comments do not count, and importing it is not calling it). It also fails, naming the folder, when a folder under `components/` holds a component source file but no `.test.tsx`; the check is per folder, so `card-header.tsx` is covered by `card.test.tsx`.
-- `test-utils/contract-coverage.test.ts` — the gate enforces the rule that every component has a contract: it copies the config, `components/` and `tokens/` into a temp directory, adds a component no contract references, runs the installed `design-delta`, and fails unless `audit` reports `coverage/uncontracted-component` at `error` and `verify` exits non-zero naming it. Lowering that rule's severity in `design-delta.json` fails it.
-- `test-utils/codeowners.test.ts` — `.github/CODEOWNERS` gives the owner every path and lists what the merge lane may merge without him (#24): it fails unless the first rule is `* @chrisgriffin`, the unowned rules are exactly `*.md`, `/docs/`, `/specs/`, `package.json` and `package-lock.json`, and every other rule is `@chrisgriffin`'s, comes after them and names a path that exists. It also fails unless the unanchored `CLAUDE.md @chrisgriffin` rule comes after them, so the owner keeps every `CLAUDE.md` (#26).
-- `test-utils/prettier-config.test.ts` — Markdown resolves to the shared Prettier config's `proseWrap: "never"` (#21), so a paragraph is one line and `prettier --check` refuses a hard break typed inside one; a `@chrisgriffin/config` older than v1.1.0 fails it.
-- `components/button/button.test.tsx` also holds the `ghost` variant: an icon alone named by its `aria-label`, axe; and, from its stylesheet, bare (no background or border, the color around it) at half opacity, full on hover or focus (#131).
-- Keyboard, which axe does not check: axe reads the markup and never presses a key, so `button.test.tsx` drives Button with `userEvent` the way a keyboard user would. Tab reaches an enabled Button, Enter and Space each fire its `onClick` exactly once, and a disabled Button is skipped by Tab and fires nothing on Enter or Space. Button is the only interactive component, so Badge, Card, BroadcastFrame and ConditionIcon have no keyboard tests.
-- `design-delta verify` — not a test file but the gate's own check: the contract's props against the component's, its anatomy against the rendered tree, its token bindings against the stylesheet.
+| Tests                                                                   | Check                                                                                         |
+| ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `app/app.test.tsx`                                                      | The whole app, from the title card through each screen, the place picker, settings and errors |
+| `app/recorded.test.tsx`                                                 | The full cycle against real recorded responses from four cities                               |
+| `app/screens/*.test.tsx`                                                | Each screen's content and states                                                              |
+| `app/cycle.test.ts`, `app/intro.test.ts`                                | Screen timing, arrow keys and the title card's hold                                           |
+| `app/ticker.test.tsx`, `app/ads.test.ts`                                | The bottom bar's typing and marquee, and the ads' fake 555-01xx numbers                       |
+| `app/settings-panel.test.tsx`, `app/settings.test.ts`                   | The Settings dialog, its choices and how they're saved                                        |
+| `app/music.test.tsx`, `app/fullscreen.test.tsx`                         | The music's play, pause and track order, and the Fullscreen button                            |
+| `app/stage.test.tsx`, `app/crt-signal.test.tsx`, `app/hum-bar.test.tsx` | The stage's fit to the window and the CRT effect                                              |
+| `app/footer.test.tsx`, `app/clock.test.tsx`                             | The footer credit and the clock                                                               |
+| `app/dev-controls.test.tsx`                                             | The dev-only bar that pauses and steps the cycle                                              |
+| `app/screen-guard.test.tsx`                                             | A crashing screen shows an error instead of a blank page                                      |
+| `app/wrap.test.ts`                                                      | Line breaking for forecast text                                                               |
+| `app/analytics.test.ts`                                                 | Google Analytics only in production builds                                                    |
+
+### Data and radar
+
+| Tests                   | Check                                                                                       |
+| ----------------------- | ------------------------------------------------------------------------------------------- |
+| `app/weather/*.test.ts` | The weather service client, forecasts, alerts, units, location order and the reload hook    |
+| `app/radar/*.test.ts`   | The map projection, radar smoothing, the land and lakes, and city labels that never overlap |
+
+### Looks
+
+jsdom draws nothing, so these read the stylesheets and the built tokens directly.
+
+| Tests                                                  | Check                                                         |
+| ------------------------------------------------------ | ------------------------------------------------------------- |
+| `test-utils/frame-look.test.ts`                        | The broadcast frame's edges, glow, header and title room      |
+| `test-utils/screen-look.test.ts`                       | Each screen's rows, lines, edges and fades                    |
+| `test-utils/banded-days.test.ts`                       | The Extended Forecast's banded gradient and its text contrast |
+| `test-utils/favicon.test.ts`, `test-utils/seo.test.ts` | The favicons and the page's search and social tags            |
+
+### The design system
+
+| Tests                                  | Check                                                                       |
+| -------------------------------------- | --------------------------------------------------------------------------- |
+| `tokens/scripts/*.test.mjs`            | Only semantic `--ws-*` tokens ship, in both themes, with primitives inlined |
+| `components/<name>/<name>.test.tsx`    | Each component renders as its contract says, with axe on every variant      |
+| `test-utils/a11y-coverage.test.ts`     | Every component has a test, and every component test runs axe               |
+| `test-utils/contract-coverage.test.ts` | A component with no contract fails `drift:verify`                           |
+
+### Repo checks
+
+Other tests in `test-utils/` check the repo's own setup.
+
+- The CI workflow stubs and the Netlify config
+- `CODEOWNERS` and the package scripts
+- The shared Prettier config
+- The app's name across the docs
+- Short paragraphs and no em dashes in the README and docs
+- Patched versions of `glob` and `minimatch` in the lockfile
+
+## Accessibility
+
+- Every component test calls `expectNoViolations` from `test-utils/axe.ts`, which runs axe over the rendered DOM and fails on any violation. Fix the component, never the rule.
+- jsdom can't measure color contrast, so the Storybook accessibility panel is the only contrast check.
+- Axe never presses a key, so `button.test.tsx` checks the keyboard itself, covering Tab, Enter, Space and a disabled button.
 
 ## Adding a test
 
-- A component's test is `components/<name>/<name>.test.tsx`; `vite.config.ts` collects `app/**/*.test.{ts,tsx}`, `components/**/*.test.tsx` and `test-utils/**/*.test.ts` only.
-- A screen's test is a `.test.tsx` beside it under `app/`, and calls `expectNoViolations` too; `test-utils/a11y-coverage.test.ts` reads `components/` only, so nothing fails an `app/` test that forgets.
-- A component's test also calls `expectNoViolations` from `../../test-utils/axe` on each variant its contract gives code; `npm run scaffold` writes the first call for you, and `test-utils/a11y-coverage.test.ts` fails `npm test` on a test file without one, and on a component folder with no test file at all. A violation is fixed in the component, never by switching a rule off.
-- A token test is a `.test.mjs` beside the scripts under `tokens/scripts/`, on `node:test`.
-- `vitest.setup.ts` loads jest-dom's matchers and cleans the DOM after each test. It is in the TypeScript program, so `typecheck` sees those matchers on every test file.
+- **A component's test** goes in `components/<name>/<name>.test.tsx` and calls `expectNoViolations` on each variant. `npm run scaffold` writes the first call.
+- **An app test** goes beside its file in `app/`. Call `expectNoViolations` there too. Nothing enforces it outside `components/`.
+- **A token test** goes in `tokens/scripts/` as a `.test.mjs` file on `node:test`.
+- **A change in behavior** starts with a test that fails without it.

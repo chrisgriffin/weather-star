@@ -41,19 +41,26 @@ const declared = (property: string) =>
 test("the footer sits whole in the strip the stage keeps under the screen, so it never covers the bar (#127)", () => {
   // inset: top right bottom left; the bottom is the third value's token.
   const [bottom, left] = declared("inset")
-  const [padBlock] = declared("padding")
-  const [border] = declared("border")
   const [fontSize] = declared("font-size")
   const [lineHeight] = declared("line-height")
-  for (const value of [bottom, left, padBlock, border, fontSize, lineHeight])
+  for (const value of [bottom, left, fontSize, lineHeight])
     expect(value).toBeGreaterThan(0)
   expect(rule).toMatch(/position:\s*fixed/)
   expect(rule).toMatch(/inset:\s*auto auto var\(/)
-  const top = bottom! + 2 * border! + 2 * padBlock! + fontSize! * lineHeight!
+  // Plain text: no padding or border adds to its height.
+  const top = bottom! + fontSize! * lineHeight!
   expect(top).toBeLessThanOrEqual(FOOTER_STRIP)
   // The screen sits at the window's top, the strip left under it.
   const stage = uncomment(readFileSync("app/stage.module.css", "utf8"))
   expect(/\.stage\s*\{([^}]*)\}/.exec(stage)![1]).toMatch(
     /place-items:\s*start center/,
   )
+})
+
+test("the footer is plain white text, with no box around it (#127)", () => {
+  const css = readFileSync("app/footer.module.css", "utf8")
+  const footer = css.match(/\.footer \{[^}]*\}/)![0]
+  expect(footer).toContain("color: var(--ws-color-broadcast-text)")
+  expect(footer).not.toMatch(/background|border|padding/)
+  expect(css).toMatch(/\.footer a \{\s*color: inherit;\s*\}/)
 })

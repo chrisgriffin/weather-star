@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest"
 
 // Netlify hosts the site from netlify.toml (#104); GitHub Pages is retired.
 const toml = readFileSync("netlify.toml", "utf8")
-const SITE = "https://vaporweather-9000.netlify.app/"
+const SITE = "https://vaporweather9000.chrisgriffin.io/"
 
 describe("the Netlify deploy (#104)", () => {
   it("builds the app and the Storybook under storybook/ into dist on Node 22", () => {

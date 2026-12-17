@@ -9,7 +9,7 @@ import { expect, test } from "vitest"
 const root = join(dirname(fileURLToPath(import.meta.url)), "..")
 const read = (path: string) => readFileSync(join(root, path), "utf8")
 
-const SITE = "https://vaporweather-9000.netlify.app/"
+const SITE = "https://vaporweather9000.chrisgriffin.io/"
 const NAME = "VaporWeather 9000"
 
 const page = new DOMParser().parseFromString(read("index.html"), "text/html")

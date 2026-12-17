@@ -1,6 +1,8 @@
 # Netlify builds and hosts the app (project vaporweather-9000), set up as every
 # fleet site is by ops's netlify:sync: a push to main publishes production at
-# https://vaporweather-9000.netlify.app/, Netlify's own PR builds are off, and
+# https://vaporweather9000.chrisgriffin.io/ (a CNAME on chrisgriffin.io's DNS
+# to vaporweather-9000.netlify.app, which still serves it too), Netlify's own
+# PR builds are off, and
 # each PR's preview comes from deploy-preview.yml, the fleet's shared body,
 # at https://<branch>--vaporweather-9000.netlify.app/. The app sits at the root
 # and the Storybook under storybook/, as one build.

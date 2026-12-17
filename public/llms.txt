@@ -6,7 +6,7 @@ VaporWeather 9000 cycles five screens about every ten seconds, as cable local fo
 
 ## App
 
-- [VaporWeather 9000](https://vaporweather-9000.netlify.app/): the app itself; add `?lat=<latitude>&lon=<longitude>` to open it on a place.
+- [VaporWeather 9000](https://vaporweather9000.chrisgriffin.io/): the app itself; add `?lat=<latitude>&lon=<longitude>` to open it on a place.
 
 ## Data sources
 

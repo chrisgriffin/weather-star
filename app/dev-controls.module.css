@@ -1,7 +1,8 @@
-/* Outside the 4:3 screen, in the corner opposite the place picker. */
+/* Outside the 4:3 screen, in the corner opposite the place picker, above
+   the footer's credit. */
 .controls {
   position: fixed;
-  inset: auto auto var(--ws-inset-md) var(--ws-inset-md);
+  inset: auto auto calc(3 * var(--ws-inset-md)) var(--ws-inset-md);
   display: flex;
   gap: var(--ws-inline-sm);
   align-items: center;

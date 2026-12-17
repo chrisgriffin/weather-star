@@ -5,6 +5,7 @@ import { BroadcastFrame } from "../components/broadcast-frame"
 import { Clock } from "./clock"
 import { useCycle } from "./cycle"
 import { DevControls } from "./dev-controls"
+import { Footer } from "./footer"
 import { INTRO_MS, useIntro } from "./intro"
 import { loadRadarCities } from "./radar/cities"
 import { CurrentConditionsPanel } from "./screens/current-conditions"
@@ -308,6 +309,7 @@ export function App({
           </ScreenGuard>
         )}
       </Stage>
+      <Footer />
       <aside aria-label="Settings">
         <SettingsPanel
           settings={settings}

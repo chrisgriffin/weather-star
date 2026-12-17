@@ -3,6 +3,13 @@
 Entries start with the first release; `release-pr.yml` writes each one from
 the Conventional Commits since the previous tag.
 
+## [0.2.1](https://github.com/chrisgriffin/weather-star/compare/v0.2.0...v0.2.1) (2026-12-16)
+
+### Bug Fixes
+
+* **app:** hide only the crawler copy, never the stage ([8c4936d](https://github.com/chrisgriffin/weather-star/commit/8c4936d16b845b689c50f4ecfd5713dc4c88ea0a))
+* **app:** no flash of white text before the loading card ([f5ccc79](https://github.com/chrisgriffin/weather-star/commit/f5ccc796e79f5d5c0c12f709d7603d25d169f77f)), closes [#145](https://github.com/chrisgriffin/weather-star/issues/145)
+
 ## [0.2.0](https://github.com/chrisgriffin/weather-star/compare/v0.1.0...v0.2.0) (2026-12-16)
 
 ### Features

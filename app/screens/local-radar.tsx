@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useId, useRef, useState } from "react"
 
 import { ConditionIcon } from "../../components/condition-icon"
-import { type Basemap, loadBasemap } from "../radar/basemap"
+import { type Basemap, loadBasemap, SEAM_BAND } from "../radar/basemap"
 import type { RadarCity } from "../radar/cities"
 import { type ScreenSize, useScreenSize } from "../screen-size"
 import {
@@ -188,6 +188,7 @@ export function LocalRadarPanel({
   const map = useBasemap(center, size)
   const frame = useLoopFrame()
   const { project } = projector(center, ZOOM, size)
+  const seamMask = `seam-${useId().replace(/[^a-zA-Z0-9-]/g, "")}`
 
   return (
     <figure className={styles.map} aria-label={`Radar around ${place}`}>
@@ -196,7 +197,32 @@ export function LocalRadarPanel({
         viewBox={`0 0 ${size.width} ${size.height}`}
         aria-hidden="true"
       >
+        {map?.seam && (
+          <>
+            <mask
+              id={seamMask}
+              className={styles.seamMask}
+              maskUnits="userSpaceOnUse"
+              x={0}
+              y={0}
+              width={size.width}
+              height={size.height}
+            >
+              <path
+                className={styles.seamBand}
+                d={map.seamBand}
+                strokeWidth={SEAM_BAND}
+              />
+            </mask>
+            <path
+              className={styles.land}
+              d={map.seam}
+              mask={`url(#${seamMask})`}
+            />
+          </>
+        )}
         {map && <path className={styles.land} d={map.land} />}
+        {map && <path className={styles.lakes} d={map.lakes} />}
         {map && <path className={styles.borders} d={map.borders} />}
       </svg>
       {RADAR_FRAMES.map((name, i) => (

@@ -13,7 +13,24 @@ export interface Basemap {
   lakes: string
   /** The lines between states, and between countries. */
   borders: string
+  /**
+   * Natural Earth's own US outline, drawn as land only inside `seamBand`:
+   * where the Census states and the 1:50m neighbors part along a border, it
+   * fills the seam, so no water shows between them. Empty with no border
+   * near the map.
+   */
+  seam: string
+  /** The US's borders with its neighbors, the lines `seam` is drawn along. */
+  seamBand: string
 }
+
+/**
+ * How wide, in the map's pixels, the band along a US border is that the
+ * seam is filled in: wider than the gap between the Census and Natural
+ * Earth borders, which runs to about 4px at zoom 7, and narrow enough that
+ * Natural Earth's coarser coast never shows across a bay.
+ */
+export const SEAM_BAND = 12
 
 type Project = (place: Location) => [number, number]
 
@@ -108,8 +125,14 @@ export async function loadBasemap(
     coordinates
       .filter(near)
       .map(l => pathFor({ type: "LineString", coordinates: l }, project))
-  const abroad = feature(world, world.objects.countries).features.filter(
-    f => f.id !== "USA",
+  const countries = feature(world, world.objects.countries).features
+  const abroad = countries.filter(f => f.id !== "USA")
+  const seamBand = lines(
+    mesh(
+      world,
+      world.objects.countries,
+      (a, b) => a !== b && (a.id === "USA" || b.id === "USA"),
+    ).coordinates,
   )
   const home = feature(states, states.objects.states)
     .features.filter(f => near(positionsOf(f.geometry)))
@@ -127,5 +150,11 @@ export async function loadBasemap(
         mesh(world, world.objects.countries, (a, b) => a !== b).coordinates,
       ),
     ].join(""),
+    seam: seamBand.length
+      ? polygons(
+          countries.filter(f => f.id === "USA").map(f => f.geometry),
+        ).join("")
+      : "",
+    seamBand: seamBand.join(""),
   }
 }

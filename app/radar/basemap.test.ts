@@ -1,6 +1,6 @@
 import { expect, test } from "vitest"
 
-import { loadBasemap, pathFor } from "./basemap"
+import { loadBasemap, pathFor, SEAM_BAND } from "./basemap"
 import { MAP, projector, ZOOM } from "./map"
 
 const shift = ({
@@ -66,14 +66,34 @@ test("loads the states around a place as land and borders (#60)", async () => {
   expect(onMap.length).toBeGreaterThan(20)
 })
 
+type Ring = { points: number[][]; top: number; bottom: number }
+const parsed = new Map<string, Ring[]>()
+
+/** A path's rings, each with its vertical extent, parsed once per path. */
+function ringsOf(path: string): Ring[] {
+  let rings = parsed.get(path)
+  if (!rings) {
+    rings = path
+      .split("M")
+      .filter(Boolean)
+      .map(ring => {
+        const points = ring
+          .replace("Z", "")
+          .split("L")
+          .map(p => p.split(" ").map(Number))
+        const ys = points.map(([, y]) => y)
+        return { points, top: Math.min(...ys), bottom: Math.max(...ys) }
+      })
+    parsed.set(path, rings)
+  }
+  return rings
+}
+
 /** Whether the point (x, y) is inside the path's rings, by the nonzero rule as SVG fills. */
 function filled(path: string, [x, y]: [number, number]) {
   let winding = 0
-  for (const ring of path.split("M").filter(Boolean)) {
-    const points = ring
-      .replace("Z", "")
-      .split("L")
-      .map(p => p.split(" ").map(Number))
+  for (const { points, top, bottom } of ringsOf(path)) {
+    if (y < top || y > bottom) continue
     for (let i = 0; i < points.length; i++) {
       const [x1, y1] = points[i]
       const [x2, y2] = points[(i + 1) % points.length]
@@ -140,4 +160,69 @@ test("the Great Lakes stay water, on Canada's side too (#151)", async () => {
   expect(
     filled(map.lakes, project({ latitude: 42.25, longitude: -82.95 })),
   ).toBe(false)
+})
+
+/** Points every 3px along a path's lines. */
+const along = (path: string) =>
+  path
+    .split("M")
+    .filter(Boolean)
+    .flatMap(l => {
+      const points = l.split("L").map(p => p.split(" ").map(Number))
+      return points.slice(1).flatMap(([x2, y2], i) => {
+        const [x1, y1] = points[i]
+        const steps = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 3))
+        return Array.from(
+          { length: steps },
+          (_, s) =>
+            [x1 + ((x2 - x1) * s) / steps, y1 + ((y2 - y1) * s) / steps] as [
+              number,
+              number,
+            ],
+        )
+      })
+    })
+
+test.each([
+  ["El Paso", { latitude: 31.762, longitude: -106.485 }],
+  ["Laredo", { latitude: 27.506, longitude: -99.507 }],
+  ["San Diego", { latitude: 32.716, longitude: -117.161 }],
+  ["Grand Forks", { latitude: 47.925, longitude: -97.032 }],
+  ["Buffalo", { latitude: 42.886, longitude: -78.878 }],
+  ["Detroit", { latitude: 42.331, longitude: -83.046 }],
+])(
+  "near %s, no water shows where the states and the neighbor part (#151)",
+  async (_, center) => {
+    const map = await loadBasemap(center)
+    expect(map.seam).toMatch(/^M/)
+    const band = along(map.seamBand).filter(
+      ([x, y]) => x >= 0 && x < MAP.width && y >= 0 && y < MAP.height,
+    )
+    expect(band.length).toBeGreaterThan(20)
+    // What the screen draws as land: the land, and the seam inside the band.
+    const near = ([x, y]: [number, number]) =>
+      band.some(([bx, by]) => Math.hypot(x - bx, y - by) <= SEAM_BAND / 2)
+    const drawn = (p: [number, number]) =>
+      filled(map.land, p) || (filled(map.seam, p) && near(p))
+    const misses = band
+      .flatMap(([x, y]) =>
+        [2, 4].flatMap(d => [
+          [x + d, y] as [number, number],
+          [x - d, y] as [number, number],
+          [x, y + d] as [number, number],
+          [x, y - d] as [number, number],
+        ]),
+      )
+      // Within 4px of a US border, Natural Earth calls it the US, yet it
+      // shows as water: a sliver between the two sources.
+      .filter(p => filled(map.seam, p) && !drawn(p) && !filled(map.lakes, p))
+    expect(misses).toEqual([])
+  },
+  30000,
+)
+
+test("draws no seam where no border is near (#151)", async () => {
+  const map = await loadBasemap({ latitude: 33.749, longitude: -84.388 })
+  expect(map.seam).toBe("")
+  expect(map.seamBand).toBe("")
 })

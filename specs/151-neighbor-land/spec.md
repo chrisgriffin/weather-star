@@ -16,6 +16,7 @@ The Local Radar map draws only the US states as land, so near a border Canada, M
 - FR-2: The lines between countries near the map are drawn with the state lines.
 - FR-3: Natural Earth's lakes are drawn over the land as water, since a country's outline runs through a lake (the Great Lakes).
 - FR-4: Polygons far from the map are left out, one polygon at a time, so a big country costs only its nearby parts.
+- FR-5: Where the Census states and Natural Earth's neighbors part along a US border, Natural Earth's own US outline fills the seam as land, drawn only in a band along the border so its coarser coast never shows across a bay.
 
 ## Success criteria
 

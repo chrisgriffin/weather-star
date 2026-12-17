@@ -20,6 +20,19 @@
   fill: var(--ws-color-broadcast-map-land);
 }
 
+/* The band along a US border that the seam between the states and the
+   neighbors is filled in; the mask reads only its alpha. */
+.seamMask {
+  mask-type: alpha;
+}
+
+.seamBand {
+  fill: none;
+  stroke: var(--ws-color-broadcast-map-land);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 /* Over the land: a country's outline runs through a lake. */
 .lakes {
   fill: var(--ws-color-broadcast-map-water);

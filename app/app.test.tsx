@@ -150,6 +150,15 @@ test("a screen that throws leaves the title card saying the weather is unavailab
   ).toBeInTheDocument()
 })
 
+test("the footer credits Chris Griffin on every screen (#127)", () => {
+  vi.stubGlobal("fetch", fakeNwsFetch())
+  render(<App introMs={0} />)
+  expect(screen.getByRole("link", { name: "Chris Griffin" })).toHaveAttribute(
+    "href",
+    "https://chrisgriffin.io",
+  )
+})
+
 test("the CRT effect is on until turned off in Settings, and stays off on the next visit (#118)", async () => {
   const { userEvent } = await import("@testing-library/user-event")
   const user = userEvent.setup()

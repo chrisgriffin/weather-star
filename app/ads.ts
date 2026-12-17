@@ -1,13 +1,19 @@
 /**
  * The local ads the bar crawls between the condition lines, as cable systems
- * sold them. Every business is invented, and every number is in the 555-0100
- * to 555-0199 range set aside for fiction.
+ * sold them, played for laughs. Every business is invented, and every number
+ * is in the 555-0100 to 555-0199 range set aside for fiction.
  */
 export const ADS: readonly string[] = [
-  "Pocket Pagers $19 a Month....Never Miss a Call....Skyline Paging 555-0142....",
-  "FOR FURNACE REPAIR, HEAT PUMPS AND BOILERS....CALL NORTHSTAR HEATING & AIR 555-0187....WE COME OUT IN ANY WEATHER....",
-  "Lakeside Fuel Oil 555-0123..AUTOMATIC DELIVERY AT THE CASH PRICE..$25 OFF YOUR FIRST FILL....",
-  "Rewind Video on Route 9....New Releases 3 Nights for $3....Be Kind, Rewind....555-0156....",
-  "Snow Tires Mounted and Balanced $39.95....Corner Tire & Auto 555-0168....Open Saturdays Till Noon....",
-  "Car Phone Installed $49....Talk From the Road....Call Dana at Bayside Mobile 555-0131....",
+  "Pocket Pagers $19 a Month....Finally Ignore Calls Professionally....Skyline Paging 555-0142....",
+  "UNCLE GARY'S WATERBED WAREHOUSE....WE'RE NOT GOING UNDER, WE'RE FLOATING....555-0109....",
+  "Rewind Video on Route 9....Our Late Fees Paid for This Ad....Be Kind, Rewind....555-0156....",
+  "MARV'S PRE-OWNED AUTOS....EVERY CAR RUNS OR YOUR MONEY BACK (SOME OF IT)....555-0190....",
+  "Ed's Bait, Tackle & Tax Preparation....Two Ways to Get Hooked....555-0128....",
+  "SNOW TIRES MOUNTED $39.95....OR STAY HOME AND KEEP WATCHING THIS CHANNEL....CORNER TIRE & AUTO 555-0168....",
+  "Tri-County Psychic Hotline....We Knew You'd Read This....555-0199....$2.99 a Minute....",
+  "Car Phone Installed $49....Now You Can Be That Guy....Bayside Mobile 555-0131....",
+  "DR. PETE'S MATTRESS KINGDOM....PRICES SO LOW THEY'RE LYING DOWN....555-0172....",
+  "Lakeside Fuel Oil 555-0123....We Deliver in Any Weather....Which Is Why You're Watching This....",
+  "LAWN-O-RAMA....TIRED OF MOWING? WE PAINT IT GREEN....555-0177....NO QUESTIONS ASKED....",
+  "Fondue Palace at the Mall....Dip Responsibly....Reservations 555-0161....",
 ]

@@ -168,7 +168,7 @@ test("under reduced motion a line appears whole and the ads page still (#56)", (
 
 test("pages a long still ad through the bar, name and number included (#53)", () => {
   stubReducedMotion(true)
-  const ad = ADS[1]
+  const ad = ADS[5]
   const pages = stillPages(ad)
   expect(pages.length).toBeGreaterThan(1)
   render(<Ticker mode="ads" lines={[]} ads={[ad, "Next ad 555-0102"]} />)
@@ -178,7 +178,7 @@ test("pages a long still ad through the bar, name and number included (#53)", ()
     seen.push(page)
     wait(STILL_PAGE_MS)
   }
-  expect(seen.join(" ")).toContain("NORTHSTAR HEATING & AIR 555-0187")
+  expect(seen.join(" ")).toContain("CORNER TIRE & AUTO 555-0168")
   expect(screen.getByText("Next ad 555-0102")).toBeInTheDocument()
 })
 

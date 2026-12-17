@@ -1,6 +1,8 @@
 /* Outside the 4:3 screen, in the window's corner, as a set's remote would be. */
 .opener {
   position: fixed;
+  display: flex;
+  gap: var(--ws-inline-sm);
   inset: auto var(--ws-inset-md) var(--ws-inset-md) auto;
   opacity: 0.85;
   transition-property: opacity;
@@ -108,6 +110,15 @@
 
 .note:empty {
   display: none;
+}
+
+.credit {
+  margin: 0;
+  color: var(--ws-color-fg-muted);
+}
+
+.credit a {
+  color: inherit;
 }
 
 .actions {

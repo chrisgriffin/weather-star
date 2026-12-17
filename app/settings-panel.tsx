@@ -125,11 +125,15 @@ export function SettingsPanel({
   const opener = useRef<HTMLDivElement>(null)
   const awake = useAwake(IDLE_MS)
 
-  // Focus moves into the panel, on the chosen units, when it opens and back to its opener after.
+  // Focus moves into the panel, on the chosen units, when it opens and back to the Settings button after,
+  // never to what sits beside it.
   useEffect(() => {
     if (open)
       dialog.current?.querySelector<HTMLInputElement>("input:checked")?.focus()
-    else if (wasOpen.current) opener.current?.querySelector("button")?.focus()
+    else if (wasOpen.current)
+      opener.current
+        ?.querySelector<HTMLButtonElement>("[data-settings-opener]")
+        ?.focus()
     wasOpen.current = open
   }, [open])
 
@@ -171,7 +175,12 @@ export function SettingsPanel({
         ref={opener}
       >
         {beside}
-        <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
+        <Button
+          data-settings-opener=""
+          size="sm"
+          variant="outline"
+          onClick={() => setOpen(true)}
+        >
           Settings
         </Button>
       </div>

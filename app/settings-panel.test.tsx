@@ -70,6 +70,21 @@ test("Escape closes it", async () => {
   expect(screen.queryByRole("dialog")).toBeNull()
 })
 
+test("closing hands focus back to Settings, not to what sits beside it (#125)", async () => {
+  const { user, onChoose } = setup({
+    beside: <button type="button">Pause music</button>,
+  })
+  await user.click(screen.getByRole("button", { name: "Settings" }))
+  await user.keyboard("{Escape}")
+  expect(screen.getByRole("button", { name: "Settings" })).toHaveFocus()
+
+  await user.click(screen.getByRole("button", { name: "Settings" }))
+  await user.type(screen.getByLabelText("City or ZIP"), "Portland{Enter}")
+  await user.click(screen.getByRole("button", { name: "Portland, Maine" }))
+  expect(onChoose).toHaveBeenCalledWith(maine)
+  expect(screen.getByRole("button", { name: "Settings" })).toHaveFocus()
+})
+
 test("has no accessibility violations, closed or open with matches", async () => {
   const { user } = setup()
   await expectNoViolations(document.body)

@@ -63,20 +63,35 @@ export function useMusic(
   const [playing, setPlaying] = useState(false)
   const player = useRef<Player | null>(null)
   const wanted = useRef(true)
+  // Tracks that failed to load in a row; the whole list failing stops rather than spins.
+  const failures = useRef(0)
 
   useEffect(() => {
     const audio = createPlayer()
     let index = 0
     audio.src = tracks[index].src
     player.current = audio
+    failures.current = 0
 
+    // Set by cleanup: a discarded player (StrictMode mounts twice) never re-arms or plays.
+    let disposed = false
+
+    const arm = () =>
+      GESTURES.forEach(type =>
+        window.addEventListener(type, onGesture, { capture: true }),
+      )
+    const disarm = () =>
+      GESTURES.forEach(type =>
+        window.removeEventListener(type, onGesture, { capture: true }),
+      )
     const start = () => {
-      if (!wanted.current) return
-      audio.play().catch(() => {
-        // Blocked until a gesture: try again on the first click or key.
-        GESTURES.forEach(type =>
-          window.addEventListener(type, onGesture, { capture: true }),
-        )
+      if (disposed || !wanted.current) return
+      audio.play().catch((error: unknown) => {
+        // Only a browser holding sound until a gesture is retried on the first click or key;
+        // a pause or a new src aborts the play, and a track that cannot load fires error.
+        if (disposed) return
+        if (error instanceof DOMException && error.name === "NotAllowedError")
+          arm()
       })
     }
     const onGesture = (event: Event) => {
@@ -85,9 +100,7 @@ export function useMusic(
         event.target.closest(`[${MUSIC_BUTTON_ATTRIBUTE}]`)
       )
         return
-      GESTURES.forEach(type =>
-        window.removeEventListener(type, onGesture, { capture: true }),
-      )
+      disarm()
       start()
     }
     const next = () => {
@@ -95,20 +108,30 @@ export function useMusic(
       audio.src = tracks[index].src
       start()
     }
+    // A track that fails to load is skipped, as if it had ended.
+    const onError = () => {
+      failures.current += 1
+      if (failures.current < tracks.length) next()
+    }
     const onPlay = () => setPlaying(true)
+    // Sound actually started (play fires before a broken track's load fails).
+    const onPlaying = () => (failures.current = 0)
     const onPause = () => setPlaying(false)
 
     audio.addEventListener("ended", next)
+    audio.addEventListener("error", onError)
     audio.addEventListener("play", onPlay)
+    audio.addEventListener("playing", onPlaying)
     audio.addEventListener("pause", onPause)
     start()
 
     return () => {
-      GESTURES.forEach(type =>
-        window.removeEventListener(type, onGesture, { capture: true }),
-      )
+      disposed = true
+      disarm()
       audio.removeEventListener("ended", next)
+      audio.removeEventListener("error", onError)
       audio.removeEventListener("play", onPlay)
+      audio.removeEventListener("playing", onPlaying)
       audio.removeEventListener("pause", onPause)
       audio.pause()
       player.current = null
@@ -121,6 +144,8 @@ export function useMusic(
     if (!audio) return
     if (audio.paused) {
       wanted.current = true
+      // A press tries the whole list again, even after every track failed.
+      failures.current = 0
       // The click itself is the gesture, so this play is allowed.
       void audio.play().catch(() => undefined)
     } else {

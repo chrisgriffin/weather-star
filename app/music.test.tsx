@@ -18,6 +18,8 @@ class FakePlayer extends EventTarget {
   src = ""
   /** False while the browser would hold sound until a click or a key. */
   allowed = true
+  /** True while the current track cannot load: play starts, sound never does. */
+  broken = false
   played: string[] = []
 
   play() {
@@ -26,6 +28,7 @@ class FakePlayer extends EventTarget {
     this.paused = false
     this.played.push(this.src)
     this.dispatchEvent(new Event("play"))
+    if (!this.broken) this.dispatchEvent(new Event("playing"))
     return Promise.resolve()
   }
 
@@ -33,6 +36,12 @@ class FakePlayer extends EventTarget {
     if (this.paused) return
     this.paused = true
     this.dispatchEvent(new Event("pause"))
+  }
+
+  /** The track cannot load: the element fires error, never ended. */
+  fail() {
+    this.paused = true
+    this.dispatchEvent(new Event("error"))
   }
 
   /** The track runs out. */
@@ -112,6 +121,57 @@ test("leaving the page stops the music (#125)", () => {
   const { unmount } = renderHook(() => useMusic(TWO, create))
   unmount()
   expect(player.paused).toBe(true)
+})
+
+test("a player discarded by StrictMode's second mount never plays on a later click (#125)", async () => {
+  const players: FakePlayer[] = []
+  const create = () => {
+    const player = new FakePlayer()
+    player.allowed = false
+    players.push(player)
+    return player as unknown as Player
+  }
+  renderHook(() => useMusic(TWO, create), { reactStrictMode: true })
+  await settle()
+  expect(players).toHaveLength(2)
+
+  players.forEach(player => (player.allowed = true))
+  fireEvent.click(document.body)
+  expect(players[0].played).toEqual([])
+  expect(players[1].played).toEqual(["one.mp3"])
+})
+
+test("a play aborted rather than held waits for no gesture (#125)", async () => {
+  const { player, create } = fake()
+  player.play = () => Promise.reject(new DOMException("aborted", "AbortError"))
+  renderHook(() => useMusic(TWO, create))
+  await settle()
+  player.play = FakePlayer.prototype.play.bind(player)
+  fireEvent.click(document.body)
+  expect(player.played).toEqual([])
+})
+
+test("a track that fails to load is skipped for the next (#125)", () => {
+  const { player, create } = fake()
+  const { result } = renderHook(() => useMusic(TWO, create))
+  act(() => player.fail())
+  expect(player.played).toEqual(["one.mp3", "two.mp3"])
+  expect(result.current.playing).toBe(true)
+})
+
+test("when every track fails it stops, and Play tries the list again (#125)", async () => {
+  const { player, create } = fake()
+  player.broken = true
+  const { result } = renderHook(() => useMusic(TWO, create))
+  act(() => player.fail())
+  act(() => player.fail())
+  expect(player.played).toEqual(["one.mp3", "two.mp3"])
+  expect(player.src).toBe("two.mp3")
+
+  act(() => result.current.toggle())
+  await settle()
+  act(() => player.fail())
+  expect(player.played).toEqual(["one.mp3", "two.mp3", "two.mp3", "one.mp3"])
 })
 
 function Harness({ create }: { create: () => Player }) {

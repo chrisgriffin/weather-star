@@ -16,6 +16,7 @@ Chris asked for icons instead of words on the two controls in the window's botto
 3. The corner no longer fades after idle seconds.
 4. The icons are bare, in the screen's text color at half opacity, with no background or border; hover or focus brings them to full.
 5. Both are the design system's `Button`, in a new `ghost` variant, not a separate app button.
+6. The Settings panel closes from an x icon at its top, named "Close settings", in place of the Close button at its foot.
 
 ## Success criteria
 
@@ -23,3 +24,4 @@ Chris asked for icons instead of words on the two controls in the window's botto
 - [ ] The Settings opener is a gear icon and the music's Play/Pause a triangle or two bars, each named "Settings", "Play music" or "Pause music" for screen readers and as a tooltip.
 - [ ] The corner no longer fades when idle.
 - [ ] The icons are bare (no background or border) at half opacity, full on hover or focus.
+- [ ] An x icon at the Settings panel's top closes it, and is its only close button.

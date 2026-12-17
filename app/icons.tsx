@@ -1,5 +1,5 @@
 /**
- * The corner controls' icons, drawn on a 24-unit grid in the text's color.
+ * The controls' icons, drawn on a 24-unit grid in the text's color.
  * Hidden from assistive technology: each button carries its own name.
  */
 function Icon({ children }: { children: React.ReactNode }) {
@@ -61,6 +61,20 @@ export function PauseIcon() {
     <Icon>
       <rect x="6" y="4.5" width="4" height="15" rx="1" />
       <rect x="14" y="4.5" width="4" height="15" rx="1" />
+    </Icon>
+  )
+}
+
+/** An x: two crossed bars. */
+export function CloseIcon() {
+  return (
+    <Icon>
+      <path
+        d="M5.5 5.5l13 13M18.5 5.5l-13 13"
+        stroke="currentColor"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
     </Icon>
   )
 }

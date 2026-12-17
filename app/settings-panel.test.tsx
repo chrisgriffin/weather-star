@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs"
+
 import { act, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { expect, test, vi } from "vitest"
@@ -175,4 +177,23 @@ test("what comes beside the opener sits in its corner (#125)", () => {
   expect(box).toContainElement(
     screen.getByRole("button", { name: "Play music" }),
   )
+})
+
+test("an x at the panel's top closes it, and is its only close button (#131)", async () => {
+  const { user } = setup()
+  await user.click(screen.getByRole("button", { name: "Settings" }))
+  const dialog = screen.getByRole("dialog", { name: "Settings" })
+  const close = screen.getByRole("button", { name: "Close settings" })
+  expect(dialog.firstElementChild).toBe(close)
+  expect(close).toHaveAttribute("title", "Close")
+  expect(close).toHaveTextContent("")
+  expect(close.querySelector("svg")).not.toBeNull()
+  expect(screen.queryByRole("button", { name: "Close" })).toBeNull()
+  // In the panel's top corner, taking no row of its own.
+  const css = readFileSync("app/settings-panel.module.css", "utf8")
+  expect(/\.close \{([^}]*)\}/.exec(css)![1]).toMatch(
+    /position: absolute;\s*inset: var\(--ws-inset-xs\) var\(--ws-inset-xs\) auto auto;/,
+  )
+  await user.click(close)
+  expect(screen.queryByRole("dialog")).toBeNull()
 })

@@ -33,7 +33,17 @@ export function fitScreen(width: number, height: number) {
   }
 }
 
-const windowScreen = () => fitScreen(window.innerWidth, window.innerHeight)
+/**
+ * The strip along the window's foot kept clear of the screen, where the
+ * footer's credit sits, so it never covers the bar (#127). `footer.module.css`
+ * fits the footer inside it; `stage.test.tsx` holds the two together.
+ */
+export const FOOTER_STRIP = 32
+
+/** The window's height less the footer's strip: what the screen may fill. */
+const roomHeight = () => window.innerHeight - FOOTER_STRIP
+
+const windowScreen = () => fitScreen(window.innerWidth, roomHeight())
 
 /**
  * How long the window holds still before the screen takes its new size. A
@@ -67,7 +77,7 @@ export function useWindowScreen() {
     let timer: ReturnType<typeof setTimeout> | undefined
     const onResize = () => {
       setScreen(was => {
-        const scale = holdScale(was, window.innerWidth, window.innerHeight)
+        const scale = holdScale(was, window.innerWidth, roomHeight())
         return scale === was.scale ? was : { ...was, scale }
       })
       clearTimeout(timer)
@@ -92,7 +102,8 @@ export function useWindowScreen() {
 }
 
 /**
- * Centers the screen in the window, scaled to fill it, and lays a CRT's
+ * Centers the screen in the window above the footer's strip, scaled to fill
+ * that, and lays a CRT's
  * picture over it: scanlines, a tube's darkened edges and a faint band
  * rolling down, which takes no clicks and which assistive technology skips;
  * the picture comes on as a CRT's did, a point, then a line, then the whole.

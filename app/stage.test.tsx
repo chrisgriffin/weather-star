@@ -7,6 +7,7 @@ import { useScreenSize } from "./screen-size"
 import {
   fitScale,
   fitScreen,
+  FOOTER_STRIP,
   holdScale,
   RESIZE_SETTLE_MS,
   Stage,
@@ -33,9 +34,9 @@ const Size = () => {
   return <p>{`${width} by ${height}`}</p>
 }
 
-test("fills the window, tells the screens their size, and follows a resize", () => {
+test("fills the window above the footer's strip, tells the screens their size, and follows a resize", () => {
   window.innerWidth = 1920
-  window.innerHeight = 1080
+  window.innerHeight = 1080 + FOOTER_STRIP
   render(
     <Stage>
       <Size />
@@ -51,7 +52,7 @@ test("fills the window, tells the screens their size, and follows a resize", () 
   try {
     act(() => {
       window.innerWidth = 640
-      window.innerHeight = 480
+      window.innerHeight = 480 + FOOTER_STRIP
       window.dispatchEvent(new Event("resize"))
     })
     act(() => vi.advanceTimersByTime(RESIZE_SETTLE_MS))
@@ -66,7 +67,7 @@ test("a drag rescales at once but resizes the screens only once it settles (#112
   vi.useFakeTimers()
   try {
     window.innerWidth = 1920
-    window.innerHeight = 1080
+    window.innerHeight = 1080 + FOOTER_STRIP
     const sizes: string[] = []
     const Sizes = () => {
       const { width, height } = useScreenSize()
@@ -120,19 +121,19 @@ test("while a resize settles, the fit box stays inside the window (#112)", () =>
         window.innerHeight = toHeight
         window.dispatchEvent(new Event("resize"))
       })
+      // The screen may fill the window less the footer's strip, no more.
+      const room = toHeight - FOOTER_STRIP
       const held = box(fit)
       expect(held.width).toBeLessThanOrEqual(toWidth + 1e-9)
-      expect(held.height).toBeLessThanOrEqual(toHeight + 1e-9)
-      expect(held.width >= toWidth - 1 || held.height >= toHeight - 1).toBe(
-        true,
-      )
+      expect(held.height).toBeLessThanOrEqual(room + 1e-9)
+      expect(held.width >= toWidth - 1 || held.height >= room - 1).toBe(true)
       act(() => vi.advanceTimersByTime(RESIZE_SETTLE_MS))
       const settled = box(fit)
       expect(settled.width).toBeLessThanOrEqual(toWidth + 1e-9)
-      expect(settled.height).toBeLessThanOrEqual(toHeight + 1e-9)
+      expect(settled.height).toBeLessThanOrEqual(room + 1e-9)
       expect(
         Number(screen.getByTestId("stage-screen").style.scale),
-      ).toBeCloseTo(fitScale(toWidth, toHeight))
+      ).toBeCloseTo(fitScale(toWidth, room))
       unmount()
     } finally {
       vi.useRealTimers()

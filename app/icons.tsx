@@ -65,6 +65,38 @@ export function PauseIcon() {
   )
 }
 
+/** Four corners pointing out: the standard fullscreen icon. */
+export function FullscreenIcon() {
+  return (
+    <Icon>
+      <path
+        d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Icon>
+  )
+}
+
+/** Four corners pointing in: the standard exit-fullscreen icon. */
+export function ExitFullscreenIcon() {
+  return (
+    <Icon>
+      <path
+        d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Icon>
+  )
+}
+
 /** An x: two crossed bars. */
 export function CloseIcon() {
   return (

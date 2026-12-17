@@ -21,11 +21,28 @@ const rule = (css: string, selector: string) =>
     ),
   )?.[1] ?? ""
 
-test("Current Conditions sets its readings in rows 42px apart, the wind level with the sixth", () => {
+test("Current Conditions sets its readings in seven rows both columns share, padded off the panel's edges, the wind level with the sixth", () => {
   const css = sheet("screens/current-conditions.module.css")
-  expect(rule(css, ".now")).toMatch(/grid-template-rows: repeat\(7, 42px\);/)
-  expect(rule(css, ".list")).toMatch(/grid-auto-rows: 42px;/)
+  // The rows fill the panel inside its padding, more at the top, where the
+  // temperature reaches above its row (#159).
+  const conditions = rule(css, ".conditions")
+  expect(conditions).toMatch(
+    /padding-block: var\(--ws-stack-lg\) var\(--ws-stack-md\);/,
+  )
+  expect(conditions).toMatch(/box-sizing: border-box;/)
+  expect(conditions).toMatch(
+    /grid-template-rows: repeat\(7, minmax\(0, 1fr\)\);/,
+  )
+  for (const part of [".now", ".readings", ".list"])
+    expect(rule(css, part)).toMatch(/grid-template-rows: subgrid;/)
+  expect(rule(css, ".list")).toMatch(/grid-row: 2 \/ -1;/)
+  expect(rule(css, ".temperature")).not.toMatch(/align-self/)
   expect(rule(css, ".wind")).toMatch(/grid-row: 6;/)
+  // The rows stretch with the window, so the wind and its gusts center on
+  // their rows like the readings beside them; an edge alignment drifts.
+  expect(rule(css, ".gusts")).toMatch(/grid-row: 7;/)
+  for (const part of [".wind", ".gusts"])
+    expect(rule(css, part)).not.toMatch(/align-self/)
 })
 
 test("the Local Forecast keeps each line whole and a blank line's height", () => {

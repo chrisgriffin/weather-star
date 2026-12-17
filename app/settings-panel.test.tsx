@@ -148,3 +148,24 @@ test("the dialog never grows past a short window's top: it scrolls instead (#118
   )
   expect(panel).toContain("overflow-y: auto;")
 })
+
+test("the panel credits the music, linking the artist and the license (#125)", async () => {
+  const { user } = setup()
+  await user.click(screen.getByRole("button", { name: "Settings" }))
+  expect(screen.getByRole("link", { name: "Purrple Cat" })).toHaveAttribute(
+    "href",
+    "https://purrplecat.itch.io",
+  )
+  expect(screen.getByRole("link", { name: "CC BY 4.0" })).toHaveAttribute(
+    "href",
+    "https://creativecommons.org/licenses/by/4.0/",
+  )
+})
+
+test("what comes beside the opener sits in its corner and fades with it (#125)", () => {
+  setup({ beside: <button type="button">Play music</button> })
+  const box = screen.getByRole("button", { name: "Settings" }).parentElement!
+  expect(box).toContainElement(
+    screen.getByRole("button", { name: "Play music" }),
+  )
+})

@@ -64,7 +64,7 @@ jsdom draws nothing, so these read the stylesheets and the built tokens directly
 | Tests                                                  | Check                                                         |
 | ------------------------------------------------------ | ------------------------------------------------------------- |
 | `test-utils/frame-look.test.ts`                        | The broadcast frame's edges, glow, header and title room      |
-| `test-utils/screen-look.test.ts`                       | Each screen's rows, lines, edges and fades                    |
+| `test-utils/screen-look.test.ts`                       | Each screen's rows, padding, lines, edges and fades           |
 | `test-utils/banded-days.test.ts`                       | The Extended Forecast's banded gradient and its text contrast |
 | `test-utils/favicon.test.ts`, `test-utils/seo.test.ts` | The favicons and the page's search and social tags            |
 

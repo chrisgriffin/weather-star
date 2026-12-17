@@ -19,3 +19,16 @@ test.each(["dev", "build", "storybook", "build-storybook", "test"])(
     expect(scripts[`pre${name}`]).toBe("npm run build:tokens")
   },
 )
+
+// A bare `vitest run` skips npm's pretest hook, so the vitest config builds
+// the tokens itself before any test reads them (#127).
+test("a bare vitest run builds the tokens first", () => {
+  const read = (path: string) =>
+    readFileSync(new URL(path, import.meta.url), "utf8")
+  expect(read("../vite.config.ts")).toMatch(
+    /globalSetup:\s*\["\.\/vitest\.global-setup\.ts"\]/,
+  )
+  expect(read("../vitest.global-setup.ts")).toContain(
+    "tokens/scripts/build-css.mjs",
+  )
+})

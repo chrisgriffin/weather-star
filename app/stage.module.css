@@ -1,6 +1,7 @@
+/* The screen at the window's top, the footer's strip left under it. */
 .stage {
   display: grid;
-  place-items: center;
+  place-items: start center;
   min-height: 100vh;
   overflow: hidden;
   background: var(--ws-color-broadcast-sky-top);

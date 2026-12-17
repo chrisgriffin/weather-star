@@ -15,7 +15,16 @@ import { MusicButton } from "./music-button"
 /** An audio element that plays nothing: it records what it was asked to play. */
 class FakePlayer extends EventTarget {
   paused = true
-  src = ""
+  /** Set by a failed load, cleared by a new src, as on a real element. */
+  errored = false
+  private current = ""
+  get src() {
+    return this.current
+  }
+  set src(value: string) {
+    this.current = value
+    this.errored = false
+  }
   /** False while the browser would hold sound until a click or a key. */
   allowed = true
   /** True while the current track cannot load: play starts, sound never does. */
@@ -23,6 +32,9 @@ class FakePlayer extends EventTarget {
   played: string[] = []
 
   play() {
+    // A real element whose source failed rejects play at once: no reload, no events.
+    if (this.errored)
+      return Promise.reject(new DOMException("failed", "NotSupportedError"))
     if (!this.allowed)
       return Promise.reject(new DOMException("blocked", "NotAllowedError"))
     this.paused = false
@@ -38,9 +50,12 @@ class FakePlayer extends EventTarget {
     this.dispatchEvent(new Event("pause"))
   }
 
-  /** The track cannot load: the element fires error, never ended. */
+  /**
+   * The track cannot load: the element fires error, never ended, and, as a real
+   * one does, leaves paused as it was and fires no pause.
+   */
   fail() {
-    this.paused = true
+    this.errored = true
     this.dispatchEvent(new Event("error"))
   }
 
@@ -167,11 +182,46 @@ test("when every track fails it stops, and Play tries the list again (#125)", as
   act(() => player.fail())
   expect(player.played).toEqual(["one.mp3", "two.mp3"])
   expect(player.src).toBe("two.mp3")
+  expect(player.paused).toBe(false)
 
   act(() => result.current.toggle())
   await settle()
   act(() => player.fail())
   expect(player.played).toEqual(["one.mp3", "two.mp3", "two.mp3", "one.mp3"])
+})
+
+test("a track that fails after play started never leaves Pause over silence (#125)", () => {
+  const { player, create } = fake()
+  player.broken = true
+  const { result } = renderHook(() => useMusic(TWO, create))
+  // play fired, sound never did.
+  expect(result.current.playing).toBe(false)
+  act(() => player.fail())
+  act(() => player.fail())
+  expect(result.current.playing).toBe(false)
+})
+
+test("a track that played and then failed shows Play (#125)", () => {
+  const { player, create } = fake()
+  const { result } = renderHook(() => useMusic(TWO, create))
+  expect(result.current.playing).toBe(true)
+  player.broken = true
+  act(() => player.fail())
+  expect(result.current.playing).toBe(false)
+})
+
+test("Play after every track failed reloads and sounds once a track loads (#125)", async () => {
+  const { player, create } = fake()
+  player.broken = true
+  const { result } = renderHook(() => useMusic(TWO, create))
+  act(() => player.fail())
+  act(() => player.fail())
+
+  player.broken = false
+  act(() => result.current.toggle())
+  await settle()
+  expect(player.played).toEqual(["one.mp3", "two.mp3", "two.mp3"])
+  expect(result.current.playing).toBe(true)
 })
 
 function Harness({ create }: { create: () => Player }) {

@@ -65,6 +65,10 @@ export function useMusic(
   const wanted = useRef(true)
   // Tracks that failed to load in a row; the whole list failing stops rather than spins.
   const failures = useRef(0)
+  // Mirrors `playing`, so a press does what the button says.
+  const sounding = useRef(false)
+  // Plays again from the current track, reloading it when the list stopped on failures.
+  const resume = useRef<(() => void) | null>(null)
 
   useEffect(() => {
     const audio = createPlayer()
@@ -72,6 +76,9 @@ export function useMusic(
     audio.src = tracks[index].src
     player.current = audio
     failures.current = 0
+    // Set once every track failed in a row: the element holds an error, and play() on it
+    // rejects without loading, so the next press reloads the track.
+    let stalled = false
 
     // Set by cleanup: a discarded player (StrictMode mounts twice) never re-arms or plays.
     let disposed = false
@@ -108,19 +115,35 @@ export function useMusic(
       audio.src = tracks[index].src
       start()
     }
-    // A track that fails to load is skipped, as if it had ended.
+    const sound = (on: boolean) => {
+      sounding.current = on
+      setPlaying(on)
+    }
+    // A track that fails to load is skipped, as if it had ended. A load failure leaves
+    // the element unpaused and fires no pause, so this is where the silence is told.
     const onError = () => {
+      sound(false)
       failures.current += 1
       if (failures.current < tracks.length) next()
+      else stalled = true
     }
-    const onPlay = () => setPlaying(true)
-    // Sound actually started (play fires before a broken track's load fails).
-    const onPlaying = () => (failures.current = 0)
-    const onPause = () => setPlaying(false)
+    // Only playing means sound: play fires before a broken track's load fails.
+    const onPlaying = () => {
+      failures.current = 0
+      sound(true)
+    }
+    const onPause = () => sound(false)
+    resume.current = () => {
+      failures.current = 0
+      if (stalled) {
+        stalled = false
+        audio.src = tracks[index].src
+      }
+      start()
+    }
 
     audio.addEventListener("ended", next)
     audio.addEventListener("error", onError)
-    audio.addEventListener("play", onPlay)
     audio.addEventListener("playing", onPlaying)
     audio.addEventListener("pause", onPause)
     start()
@@ -130,27 +153,28 @@ export function useMusic(
       disarm()
       audio.removeEventListener("ended", next)
       audio.removeEventListener("error", onError)
-      audio.removeEventListener("play", onPlay)
       audio.removeEventListener("playing", onPlaying)
       audio.removeEventListener("pause", onPause)
       audio.pause()
       player.current = null
+      resume.current = null
+      sounding.current = false
     }
     // One player for the page's life; a new list or factory starts over.
   }, [tracks, createPlayer])
 
+  // Keyed on what the button shows, not on paused: a failed load leaves paused false.
   const toggle = useCallback(() => {
     const audio = player.current
     if (!audio) return
-    if (audio.paused) {
-      wanted.current = true
-      // A press tries the whole list again, even after every track failed.
-      failures.current = 0
-      // The click itself is the gesture, so this play is allowed.
-      void audio.play().catch(() => undefined)
-    } else {
+    if (sounding.current) {
       wanted.current = false
       audio.pause()
+    } else {
+      wanted.current = true
+      // A press tries the whole list again, even after every track failed; the click
+      // itself is the gesture, so this play is allowed.
+      resume.current?.()
     }
   }, [])
 

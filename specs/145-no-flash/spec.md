@@ -6,7 +6,7 @@ Before the loading card, the page flashed its plain-HTML description (the copy i
 
 ## Functional requirements
 
-1. An inline style in `index.html`'s head paints the page `broadcast-shadow` black and hides `#root > main`.
+1. An inline style in `index.html`'s head paints the page `broadcast-shadow` black and hides `#root > main[data-crawler-copy]`, the crawler copy only, never the `<main>` the app's stage renders in its place.
 2. The description stays in the HTML.
 
 ## Success criteria

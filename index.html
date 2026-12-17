@@ -85,7 +85,7 @@
       html {
         background: rgb(0% 0% 0%);
       }
-      #root > main {
+      #root > main[data-crawler-copy] {
         display: none;
       }
     </style>
@@ -94,7 +94,7 @@
     <!-- What a crawler, or a browser without JavaScript, reads; the app
          replaces it when it mounts (app/main.tsx). -->
     <div id="root">
-      <main>
+      <main data-crawler-copy>
         <h1>VaporWeather 9000</h1>
         <p>
           VaporWeather 9000 is a free browser weather app in the style of 1990s

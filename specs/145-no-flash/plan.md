@@ -2,7 +2,7 @@
 
 ## Design
 
-- `index.html`: a `<style>` at the head's end: `html` in `broadcast-shadow`'s value, `#root > main` hidden. The tokens load with the script, so the value is written out and the test holds it to the token.
+- `index.html`: a `<style>` at the head's end: `html` in `broadcast-shadow`'s value, `#root > main[data-crawler-copy]` hidden, so the `<main>` the stage renders in its place stays shown. The tokens load with the script, so the value is written out and the test holds it to the token.
 - `test-utils/seo.test.ts`: the style's color against `tokens.css`, the description hidden but present.
 
 ## Surfaces touched

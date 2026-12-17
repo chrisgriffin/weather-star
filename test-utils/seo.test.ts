@@ -118,7 +118,7 @@ test("the page starts in the tube's black, and the description is never shown, o
   expect(style).toContain(
     `html {\n        background: ${token("color-broadcast-shadow")};`,
   )
-  expect(style).toMatch(/#root > main \{\s*display: none;/)
+  expect(style).toMatch(/#root > main\[data-crawler-copy\] \{\s*display: none;/)
   expect(page.head.innerHTML).not.toContain("<noscript>")
   // Still in the HTML for a crawler.
   expect(page.querySelector("#root > main h1")?.textContent).toBe(NAME)

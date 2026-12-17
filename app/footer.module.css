@@ -1,5 +1,5 @@
 /* Outside the 4:3 screen, in the strip `stage.tsx` keeps under it
-   (`FOOTER_STRIP`, the height of `inset-xl`), centered in it on the same line
+   (`FOOTER_STRIP`, the height of `inset-2xl`), centered in it on the same line
    as the Settings corner opposite, and always there: never over the bar
    (#127). */
 .footer {
@@ -7,7 +7,7 @@
   inset: auto auto 0 var(--ws-inset-md);
   display: flex;
   align-items: center;
-  block-size: var(--ws-inset-xl);
+  block-size: var(--ws-inset-2xl);
   color: var(--ws-color-broadcast-text);
   font-family: var(--ws-font-family-body);
   font-size: var(--ws-font-size-xs);

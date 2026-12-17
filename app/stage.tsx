@@ -38,7 +38,7 @@ export function fitScreen(width: number, height: number) {
  * footer's credit sits, so it never covers the bar (#127). `footer.module.css`
  * fits the footer inside it; `stage.test.tsx` holds the two together.
  */
-export const FOOTER_STRIP = 32
+export const FOOTER_STRIP = 48
 
 /**
  * The window's height less the footer's strip: what the screen may fill. A

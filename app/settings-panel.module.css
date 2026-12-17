@@ -6,7 +6,7 @@
   align-items: center;
   gap: var(--ws-inline-sm);
   inset: auto var(--ws-inset-md) 0 auto;
-  block-size: var(--ws-inset-xl);
+  block-size: var(--ws-inset-2xl);
   color: var(--ws-color-broadcast-text);
   filter: drop-shadow(1px 1px 0 var(--ws-color-broadcast-shadow));
 }

@@ -40,9 +40,9 @@ test("the credit and the Settings corner sit on one line, centered in the strip 
   for (const rule of [footer, opener]) {
     expect(rule).toMatch(/position:\s*fixed/)
     expect(rule).toMatch(/align-items:\s*center/)
-    expect(rule).toMatch(/block-size:\s*var\(--ws-inset-xl\)/)
+    expect(rule).toMatch(/block-size:\s*var\(--ws-inset-2xl\)/)
   }
-  expect(token("ws-inset-xl")).toBe(FOOTER_STRIP)
+  expect(token("ws-inset-2xl")).toBe(FOOTER_STRIP)
   // On the window's foot, each the same distance in from its side.
   expect(footer).toMatch(/inset:\s*auto auto 0 var\(--ws-inset-md\)/)
   expect(opener).toMatch(/inset:\s*auto var\(--ws-inset-md\) 0 auto/)
@@ -65,4 +65,25 @@ test("the credit reads as one line, with the space before the name kept (#127)",
   const line = screen.getByRole("contentinfo").firstElementChild!
   expect(line.tagName).toBe("SPAN")
   expect(line).toHaveTextContent(/^Made by Chris Griffin$/)
+})
+
+test("a corner button's focus ring stays whole inside the strip, under the screen and over the window's foot (#127)", () => {
+  // The Settings gear and the Play/Pause are both the ghost Button around a
+  // 1.25em icon, centered in the strip: its height is the icon at the base
+  // size plus the ghost padding and the border on both sides.
+  const button = uncomment(
+    readFileSync("components/button/button.module.css", "utf8"),
+  )
+  const base = /\.button\s*\{([^}]*)/.exec(button)![1]!
+  const ghost = /\.ghost\s*\{([^}]*)/.exec(button)![1]!
+  const focus = /&:focus-visible\s*\{([^}]*)\}/.exec(button)![1]!
+  const tokenIn = (rule: string, property: string) =>
+    token(new RegExp(`${property}:\\s*var\\(--([\\w-]+)\\)`).exec(rule)![1]!)!
+  const height =
+    1.25 * tokenIn(base, "font-size") +
+    2 * tokenIn(ghost, "padding") +
+    2 * tokenIn(base, "border")
+  // The ring reaches past the button by its offset plus its width.
+  const ring = tokenIn(focus, "outline-offset") + tokenIn(focus, "outline")
+  expect((FOOTER_STRIP - height) / 2).toBeGreaterThanOrEqual(ring)
 })

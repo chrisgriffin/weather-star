@@ -16,6 +16,7 @@
   inset: auto var(--ws-inset-md) var(--ws-inset-md) auto;
   display: grid;
   gap: var(--ws-stack-sm);
+  box-sizing: border-box;
   width: min(320px, calc(100vw - 32px));
 
   /* However many choices it holds, its top stays in a short window: past
@@ -60,10 +61,12 @@
   accent-color: var(--ws-color-border-focus);
 }
 
-/* Use my location, the field, then Search, on one row. */
+/* Use my location, the field, then Search, on one row. The field's track
+   may shrink below the input's intrinsic width, so the row never outgrows
+   the panel (#149). */
 .search {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   gap: var(--ws-stack-xs) var(--ws-inline-sm);
   align-items: stretch;
 }
@@ -81,6 +84,7 @@
 }
 
 .input {
+  min-width: 0;
   padding: var(--ws-inset-xs) var(--ws-inset-sm);
   border: var(--ws-border-default) solid var(--ws-color-border-strong);
   border-radius: var(--ws-radius-sm);

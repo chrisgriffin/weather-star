@@ -54,6 +54,25 @@ test("the favicon is the logo's box in the logo's token colors, with VW drawn in
     token("color-broadcast-logo-top"),
     token("color-broadcast-logo-bottom"),
   ])
+  // V and W centered in the box, as much room on each side as above and below.
+  const box = svg.querySelector('rect[fill="url(#lit)"]')!
+  const center = (start: string, length: string) =>
+    Number(box.getAttribute(start)) + Number(box.getAttribute(length)) / 2
+  const points = [...svg.querySelectorAll("g > path")].flatMap(path =>
+    [...path.getAttribute("d")!.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(
+      ([, x, y]) => [Number(x), Number(y)] as const,
+    ),
+  )
+  const xs = points.map(([x]) => x)
+  const ys = points.map(([, y]) => y)
+  expect((Math.min(...xs) + Math.max(...xs)) / 2).toBeCloseTo(
+    center("x", "width"),
+    1,
+  )
+  expect((Math.min(...ys) + Math.max(...ys)) / 2).toBeCloseTo(
+    center("y", "height"),
+    1,
+  )
   // V and W as shapes, so no font has to load.
   expect(svg.querySelectorAll("g > path")).toHaveLength(2)
   expect(svg.querySelector("text")).toBeNull()

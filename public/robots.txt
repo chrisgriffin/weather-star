@@ -2,4 +2,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://vaporweather-9000.netlify.app/sitemap.xml
+Sitemap: https://vaporweather9000.chrisgriffin.io/sitemap.xml

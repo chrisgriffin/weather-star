@@ -49,7 +49,7 @@ through `release-pr.yml`. Merging it runs steps 4 and 5 above.
 ## What this repo ships
 
 - A tag and a GitHub Release, nothing more: `create-github-release.yml` passes no build command, no assets and no registry.
-- The app at [vaporweather-9000.netlify.app](https://vaporweather-9000.netlify.app/) and the Storybook under `storybook/` there, both rebuilt by Netlify (`netlify.toml`) from the same push to `main`.
+- The app at [vaporweather9000.chrisgriffin.io](https://vaporweather9000.chrisgriffin.io/) and the Storybook under `storybook/` there, both rebuilt by Netlify (`netlify.toml`) from the same push to `main`.
 
 ## Manual steps
 

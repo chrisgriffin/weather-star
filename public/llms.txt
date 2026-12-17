@@ -1,0 +1,19 @@
+# VaporWeather 9000
+
+> A free browser weather app in the style of 1990s cable TV local forecasts, with live National Weather Service data for any US city or ZIP.
+
+VaporWeather 9000 cycles five screens about every ten seconds, as cable local forecasts did: Current Conditions, Local Forecast, Extended Forecast, Local Radar and Travel Forecast. It covers the United States only, since its data comes from the National Weather Service. Settings choose the place (a city, a ZIP or the browser's position), imperial or metric units, and a 12- or 24-hour clock. Slow lo-fi music plays underneath, with a Play/Pause button beside Settings. It needs JavaScript, no account and no key.
+
+## App
+
+- [VaporWeather 9000](https://vaporweather9000.chrisgriffin.io/): the app itself; add `?lat=<latitude>&lon=<longitude>` to open it on a place.
+
+## Data sources
+
+- [National Weather Service API](https://www.weather.gov/documentation/services-web-api): observations, forecasts and active alerts.
+- [Iowa State University NEXRAD mosaic](https://mesonet.agron.iastate.edu/ogc/): the radar loop.
+- [Open-Meteo geocoding API](https://open-meteo.com/en/docs/geocoding-api): the city and ZIP search.
+
+## Source
+
+- [GitHub repository](https://github.com/chrisgriffin/weather-star): the code, its design system and how it works.

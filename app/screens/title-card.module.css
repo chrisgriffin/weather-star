@@ -1,0 +1,160 @@
+/* Drawn at the frame's size: 640 by 480, or the window's shape on the stage. */
+.card {
+  position: relative;
+  width: var(--screen-width, 640px);
+  height: var(--screen-height, 480px);
+  overflow: hidden;
+  background: var(--ws-color-broadcast-sky-top);
+  color: var(--ws-color-broadcast-text);
+}
+
+/* Real footage, filling the card behind the arcs, the logo and the title. */
+.footage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Each arc casts a soft shadow onto the footage, so it stands above it. */
+.warm,
+.cool {
+  filter: drop-shadow(0 0 12px var(--ws-color-broadcast-scene-arc-shadow));
+}
+
+.warmStop {
+  stop-color: var(--ws-color-broadcast-scene-arc-warm);
+}
+
+.warmEdgeStop {
+  stop-color: var(--ws-color-broadcast-scene-arc-warm-edge);
+}
+
+.coolTopStop {
+  stop-color: var(--ws-color-broadcast-scene-arc-cool-top);
+}
+
+.coolMidStop {
+  stop-color: var(--ws-color-broadcast-scene-arc-cool-mid);
+}
+
+.coolStop {
+  stop-color: var(--ws-color-broadcast-scene-arc-cool);
+}
+
+/*
+ * The broadcasts' sequence, timed from their footage: the cool arc is there
+ * from the cut; the warm arc sweeps up from the bottom-left corner at 0.9s;
+ * the title fades and grows into place from 1.6s, and the logo from 1.9s, so
+ * all of it is settled by 2.8s. `INTRO_MS` holds the card past that.
+ */
+.warm {
+  transform-box: fill-box;
+  transform-origin: 0 100%;
+  animation-name: sweep;
+  animation-duration: var(--ws-duration-sweep);
+  animation-timing-function: var(--ws-easing-enter);
+  animation-delay: var(--ws-delay-sweep);
+  animation-fill-mode: both;
+}
+
+@keyframes sweep {
+  from {
+    transform: translate(-100%, 60%);
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .warm,
+  .title,
+  .logo {
+    animation: none;
+  }
+}
+
+/* The logo, larger, in the cool arc's corner: the frame's slot at 3xl for
+   its xl, 5.2 by 4.1 em, so it draws the same logo. */
+.logo {
+  position: absolute;
+  inset: 48px 56px auto auto;
+  width: 156px;
+  height: 123px;
+  font-size: var(--ws-font-size-3xl);
+  animation-name: reveal;
+  animation-duration: var(--ws-duration-reveal);
+  animation-timing-function: var(--ws-easing-enter);
+  animation-delay: var(--ws-delay-logo);
+  animation-fill-mode: both;
+}
+
+.title {
+  position: absolute;
+  inset: 170px auto auto 84px;
+  display: grid;
+  margin: 0;
+  font-family: var(--ws-font-family-display);
+  font-size: var(--ws-font-size-7xl);
+  font-weight: var(--ws-font-weight-regular);
+  line-height: var(--ws-line-height-tight);
+
+  /* Raised lettering: three 1px steps of a gray edge, then a soft shadow
+     under the whole of it. Each drop shadow falls from the one before. */
+  filter: drop-shadow(1px 1px 0 var(--ws-color-broadcast-title-card-edge))
+    drop-shadow(1px 1px 0 var(--ws-color-broadcast-title-card-edge))
+    drop-shadow(1px 1px 0 var(--ws-color-broadcast-title-card-edge))
+    drop-shadow(3px 4px 3px var(--ws-color-broadcast-shadow));
+  transform-origin: 40% 50%;
+  animation-name: reveal;
+  animation-duration: var(--ws-duration-reveal);
+  animation-timing-function: var(--ws-easing-enter);
+  animation-delay: var(--ws-delay-title);
+  animation-fill-mode: both;
+}
+
+/* Silver: each line lit from the top, darker toward its foot. */
+.title > span {
+  background: linear-gradient(
+    to bottom,
+    var(--ws-color-broadcast-title-card-light) 30%,
+    var(--ws-color-broadcast-title-card-dark)
+  );
+  background-clip: text;
+  color: transparent;
+}
+
+/* Shown under the title when the card stands in for a failed screen. */
+.status {
+  position: absolute;
+  inset: auto auto 48px 84px;
+  margin: 0;
+  font-family: var(--ws-font-family-broadcast);
+  font-size: var(--ws-font-size-3xl);
+  line-height: var(--ws-line-height-tight);
+  text-shadow: 2px 2px 0 var(--ws-color-broadcast-shadow);
+  text-transform: uppercase;
+}
+
+/* Named for a screen reader, not shown. */
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

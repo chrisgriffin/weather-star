@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- The app's logo (app/logo.module.css) cut to "VW": a blue box lit from
+       below inside a white ring and a thin blue rim, the letters heavy
+       condensed white capitals drawn as shapes, so no font has to load. Colors
+       are the tokens' values: broadcast-logo, -logo-edge, -logo-top and
+       -logo-bottom. -->
+  <defs>
+    <linearGradient id="lit" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="rgb(11%, 13.7%, 47.1%)" />
+      <stop offset="1" stop-color="rgb(40%, 55%, 95%)" />
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="6" fill="rgb(16%, 33%, 78%)" />
+  <rect x="1.25" y="1.25" width="29.5" height="29.5" rx="5" fill="rgb(100%, 100%, 100%)" />
+  <rect x="3.25" y="3.25" width="25.5" height="25.5" rx="3.25" fill="url(#lit)" />
+  <g fill="rgb(100%, 100%, 100%)">
+    <path d="M4.94 9 L7.93 9 L9.61 17.87 L11.29 9 L14.27 9 L11.19 23 L8.02 23Z" />
+    <path d="M14.55 9 L17.26 9 L18.19 17.03 L19.5 9 L22.11 9 L23.42 17.03 L24.35 9 L27.06 9 L25.01 23 L22.21 23 L20.81 15.53 L19.41 23 L16.61 23Z" />
+  </g>
+</svg>

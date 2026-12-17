@@ -1,0 +1,54 @@
+{
+  "radius": {
+    "sm": {
+      "$type": "dimension",
+      "$value": "{radius.2}"
+    },
+    "md": {
+      "$type": "dimension",
+      "$value": "{radius.3}"
+    },
+    "lg": {
+      "$type": "dimension",
+      "$value": "{radius.4}"
+    },
+    "pill": {
+      "$type": "dimension",
+      "$value": "{radius.full}"
+    },
+    "logo": {
+      "$type": "dimension",
+      "$value": "{radius.em-55}",
+      "$description": "The logo's corner, in em so it scales with the slot's font size."
+    },
+    "tube": {
+      "$type": "dimension",
+      "$value": "{radius.5}",
+      "$description": "The rounded corner of the CRT's face, in the screen's own pixels."
+    }
+  },
+  "border": {
+    "default": {
+      "$type": "dimension",
+      "$value": "{border-width.1}"
+    },
+    "strong": {
+      "$type": "dimension",
+      "$value": "{border-width.2}"
+    },
+    "heavy": {
+      "$type": "dimension",
+      "$value": "{border-width.3}"
+    },
+    "logo-ring": {
+      "$type": "dimension",
+      "$value": "{border-width.em-15}",
+      "$description": "The logo's white ring, in em so it scales with the slot's font size."
+    },
+    "logo-rim": {
+      "$type": "dimension",
+      "$value": "{border-width.em-8}",
+      "$description": "The logo's blue rim outside its ring, in em so it scales with the slot's font size."
+    }
+  }
+}

@@ -1,0 +1,1580 @@
+[
+  {
+    "name": "Birmingham",
+    "latitude": 33.5207,
+    "longitude": -86.8025,
+    "population": 196357
+  },
+  {
+    "name": "Montgomery",
+    "latitude": 32.3668,
+    "longitude": -86.3,
+    "population": 195287
+  },
+  {
+    "name": "Mobile",
+    "latitude": 30.6944,
+    "longitude": -88.043,
+    "population": 183289
+  },
+  {
+    "name": "Huntsville",
+    "latitude": 34.7304,
+    "longitude": -86.5859,
+    "population": 215006
+  },
+  {
+    "name": "Dothan",
+    "latitude": 31.2232,
+    "longitude": -85.3905,
+    "population": 68567
+  },
+  {
+    "name": "Tuscaloosa",
+    "latitude": 33.2098,
+    "longitude": -87.5692,
+    "population": 111338
+  },
+  {
+    "name": "Anchorage",
+    "latitude": 61.2181,
+    "longitude": -149.9003,
+    "population": 289600
+  },
+  {
+    "name": "Fairbanks",
+    "latitude": 64.8378,
+    "longitude": -147.7164,
+    "population": 32325
+  },
+  {
+    "name": "Juneau",
+    "latitude": 58.3019,
+    "longitude": -134.4197,
+    "population": 31555
+  },
+  {
+    "name": "Phoenix",
+    "latitude": 33.4484,
+    "longitude": -112.074,
+    "population": 1650070
+  },
+  {
+    "name": "Tucson",
+    "latitude": 32.2217,
+    "longitude": -110.9265,
+    "population": 542629
+  },
+  {
+    "name": "Flagstaff",
+    "latitude": 35.1981,
+    "longitude": -111.6513,
+    "population": 70320
+  },
+  {
+    "name": "Yuma",
+    "latitude": 32.7253,
+    "longitude": -114.6244,
+    "population": 95548
+  },
+  {
+    "name": "Kingman",
+    "latitude": 35.1894,
+    "longitude": -114.053,
+    "population": 28912
+  },
+  {
+    "name": "Little Rock",
+    "latitude": 34.7465,
+    "longitude": -92.2896,
+    "population": 202591
+  },
+  {
+    "name": "Fort Smith",
+    "latitude": 35.3859,
+    "longitude": -94.3985,
+    "population": 88194
+  },
+  {
+    "name": "Fayetteville",
+    "latitude": 36.0626,
+    "longitude": -94.1574,
+    "population": 82830
+  },
+  {
+    "name": "Jonesboro",
+    "latitude": 35.8423,
+    "longitude": -90.7043,
+    "population": 73907
+  },
+  {
+    "name": "Texarkana",
+    "latitude": 33.4418,
+    "longitude": -94.0377,
+    "population": 30353
+  },
+  {
+    "name": "Los Angeles",
+    "latitude": 34.0522,
+    "longitude": -118.2437,
+    "population": 3820914
+  },
+  {
+    "name": "San Diego",
+    "latitude": 32.7157,
+    "longitude": -117.1647,
+    "population": 1404452
+  },
+  {
+    "name": "San Francisco",
+    "latitude": 37.7749,
+    "longitude": -122.4194,
+    "population": 827526
+  },
+  {
+    "name": "Sacramento",
+    "latitude": 38.5816,
+    "longitude": -121.4944,
+    "population": 524943
+  },
+  {
+    "name": "Fresno",
+    "latitude": 36.7477,
+    "longitude": -119.7724,
+    "population": 542107
+  },
+  {
+    "name": "Bakersfield",
+    "latitude": 35.3733,
+    "longitude": -119.0187,
+    "population": 373640
+  },
+  {
+    "name": "Redding",
+    "latitude": 40.5865,
+    "longitude": -122.3917,
+    "population": 91582
+  },
+  {
+    "name": "Eureka",
+    "latitude": 40.8021,
+    "longitude": -124.1637,
+    "population": 27017
+  },
+  {
+    "name": "Barstow",
+    "latitude": 34.8697,
+    "longitude": -117.0561,
+    "population": 24202
+  },
+  {
+    "name": "Palm Springs",
+    "latitude": 33.8303,
+    "longitude": -116.5453,
+    "population": 47371
+  },
+  {
+    "name": "Denver",
+    "latitude": 39.7392,
+    "longitude": -104.9847,
+    "population": 729019
+  },
+  {
+    "name": "Colorado Springs",
+    "latitude": 38.8339,
+    "longitude": -104.8214,
+    "population": 456568
+  },
+  {
+    "name": "Grand Junction",
+    "latitude": 39.0639,
+    "longitude": -108.5506,
+    "population": 60358
+  },
+  {
+    "name": "Pueblo",
+    "latitude": 38.2545,
+    "longitude": -104.6091,
+    "population": 109412
+  },
+  {
+    "name": "Durango",
+    "latitude": 37.2753,
+    "longitude": -107.8801,
+    "population": 18006
+  },
+  {
+    "name": "Fort Collins",
+    "latitude": 40.5853,
+    "longitude": -105.0844,
+    "population": 170924
+  },
+  {
+    "name": "Sterling",
+    "latitude": 40.6255,
+    "longitude": -103.2077,
+    "population": 14104
+  },
+  {
+    "name": "Limon",
+    "latitude": 39.2639,
+    "longitude": -103.6922,
+    "population": 1911
+  },
+  {
+    "name": "Glenwood Springs",
+    "latitude": 39.5505,
+    "longitude": -107.3248,
+    "population": 9906
+  },
+  {
+    "name": "Alamosa",
+    "latitude": 37.4695,
+    "longitude": -105.87,
+    "population": 9819
+  },
+  {
+    "name": "Lamar",
+    "latitude": 38.0872,
+    "longitude": -102.6207,
+    "population": 7555
+  },
+  {
+    "name": "Hartford",
+    "latitude": 41.7637,
+    "longitude": -72.6851,
+    "population": 121054
+  },
+  {
+    "name": "New Haven",
+    "latitude": 41.3082,
+    "longitude": -72.9282,
+    "population": 130322
+  },
+  {
+    "name": "Wilmington",
+    "latitude": 39.746,
+    "longitude": -75.5466,
+    "population": 70898
+  },
+  {
+    "name": "Dover",
+    "latitude": 39.1582,
+    "longitude": -75.5244,
+    "population": 39403
+  },
+  {
+    "name": "Washington",
+    "latitude": 38.8951,
+    "longitude": -77.0364,
+    "population": 689545
+  },
+  {
+    "name": "Miami",
+    "latitude": 25.7743,
+    "longitude": -80.1937,
+    "population": 487014
+  },
+  {
+    "name": "Tampa",
+    "latitude": 27.9475,
+    "longitude": -82.4584,
+    "population": 414547
+  },
+  {
+    "name": "Orlando",
+    "latitude": 28.5383,
+    "longitude": -81.3792,
+    "population": 334854
+  },
+  {
+    "name": "Jacksonville",
+    "latitude": 30.3322,
+    "longitude": -81.6556,
+    "population": 1009833
+  },
+  {
+    "name": "Tallahassee",
+    "latitude": 30.4383,
+    "longitude": -84.2807,
+    "population": 201731
+  },
+  {
+    "name": "Pensacola",
+    "latitude": 30.4213,
+    "longitude": -87.2169,
+    "population": 53724
+  },
+  {
+    "name": "Fort Myers",
+    "latitude": 26.6217,
+    "longitude": -81.8406,
+    "population": 74013
+  },
+  {
+    "name": "Gainesville",
+    "latitude": 29.6516,
+    "longitude": -82.3248,
+    "population": 145214
+  },
+  {
+    "name": "Key West",
+    "latitude": 24.5552,
+    "longitude": -81.7816,
+    "population": 25755
+  },
+  {
+    "name": "Atlanta",
+    "latitude": 33.749,
+    "longitude": -84.388,
+    "population": 510823
+  },
+  {
+    "name": "Macon",
+    "latitude": 32.8407,
+    "longitude": -83.6324,
+    "population": 91351
+  },
+  {
+    "name": "Savannah",
+    "latitude": 32.0835,
+    "longitude": -81.0998,
+    "population": 147780
+  },
+  {
+    "name": "Augusta",
+    "latitude": 33.471,
+    "longitude": -81.9748,
+    "population": 43459
+  },
+  {
+    "name": "Columbus",
+    "latitude": 32.461,
+    "longitude": -84.9877,
+    "population": 206922
+  },
+  {
+    "name": "Albany",
+    "latitude": 31.5785,
+    "longitude": -84.1557,
+    "population": 74843
+  },
+  {
+    "name": "Athens",
+    "latitude": 33.9609,
+    "longitude": -83.3779,
+    "population": 127315
+  },
+  {
+    "name": "Honolulu",
+    "latitude": 21.3069,
+    "longitude": -157.8583,
+    "population": 350964
+  },
+  {
+    "name": "Hilo",
+    "latitude": 19.7299,
+    "longitude": -155.0907,
+    "population": 43263
+  },
+  {
+    "name": "Boise",
+    "latitude": 43.6135,
+    "longitude": -116.2034,
+    "population": 235684
+  },
+  {
+    "name": "Pocatello",
+    "latitude": 42.8713,
+    "longitude": -112.4455,
+    "population": 54441
+  },
+  {
+    "name": "Idaho Falls",
+    "latitude": 43.4666,
+    "longitude": -112.0341,
+    "population": 59184
+  },
+  {
+    "name": "Lewiston",
+    "latitude": 46.4166,
+    "longitude": -117.0177,
+    "population": 32544
+  },
+  {
+    "name": "Chicago",
+    "latitude": 41.85,
+    "longitude": -87.65,
+    "population": 2664452
+  },
+  {
+    "name": "Springfield",
+    "latitude": 39.8017,
+    "longitude": -89.6437,
+    "population": 114394
+  },
+  {
+    "name": "Peoria",
+    "latitude": 40.6937,
+    "longitude": -89.589,
+    "population": 115070
+  },
+  {
+    "name": "Rockford",
+    "latitude": 42.2711,
+    "longitude": -89.094,
+    "population": 148278
+  },
+  {
+    "name": "Champaign",
+    "latitude": 40.1164,
+    "longitude": -88.2434,
+    "population": 86096
+  },
+  {
+    "name": "Indianapolis",
+    "latitude": 39.7684,
+    "longitude": -86.158,
+    "population": 887642
+  },
+  {
+    "name": "Fort Wayne",
+    "latitude": 41.1306,
+    "longitude": -85.1289,
+    "population": 260326
+  },
+  {
+    "name": "Evansville",
+    "latitude": 37.9748,
+    "longitude": -87.5559,
+    "population": 119943
+  },
+  {
+    "name": "South Bend",
+    "latitude": 41.6834,
+    "longitude": -86.25,
+    "population": 101516
+  },
+  {
+    "name": "Des Moines",
+    "latitude": 41.6005,
+    "longitude": -93.6091,
+    "population": 214133
+  },
+  {
+    "name": "Cedar Rapids",
+    "latitude": 42.0083,
+    "longitude": -91.6441,
+    "population": 130405
+  },
+  {
+    "name": "Davenport",
+    "latitude": 41.5236,
+    "longitude": -90.5776,
+    "population": 102582
+  },
+  {
+    "name": "Sioux City",
+    "latitude": 42.5,
+    "longitude": -96.4003,
+    "population": 82821
+  },
+  {
+    "name": "Dubuque",
+    "latitude": 42.5006,
+    "longitude": -90.6646,
+    "population": 58799
+  },
+  {
+    "name": "Wichita",
+    "latitude": 37.6922,
+    "longitude": -97.3375,
+    "population": 396119
+  },
+  {
+    "name": "Topeka",
+    "latitude": 39.0483,
+    "longitude": -95.678,
+    "population": 125963
+  },
+  {
+    "name": "Dodge City",
+    "latitude": 37.7528,
+    "longitude": -100.0171,
+    "population": 27912
+  },
+  {
+    "name": "Salina",
+    "latitude": 38.8403,
+    "longitude": -97.6114,
+    "population": 47813
+  },
+  {
+    "name": "Goodland",
+    "latitude": 39.3508,
+    "longitude": -101.7102,
+    "population": 4457
+  },
+  {
+    "name": "Louisville",
+    "latitude": 38.2542,
+    "longitude": -85.7594,
+    "population": 624444
+  },
+  {
+    "name": "Lexington",
+    "latitude": 37.9887,
+    "longitude": -84.4777,
+    "population": 320347
+  },
+  {
+    "name": "Bowling Green",
+    "latitude": 36.9903,
+    "longitude": -86.4436,
+    "population": 63616
+  },
+  {
+    "name": "Paducah",
+    "latitude": 37.0834,
+    "longitude": -88.6,
+    "population": 24864
+  },
+  {
+    "name": "New Orleans",
+    "latitude": 29.9547,
+    "longitude": -90.0751,
+    "population": 362701
+  },
+  {
+    "name": "Baton Rouge",
+    "latitude": 30.4433,
+    "longitude": -91.1875,
+    "population": 227470
+  },
+  {
+    "name": "Shreveport",
+    "latitude": 32.5251,
+    "longitude": -93.7502,
+    "population": 187593
+  },
+  {
+    "name": "Lafayette",
+    "latitude": 30.2241,
+    "longitude": -92.0198,
+    "population": 121374
+  },
+  {
+    "name": "Lake Charles",
+    "latitude": 30.2131,
+    "longitude": -93.2044,
+    "population": 76070
+  },
+  {
+    "name": "Monroe",
+    "latitude": 32.5093,
+    "longitude": -92.1193,
+    "population": 49598
+  },
+  {
+    "name": "Portland",
+    "latitude": 43.6574,
+    "longitude": -70.2589,
+    "population": 66881
+  },
+  {
+    "name": "Bangor",
+    "latitude": 44.7988,
+    "longitude": -68.7726,
+    "population": 32391
+  },
+  {
+    "name": "Presque Isle",
+    "latitude": 46.6812,
+    "longitude": -68.0159,
+    "population": 9171
+  },
+  {
+    "name": "Baltimore",
+    "latitude": 39.2904,
+    "longitude": -76.6122,
+    "population": 585708
+  },
+  {
+    "name": "Annapolis",
+    "latitude": 38.9786,
+    "longitude": -76.4918,
+    "population": 40812
+  },
+  {
+    "name": "Salisbury",
+    "latitude": 38.3607,
+    "longitude": -75.5994,
+    "population": 32899
+  },
+  {
+    "name": "Hagerstown",
+    "latitude": 39.6418,
+    "longitude": -77.72,
+    "population": 40432
+  },
+  {
+    "name": "Boston",
+    "latitude": 42.3584,
+    "longitude": -71.0598,
+    "population": 653833
+  },
+  {
+    "name": "Worcester",
+    "latitude": 42.2626,
+    "longitude": -71.8023,
+    "population": 206518
+  },
+  {
+    "name": "Springfield",
+    "latitude": 42.1015,
+    "longitude": -72.5898,
+    "population": 154341
+  },
+  {
+    "name": "Detroit",
+    "latitude": 42.3314,
+    "longitude": -83.0457,
+    "population": 645705
+  },
+  {
+    "name": "Grand Rapids",
+    "latitude": 42.9634,
+    "longitude": -85.6681,
+    "population": 195097
+  },
+  {
+    "name": "Lansing",
+    "latitude": 42.7325,
+    "longitude": -84.5555,
+    "population": 112644
+  },
+  {
+    "name": "Traverse City",
+    "latitude": 44.7631,
+    "longitude": -85.6206,
+    "population": 15218
+  },
+  {
+    "name": "Marquette",
+    "latitude": 46.5435,
+    "longitude": -87.3954,
+    "population": 21297
+  },
+  {
+    "name": "Alpena",
+    "latitude": 45.0617,
+    "longitude": -83.4327,
+    "population": 10175
+  },
+  {
+    "name": "Minneapolis",
+    "latitude": 44.98,
+    "longitude": -93.2638,
+    "population": 410939
+  },
+  {
+    "name": "Duluth",
+    "latitude": 46.7833,
+    "longitude": -92.1066,
+    "population": 86110
+  },
+  {
+    "name": "Rochester",
+    "latitude": 44.0216,
+    "longitude": -92.4699,
+    "population": 112225
+  },
+  {
+    "name": "St. Cloud",
+    "latitude": 45.5464,
+    "longitude": -94.0597,
+    "population": 0
+  },
+  {
+    "name": "Bemidji",
+    "latitude": 47.4736,
+    "longitude": -94.8803,
+    "population": 14594
+  },
+  {
+    "name": "Jackson",
+    "latitude": 32.2988,
+    "longitude": -90.1848,
+    "population": 153701
+  },
+  {
+    "name": "Gulfport",
+    "latitude": 30.3674,
+    "longitude": -89.0928,
+    "population": 71856
+  },
+  {
+    "name": "Tupelo",
+    "latitude": 34.2581,
+    "longitude": -88.7046,
+    "population": 35680
+  },
+  {
+    "name": "Hattiesburg",
+    "latitude": 31.3271,
+    "longitude": -89.2903,
+    "population": 46805
+  },
+  {
+    "name": "Greenville",
+    "latitude": 33.409,
+    "longitude": -91.0598,
+    "population": 32156
+  },
+  {
+    "name": "Kansas City",
+    "latitude": 39.0997,
+    "longitude": -94.5786,
+    "population": 475378
+  },
+  {
+    "name": "St. Louis",
+    "latitude": 38.6273,
+    "longitude": -90.1979,
+    "population": 279695
+  },
+  {
+    "name": "Springfield",
+    "latitude": 37.2153,
+    "longitude": -93.2982,
+    "population": 170188
+  },
+  {
+    "name": "Columbia",
+    "latitude": 38.9517,
+    "longitude": -92.3341,
+    "population": 129330
+  },
+  {
+    "name": "Joplin",
+    "latitude": 37.0842,
+    "longitude": -94.5133,
+    "population": 51818
+  },
+  {
+    "name": "Billings",
+    "latitude": 45.7833,
+    "longitude": -108.5007,
+    "population": 117116
+  },
+  {
+    "name": "Missoula",
+    "latitude": 46.8722,
+    "longitude": -113.994,
+    "population": 71022
+  },
+  {
+    "name": "Great Falls",
+    "latitude": 47.5002,
+    "longitude": -111.3008,
+    "population": 59638
+  },
+  {
+    "name": "Helena",
+    "latitude": 46.5927,
+    "longitude": -112.0361,
+    "population": 32091
+  },
+  {
+    "name": "Bozeman",
+    "latitude": 45.6797,
+    "longitude": -111.0386,
+    "population": 43405
+  },
+  {
+    "name": "Glasgow",
+    "latitude": 48.197,
+    "longitude": -106.6367,
+    "population": 3414
+  },
+  {
+    "name": "Miles City",
+    "latitude": 46.4083,
+    "longitude": -105.8406,
+    "population": 8796
+  },
+  {
+    "name": "Omaha",
+    "latitude": 41.2563,
+    "longitude": -95.9404,
+    "population": 486051
+  },
+  {
+    "name": "Lincoln",
+    "latitude": 40.8,
+    "longitude": -96.667,
+    "population": 294757
+  },
+  {
+    "name": "North Platte",
+    "latitude": 41.1239,
+    "longitude": -100.7654,
+    "population": 24194
+  },
+  {
+    "name": "Scottsbluff",
+    "latitude": 41.8666,
+    "longitude": -103.6672,
+    "population": 14802
+  },
+  {
+    "name": "Grand Island",
+    "latitude": 40.925,
+    "longitude": -98.342,
+    "population": 51440
+  },
+  {
+    "name": "Las Vegas",
+    "latitude": 36.175,
+    "longitude": -115.1372,
+    "population": 641903
+  },
+  {
+    "name": "Reno",
+    "latitude": 39.5296,
+    "longitude": -119.8138,
+    "population": 264165
+  },
+  {
+    "name": "Elko",
+    "latitude": 40.8324,
+    "longitude": -115.7631,
+    "population": 20279
+  },
+  {
+    "name": "Ely",
+    "latitude": 39.2474,
+    "longitude": -114.8886,
+    "population": 4134
+  },
+  {
+    "name": "Winnemucca",
+    "latitude": 40.973,
+    "longitude": -117.7357,
+    "population": 7887
+  },
+  {
+    "name": "Tonopah",
+    "latitude": 38.0672,
+    "longitude": -117.2301,
+    "population": 2478
+  },
+  {
+    "name": "Manchester",
+    "latitude": 42.9956,
+    "longitude": -71.4548,
+    "population": 110229
+  },
+  {
+    "name": "Concord",
+    "latitude": 43.2081,
+    "longitude": -71.5376,
+    "population": 43976
+  },
+  {
+    "name": "Newark",
+    "latitude": 40.7357,
+    "longitude": -74.1724,
+    "population": 281944
+  },
+  {
+    "name": "Trenton",
+    "latitude": 40.2171,
+    "longitude": -74.7429,
+    "population": 89620
+  },
+  {
+    "name": "Atlantic City",
+    "latitude": 39.3642,
+    "longitude": -74.4231,
+    "population": 39260
+  },
+  {
+    "name": "Albuquerque",
+    "latitude": 35.0845,
+    "longitude": -106.6511,
+    "population": 564559
+  },
+  {
+    "name": "Santa Fe",
+    "latitude": 35.687,
+    "longitude": -105.9378,
+    "population": 87505
+  },
+  {
+    "name": "Las Cruces",
+    "latitude": 32.3123,
+    "longitude": -106.7783,
+    "population": 101643
+  },
+  {
+    "name": "Roswell",
+    "latitude": 33.3944,
+    "longitude": -104.5249,
+    "population": 48544
+  },
+  {
+    "name": "Farmington",
+    "latitude": 36.7281,
+    "longitude": -108.2187,
+    "population": 42871
+  },
+  {
+    "name": "Gallup",
+    "latitude": 35.5281,
+    "longitude": -108.7426,
+    "population": 23240
+  },
+  {
+    "name": "New York",
+    "latitude": 40.7143,
+    "longitude": -74.006,
+    "population": 8804190
+  },
+  {
+    "name": "Buffalo",
+    "latitude": 42.8865,
+    "longitude": -78.8784,
+    "population": 258071
+  },
+  {
+    "name": "Albany",
+    "latitude": 42.6526,
+    "longitude": -73.7562,
+    "population": 101228
+  },
+  {
+    "name": "Syracuse",
+    "latitude": 43.0481,
+    "longitude": -76.1474,
+    "population": 144142
+  },
+  {
+    "name": "Rochester",
+    "latitude": 43.1548,
+    "longitude": -77.6156,
+    "population": 209802
+  },
+  {
+    "name": "Binghamton",
+    "latitude": 42.0987,
+    "longitude": -75.918,
+    "population": 46032
+  },
+  {
+    "name": "Watertown",
+    "latitude": 43.9748,
+    "longitude": -75.9108,
+    "population": 26780
+  },
+  {
+    "name": "Charlotte",
+    "latitude": 35.2271,
+    "longitude": -80.8431,
+    "population": 911311
+  },
+  {
+    "name": "Raleigh",
+    "latitude": 35.7721,
+    "longitude": -78.6386,
+    "population": 482295
+  },
+  {
+    "name": "Greensboro",
+    "latitude": 36.0726,
+    "longitude": -79.792,
+    "population": 285342
+  },
+  {
+    "name": "Asheville",
+    "latitude": 35.601,
+    "longitude": -82.554,
+    "population": 95056
+  },
+  {
+    "name": "Wilmington",
+    "latitude": 34.2356,
+    "longitude": -77.946,
+    "population": 115933
+  },
+  {
+    "name": "Greenville",
+    "latitude": 35.6127,
+    "longitude": -77.3663,
+    "population": 90597
+  },
+  {
+    "name": "Fargo",
+    "latitude": 46.8772,
+    "longitude": -96.7898,
+    "population": 118523
+  },
+  {
+    "name": "Bismarck",
+    "latitude": 46.8083,
+    "longitude": -100.7837,
+    "population": 75092
+  },
+  {
+    "name": "Minot",
+    "latitude": 48.2325,
+    "longitude": -101.2963,
+    "population": 49450
+  },
+  {
+    "name": "Grand Forks",
+    "latitude": 47.9253,
+    "longitude": -97.0328,
+    "population": 57011
+  },
+  {
+    "name": "Williston",
+    "latitude": 48.147,
+    "longitude": -103.618,
+    "population": 26977
+  },
+  {
+    "name": "Columbus",
+    "latitude": 39.9612,
+    "longitude": -82.9988,
+    "population": 913175
+  },
+  {
+    "name": "Cleveland",
+    "latitude": 41.4995,
+    "longitude": -81.6954,
+    "population": 365379
+  },
+  {
+    "name": "Cincinnati",
+    "latitude": 39.1271,
+    "longitude": -84.5144,
+    "population": 311097
+  },
+  {
+    "name": "Toledo",
+    "latitude": 41.6639,
+    "longitude": -83.5552,
+    "population": 265638
+  },
+  {
+    "name": "Dayton",
+    "latitude": 39.759,
+    "longitude": -84.1916,
+    "population": 135512
+  },
+  {
+    "name": "Oklahoma City",
+    "latitude": 35.4676,
+    "longitude": -97.5164,
+    "population": 681054
+  },
+  {
+    "name": "Tulsa",
+    "latitude": 36.154,
+    "longitude": -95.9928,
+    "population": 413066
+  },
+  {
+    "name": "Lawton",
+    "latitude": 34.6087,
+    "longitude": -98.3903,
+    "population": 96655
+  },
+  {
+    "name": "Enid",
+    "latitude": 36.3956,
+    "longitude": -97.8784,
+    "population": 51776
+  },
+  {
+    "name": "Woodward",
+    "latitude": 36.4337,
+    "longitude": -99.3904,
+    "population": 12993
+  },
+  {
+    "name": "Portland",
+    "latitude": 45.5234,
+    "longitude": -122.6762,
+    "population": 652503
+  },
+  {
+    "name": "Eugene",
+    "latitude": 44.0521,
+    "longitude": -123.0867,
+    "population": 176654
+  },
+  {
+    "name": "Medford",
+    "latitude": 42.3265,
+    "longitude": -122.8756,
+    "population": 79805
+  },
+  {
+    "name": "Bend",
+    "latitude": 44.0582,
+    "longitude": -121.3153,
+    "population": 87014
+  },
+  {
+    "name": "Pendleton",
+    "latitude": 45.6721,
+    "longitude": -118.7886,
+    "population": 16881
+  },
+  {
+    "name": "Burns",
+    "latitude": 43.5863,
+    "longitude": -119.0541,
+    "population": 2757
+  },
+  {
+    "name": "Philadelphia",
+    "latitude": 39.9524,
+    "longitude": -75.1636,
+    "population": 1573916
+  },
+  {
+    "name": "Pittsburgh",
+    "latitude": 40.4406,
+    "longitude": -79.9959,
+    "population": 304391
+  },
+  {
+    "name": "Harrisburg",
+    "latitude": 40.2737,
+    "longitude": -76.8844,
+    "population": 50183
+  },
+  {
+    "name": "Erie",
+    "latitude": 42.1292,
+    "longitude": -80.0851,
+    "population": 99475
+  },
+  {
+    "name": "Scranton",
+    "latitude": 41.4092,
+    "longitude": -75.6649,
+    "population": 77118
+  },
+  {
+    "name": "Williamsport",
+    "latitude": 41.2412,
+    "longitude": -77.0011,
+    "population": 29201
+  },
+  {
+    "name": "Providence",
+    "latitude": 41.824,
+    "longitude": -71.4128,
+    "population": 190934
+  },
+  {
+    "name": "Columbia",
+    "latitude": 34.0007,
+    "longitude": -81.0348,
+    "population": 142416
+  },
+  {
+    "name": "Charleston",
+    "latitude": 32.7763,
+    "longitude": -79.9327,
+    "population": 132609
+  },
+  {
+    "name": "Greenville",
+    "latitude": 34.8526,
+    "longitude": -82.394,
+    "population": 64579
+  },
+  {
+    "name": "Myrtle Beach",
+    "latitude": 33.6891,
+    "longitude": -78.8867,
+    "population": 31035
+  },
+  {
+    "name": "Sioux Falls",
+    "latitude": 43.5437,
+    "longitude": -96.728,
+    "population": 171544
+  },
+  {
+    "name": "Rapid City",
+    "latitude": 44.0805,
+    "longitude": -103.231,
+    "population": 73569
+  },
+  {
+    "name": "Pierre",
+    "latitude": 44.3683,
+    "longitude": -100.351,
+    "population": 14091
+  },
+  {
+    "name": "Aberdeen",
+    "latitude": 45.4647,
+    "longitude": -98.4865,
+    "population": 28102
+  },
+  {
+    "name": "Nashville",
+    "latitude": 36.1659,
+    "longitude": -86.7844,
+    "population": 689447
+  },
+  {
+    "name": "Memphis",
+    "latitude": 35.1495,
+    "longitude": -90.049,
+    "population": 633104
+  },
+  {
+    "name": "Knoxville",
+    "latitude": 35.9606,
+    "longitude": -83.9207,
+    "population": 190740
+  },
+  {
+    "name": "Chattanooga",
+    "latitude": 35.0456,
+    "longitude": -85.3097,
+    "population": 181099
+  },
+  {
+    "name": "Jackson",
+    "latitude": 35.6145,
+    "longitude": -88.8139,
+    "population": 66975
+  },
+  {
+    "name": "Houston",
+    "latitude": 29.7633,
+    "longitude": -95.3633,
+    "population": 2314157
+  },
+  {
+    "name": "Dallas",
+    "latitude": 32.7831,
+    "longitude": -96.8067,
+    "population": 1326087
+  },
+  {
+    "name": "San Antonio",
+    "latitude": 29.4241,
+    "longitude": -98.4936,
+    "population": 1526656
+  },
+  {
+    "name": "Austin",
+    "latitude": 30.2672,
+    "longitude": -97.7431,
+    "population": 974447
+  },
+  {
+    "name": "El Paso",
+    "latitude": 31.7587,
+    "longitude": -106.4869,
+    "population": 678815
+  },
+  {
+    "name": "Amarillo",
+    "latitude": 35.222,
+    "longitude": -101.8313,
+    "population": 198645
+  },
+  {
+    "name": "Lubbock",
+    "latitude": 33.5779,
+    "longitude": -101.8552,
+    "population": 249042
+  },
+  {
+    "name": "Midland",
+    "latitude": 31.9974,
+    "longitude": -102.0779,
+    "population": 132524
+  },
+  {
+    "name": "Abilene",
+    "latitude": 32.4487,
+    "longitude": -99.7331,
+    "population": 125182
+  },
+  {
+    "name": "Corpus Christi",
+    "latitude": 27.8006,
+    "longitude": -97.3964,
+    "population": 316239
+  },
+  {
+    "name": "Brownsville",
+    "latitude": 25.9018,
+    "longitude": -97.4975,
+    "population": 186738
+  },
+  {
+    "name": "Waco",
+    "latitude": 31.5493,
+    "longitude": -97.1467,
+    "population": 132356
+  },
+  {
+    "name": "Tyler",
+    "latitude": 32.3513,
+    "longitude": -95.3011,
+    "population": 103700
+  },
+  {
+    "name": "San Angelo",
+    "latitude": 31.4638,
+    "longitude": -100.437,
+    "population": 99893
+  },
+  {
+    "name": "Laredo",
+    "latitude": 27.5064,
+    "longitude": -99.5075,
+    "population": 256153
+  },
+  {
+    "name": "Wichita Falls",
+    "latitude": 33.9137,
+    "longitude": -98.4934,
+    "population": 104710
+  },
+  {
+    "name": "Beaumont",
+    "latitude": 30.0861,
+    "longitude": -94.1018,
+    "population": 115282
+  },
+  {
+    "name": "Del Rio",
+    "latitude": 29.3627,
+    "longitude": -100.8968,
+    "population": 36153
+  },
+  {
+    "name": "Salt Lake City",
+    "latitude": 40.7608,
+    "longitude": -111.891,
+    "population": 215548
+  },
+  {
+    "name": "St. George",
+    "latitude": 37.1041,
+    "longitude": -113.5841,
+    "population": 72897
+  },
+  {
+    "name": "Provo",
+    "latitude": 40.2338,
+    "longitude": -111.6585,
+    "population": 115162
+  },
+  {
+    "name": "Moab",
+    "latitude": 38.5733,
+    "longitude": -109.5498,
+    "population": 5235
+  },
+  {
+    "name": "Cedar City",
+    "latitude": 37.6775,
+    "longitude": -113.0619,
+    "population": 30184
+  },
+  {
+    "name": "Vernal",
+    "latitude": 40.4555,
+    "longitude": -109.5287,
+    "population": 11200
+  },
+  {
+    "name": "Burlington",
+    "latitude": 44.4759,
+    "longitude": -73.2121,
+    "population": 42452
+  },
+  {
+    "name": "Montpelier",
+    "latitude": 44.2601,
+    "longitude": -72.5754,
+    "population": 8074
+  },
+  {
+    "name": "Richmond",
+    "latitude": 37.5538,
+    "longitude": -77.4603,
+    "population": 226610
+  },
+  {
+    "name": "Norfolk",
+    "latitude": 36.8468,
+    "longitude": -76.2852,
+    "population": 238005
+  },
+  {
+    "name": "Roanoke",
+    "latitude": 37.271,
+    "longitude": -79.9414,
+    "population": 100011
+  },
+  {
+    "name": "Charlottesville",
+    "latitude": 38.0293,
+    "longitude": -78.4767,
+    "population": 46597
+  },
+  {
+    "name": "Lynchburg",
+    "latitude": 37.4138,
+    "longitude": -79.1422,
+    "population": 79812
+  },
+  {
+    "name": "Seattle",
+    "latitude": 47.6062,
+    "longitude": -122.3321,
+    "population": 780995
+  },
+  {
+    "name": "Spokane",
+    "latitude": 47.6597,
+    "longitude": -117.4291,
+    "population": 229447
+  },
+  {
+    "name": "Yakima",
+    "latitude": 46.6021,
+    "longitude": -120.5059,
+    "population": 93701
+  },
+  {
+    "name": "Olympia",
+    "latitude": 47.0449,
+    "longitude": -122.9017,
+    "population": 55733
+  },
+  {
+    "name": "Wenatchee",
+    "latitude": 47.4235,
+    "longitude": -120.3103,
+    "population": 33636
+  },
+  {
+    "name": "Bellingham",
+    "latitude": 48.7596,
+    "longitude": -122.4882,
+    "population": 85146
+  },
+  {
+    "name": "Charleston",
+    "latitude": 38.3498,
+    "longitude": -81.6326,
+    "population": 46838
+  },
+  {
+    "name": "Morgantown",
+    "latitude": 39.6295,
+    "longitude": -79.9559,
+    "population": 30708
+  },
+  {
+    "name": "Huntington",
+    "latitude": 38.4193,
+    "longitude": -82.4451,
+    "population": 48638
+  },
+  {
+    "name": "Beckley",
+    "latitude": 37.7782,
+    "longitude": -81.1882,
+    "population": 17056
+  },
+  {
+    "name": "Milwaukee",
+    "latitude": 43.0389,
+    "longitude": -87.9065,
+    "population": 563531
+  },
+  {
+    "name": "Madison",
+    "latitude": 43.0731,
+    "longitude": -89.4012,
+    "population": 280305
+  },
+  {
+    "name": "Green Bay",
+    "latitude": 44.5192,
+    "longitude": -88.0198,
+    "population": 105207
+  },
+  {
+    "name": "Eau Claire",
+    "latitude": 44.8114,
+    "longitude": -91.4985,
+    "population": 67778
+  },
+  {
+    "name": "Wausau",
+    "latitude": 44.9591,
+    "longitude": -89.6301,
+    "population": 39094
+  },
+  {
+    "name": "La Crosse",
+    "latitude": 43.8014,
+    "longitude": -91.2396,
+    "population": 52306
+  },
+  {
+    "name": "Cheyenne",
+    "latitude": 41.14,
+    "longitude": -104.8202,
+    "population": 65132
+  },
+  {
+    "name": "Casper",
+    "latitude": 42.8666,
+    "longitude": -106.3131,
+    "population": 60285
+  },
+  {
+    "name": "Rock Springs",
+    "latitude": 41.5875,
+    "longitude": -109.2029,
+    "population": 23962
+  },
+  {
+    "name": "Sheridan",
+    "latitude": 44.7972,
+    "longitude": -106.9562,
+    "population": 17873
+  },
+  {
+    "name": "Jackson",
+    "latitude": 43.4799,
+    "longitude": -110.7624,
+    "population": 10523
+  },
+  {
+    "name": "Riverton",
+    "latitude": 43.025,
+    "longitude": -108.3801,
+    "population": 10873
+  }
+]

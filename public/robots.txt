@@ -1,0 +1,5 @@
+# Every crawler, search and AI alike, may read the whole site.
+User-agent: *
+Allow: /
+
+Sitemap: https://vaporweather9000.chrisgriffin.io/sitemap.xml

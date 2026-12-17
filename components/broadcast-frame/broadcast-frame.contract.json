@@ -1,0 +1,218 @@
+{
+  "$schema": "../../node_modules/design-delta/schema/contract.schema.json",
+  "id": "broadcast-frame",
+  "title": "BroadcastFrame",
+  "status": "published",
+  "_comment": "The frame every forecast screen shares, 640 by 480 unless the app's stage sets --screen-width and --screen-height, laid out to the broadcasts' own measure. Its gradients (the backdrop and the header band, drawn below a blank strip of sky), the logo slot's overlap of the band, the panel's inset edge glow, the bar's double top line and its calc-ed inset, the tightened em line heights and the radar tone are things a style binding cannot express, so they live in the stylesheet only and Stylelint holds them to the --ws-* tier.",
+  "sources": {
+    "code": {
+      "path": "components/broadcast-frame/broadcast-frame.tsx",
+      "styles": "components/broadcast-frame/broadcast-frame.module.css"
+    }
+  },
+  "props": {
+    "logo": {
+      "type": "slot",
+      "required": false
+    },
+    "title": {
+      "type": "string"
+    },
+    "subtitle": {
+      "type": "string",
+      "required": false
+    },
+    "clock": {
+      "type": "slot",
+      "required": false
+    },
+    "ticker": {
+      "type": "slot",
+      "required": false
+    },
+    "bleed": {
+      "type": "boolean",
+      "default": false,
+      "required": false,
+      "_comment": "The content fills the row edge to edge with no panel around it, as the broadcasts drew their maps."
+    },
+    "lead": {
+      "type": "boolean",
+      "default": false,
+      "required": false,
+      "_comment": "The title's first line is a place's name, set in white over the second, as the broadcasts set a county over Extended Forecast."
+    },
+    "tone": {
+      "type": "enum",
+      "values": ["forecast", "radar"],
+      "default": "forecast",
+      "required": false,
+      "_comment": "radar is the radar's own screen: a lavender header with a white title, and no bar, the content running to the bottom."
+    },
+    "children": {
+      "type": "slot",
+      "_comment": "React's implicit children slot: the screen's content, on the panel."
+    }
+  },
+  "anatomy": {
+    "root": {
+      "type": "container",
+      "element": "div",
+      "codeClass": "frame",
+      "children": ["header", "panel", "ticker"]
+    },
+    "header": {
+      "type": "container",
+      "element": "header",
+      "codeClass": "header",
+      "children": ["logo", "title", "clock"]
+    },
+    "title": {
+      "type": "container",
+      "element": "h1",
+      "codeClass": "title",
+      "children": ["titleLine", "subtitleLine"]
+    },
+    "titleLine": {
+      "type": "text",
+      "element": "span",
+      "content": {
+        "$prop": "title"
+      }
+    },
+    "subtitleLine": {
+      "type": "text",
+      "element": "span",
+      "content": {
+        "$prop": "subtitle"
+      }
+    },
+    "clock": {
+      "type": "container",
+      "element": "div",
+      "codeClass": "clock",
+      "content": {
+        "$prop": "clock"
+      }
+    },
+    "panel": {
+      "type": "container",
+      "element": "div",
+      "codeClass": "panel",
+      "content": {
+        "$prop": "children"
+      }
+    },
+    "ticker": {
+      "type": "container",
+      "element": "div",
+      "codeClass": "ticker",
+      "content": {
+        "$prop": "ticker"
+      }
+    },
+    "logo": {
+      "type": "container",
+      "element": "div",
+      "codeClass": "logo",
+      "content": {
+        "$prop": "logo"
+      }
+    }
+  },
+  "styles": {
+    "root": {
+      "base": {
+        "color": {
+          "token": "color.broadcast.text"
+        },
+        "fontFamily": {
+          "token": "font-family.broadcast"
+        },
+        "fontSize": {
+          "token": "font-size.4xl"
+        },
+        "lineHeight": {
+          "token": "line-height.broadcast"
+        }
+      }
+    },
+    "header": {
+      "base": {
+        "gap": {
+          "token": "inline.sm"
+        },
+        "padding": {
+          "blockStart": {
+            "token": "stack.lg"
+          },
+          "inlineStart": {
+            "token": "inset.2xl"
+          },
+          "inlineEnd": {
+            "token": "inset.4xl"
+          }
+        }
+      }
+    },
+    "logo": {
+      "base": {
+        "fontSize": {
+          "token": "font-size.xl"
+        }
+      }
+    },
+    "title": {
+      "base": {
+        "color": {
+          "token": "color.broadcast.title"
+        },
+        "fontSize": {
+          "token": "font-size.4xl"
+        },
+        "fontWeight": {
+          "token": "font-weight.regular"
+        },
+        "margin": {
+          "all": "raw(0)"
+        }
+      }
+    },
+    "clock": {
+      "base": {
+        "fontSize": {
+          "token": "font-size.2xl"
+        },
+        "padding": {
+          "blockEnd": {
+            "token": "stack.xs"
+          }
+        }
+      }
+    },
+    "panel": {
+      "base": {
+        "background": {
+          "token": "color.broadcast.panel"
+        },
+        "padding": {
+          "inline": {
+            "token": "inset.md"
+          }
+        },
+        "margin": {
+          "inline": {
+            "token": "inset.3xl"
+          }
+        }
+      }
+    },
+    "ticker": {
+      "base": {
+        "background": {
+          "token": "color.broadcast.ticker"
+        }
+      }
+    }
+  }
+}

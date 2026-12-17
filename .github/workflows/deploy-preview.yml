@@ -1,0 +1,24 @@
+name: Deploy Preview
+
+# Thin stub: each PR's Netlify deploy preview, from the public
+# chrisgriffin/workflows repo's _reusable-deploy-preview.yml at `develop`, the
+# fleet's one preview body. NETLIFY_PREVIEW_HOOK is the site's build hook, set
+# by ops's netlify:sync.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions: {}
+
+jobs:
+  preview:
+    permissions:
+      statuses: write
+      pull-requests: write
+    uses: chrisgriffin/workflows/.github/workflows/_reusable-deploy-preview.yml@develop
+    with:
+      site: vaporweather-9000
+    secrets:
+      NETLIFY_PREVIEW_HOOK: ${{ secrets.NETLIFY_PREVIEW_HOOK }}
+      RELEASE_PR_TOKEN: ${{ secrets.RELEASE_PR_TOKEN }}

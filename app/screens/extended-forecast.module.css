@@ -1,0 +1,137 @@
+/* Three columns on the sky itself, with no panel behind them. */
+.days {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ws-inline-lg);
+  box-sizing: border-box;
+  height: 100%;
+  margin: 0;
+  padding: var(--ws-stack-sm) var(--ws-inset-2xl);
+  list-style: none;
+  line-height: var(--ws-line-height-tight);
+}
+
+/* The name, the icon, two lines of words, then Lo and Hi over their numbers. */
+.day {
+  display: grid;
+  grid-template-rows: 44px 88px 76px 28px 1fr;
+  place-items: center center;
+  min-width: 0;
+
+  /* The broadcasts' edge: a light line between a dark outer line and a dark
+     navy inner one, the same on every side. */
+  border: var(--ws-border-heavy) solid var(--ws-color-broadcast-day-edge);
+  box-shadow:
+    inset 0 0 0 var(--ws-border-strong) var(--ws-color-broadcast-day-edge-inner),
+    0 0 0 var(--ws-border-strong) var(--ws-color-broadcast-day-edge-outer);
+
+  /* Light to deep blue in eight hard bands, not a smooth fade: the
+     broadcasts' 8-bit graphics could not draw a smooth one. */
+  background: linear-gradient(
+    var(--ws-color-broadcast-day-top) 0% 12.5%,
+    color-mix(
+        in srgb,
+        var(--ws-color-broadcast-day-bottom) 14%,
+        var(--ws-color-broadcast-day-top)
+      )
+      12.5% 25%,
+    color-mix(
+        in srgb,
+        var(--ws-color-broadcast-day-bottom) 29%,
+        var(--ws-color-broadcast-day-top)
+      )
+      25% 37.5%,
+    color-mix(
+        in srgb,
+        var(--ws-color-broadcast-day-bottom) 43%,
+        var(--ws-color-broadcast-day-top)
+      )
+      37.5% 50%,
+    color-mix(
+        in srgb,
+        var(--ws-color-broadcast-day-bottom) 57%,
+        var(--ws-color-broadcast-day-top)
+      )
+      50% 62.5%,
+    color-mix(
+        in srgb,
+        var(--ws-color-broadcast-day-bottom) 71%,
+        var(--ws-color-broadcast-day-top)
+      )
+      62.5% 75%,
+    color-mix(
+        in srgb,
+        var(--ws-color-broadcast-day-bottom) 86%,
+        var(--ws-color-broadcast-day-top)
+      )
+      75% 87.5%,
+    var(--ws-color-broadcast-day-bottom) 87.5% 100%
+  );
+  text-align: center;
+}
+
+.day p {
+  margin: 0;
+}
+
+/* Each in its own row, so a day with no icon keeps its words level with
+   the other days'. */
+.name {
+  grid-row: 1;
+  color: var(--ws-color-broadcast-title);
+}
+
+.icon {
+  grid-row: 2;
+  width: 84px;
+  height: 84px;
+}
+
+.words {
+  grid-row: 3;
+  align-self: start;
+  max-width: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  line-height: 1.06em;
+}
+
+/* Words too long for two large lines. */
+.words[data-size="small"] {
+  font-size: var(--ws-font-size-2xl);
+  line-height: var(--ws-line-height-tight);
+}
+
+/* Words too long for three small lines: four lines at 18px. */
+.words[data-size="smaller"] {
+  font-size: var(--ws-font-size-lg);
+  line-height: var(--ws-line-height-tight);
+}
+
+.temperatures {
+  display: grid;
+  grid-row: 4 / span 2;
+  grid-template-columns: 1fr 1fr;
+  place-self: stretch stretch;
+  margin: 0;
+}
+
+.temperatures div {
+  display: grid;
+  grid-template-rows: 28px 1fr;
+  align-items: center;
+}
+
+.temperatures dt {
+  color: var(--ws-color-broadcast-title);
+  font-size: var(--ws-font-size-3xl);
+}
+
+.low dt {
+  color: var(--ws-color-broadcast-day-low);
+}
+
+.temperatures dd {
+  margin: 0;
+  font-size: var(--ws-font-size-5xl);
+}

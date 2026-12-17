@@ -1,0 +1,82 @@
+/* Edge to edge on blue with no panel, fading smoothly from dark at the top
+   and bottom to lighter in the middle. */
+.travel {
+  box-sizing: border-box;
+  height: 100%;
+  padding-inline: calc(var(--ws-inset-4xl) + var(--ws-inset-md))
+    calc(var(--ws-inset-4xl) + var(--ws-inset-lg));
+  overflow: hidden;
+  background: linear-gradient(
+    var(--ws-color-broadcast-travel-edge),
+    var(--ws-color-broadcast-travel-middle),
+    var(--ws-color-broadcast-travel-edge)
+  );
+}
+
+/* The city, its icon, then the low and the high, each number ending under
+   its heading. */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: var(--ws-font-size-5xl);
+  line-height: var(--ws-line-height-tight);
+}
+
+.sky {
+  width: 80px;
+}
+
+.low {
+  width: 90px;
+}
+
+.high {
+  width: 60px;
+}
+
+.table th,
+.table td {
+  height: 72px;
+  padding: 0;
+  font-weight: var(--ws-font-weight-regular);
+  text-align: end;
+  white-space: nowrap;
+}
+
+/* Small, under the clock. */
+.table thead th {
+  height: 22px;
+  color: var(--ws-color-broadcast-title);
+  font-size: var(--ws-font-size-xl);
+  text-transform: uppercase;
+}
+
+.city {
+  color: var(--ws-color-broadcast-title);
+}
+
+.table .city {
+  text-align: start;
+}
+
+.table .picture {
+  text-align: center;
+}
+
+.icon {
+  display: inline-block;
+  width: 60px;
+  height: 60px;
+  vertical-align: middle;
+}
+
+/* Named for a screen reader, not shown. */
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

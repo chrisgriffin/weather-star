@@ -1,0 +1,232 @@
+/* The screen at the window's top, the footer's strip left under it. */
+.stage {
+  display: grid;
+  place-items: start center;
+  min-height: 100vh;
+  overflow: hidden;
+  background: var(--ws-color-broadcast-sky-top);
+}
+
+/* The tube, black behind the picture while it comes on. */
+.fit {
+  position: relative;
+  background: var(--ws-color-broadcast-shadow);
+}
+
+.screen {
+  position: absolute;
+  inset: 0 auto auto 0;
+  transform-origin: top left;
+}
+
+/* The screens, in a stacking context of their own, so the CRT layer stays
+   over every one of them whatever z-index they use inside. */
+.picture {
+  isolation: isolate;
+}
+
+/*
+ * A CRT coming on: a bright point stretches into a line across the tube,
+ * the line opens into the picture, and the picture's glare settles; all
+ * before the title card's warm arc sweeps in.
+ */
+.powerOn {
+  transform-origin: center;
+  animation-name: power-on;
+  animation-duration: var(--ws-duration-power-on);
+  animation-timing-function: var(--ws-easing-power-on);
+}
+
+@keyframes power-on {
+  0% {
+    filter: brightness(5);
+    transform: scale(0, 0.004);
+  }
+
+  35% {
+    filter: brightness(5);
+    transform: scale(1, 0.004);
+  }
+
+  65% {
+    filter: brightness(2);
+    transform: scale(1, 1);
+  }
+
+  100% {
+    filter: brightness(1);
+    transform: scale(1, 1);
+  }
+}
+
+/* The screens as the tube lit them; `crt-signal.tsx` is the glow. */
+.signal {
+  isolation: isolate;
+}
+
+/*
+ * The tube's phosphor mask: a red, a green and a blue stripe, as an
+ * aperture grille laid its phosphors, each one pixel of the window wide
+ * however large the screen is drawn, so they blend at a glance instead of
+ * showing as a grid; and soft scanlines every 2px of the screen. Laid on
+ * with overlay, which shows in the mid tones and leaves white solid, so
+ * text stays legible.
+ */
+.mask {
+  --triad: calc(3px / var(--screen-scale, 1));
+
+  position: absolute;
+  inset: 0;
+  width: var(--screen-width, 640px);
+  height: var(--screen-height, 480px);
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      var(--ws-color-broadcast-crt-mask-gap) 1px,
+      transparent 2px
+    ),
+    repeating-linear-gradient(
+      to right,
+      var(--ws-color-broadcast-crt-phosphor-red) 0 calc(var(--triad) / 3),
+      var(--ws-color-broadcast-crt-phosphor-green) calc(var(--triad) / 3)
+        calc(var(--triad) * 2 / 3),
+      var(--ws-color-broadcast-crt-phosphor-blue) calc(var(--triad) * 2 / 3)
+        var(--triad)
+    );
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+/*
+ * Over the mask: the edges and corners darkened as a tube's curved glass
+ * did, the tube's face, the grain and the rolling band.
+ */
+.crt {
+  position: absolute;
+  inset: 0;
+  width: var(--screen-width, 640px);
+  height: var(--screen-height, 480px);
+  overflow: hidden;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 72%,
+    var(--ws-color-broadcast-crt-vignette)
+  );
+  pointer-events: none;
+}
+
+/* The tube's face: its rounded corners, black outside them, and the shade
+   the glass took where it curved away at the edge. */
+.crt::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--ws-radius-tube);
+  box-shadow:
+    0 0 0 32px var(--ws-color-broadcast-shadow),
+    inset 0 0 28px var(--ws-color-broadcast-crt-vignette);
+  content: "";
+}
+
+/*
+ * Grain: noise stretched along the lines, so some lines run brighter or
+ * darker than their neighbors, jumping to a new place four times a cycle
+ * as a live picture's did. Drawn larger than the picture so a jump never
+ * shows an edge.
+ */
+.crt::before {
+  position: absolute;
+  inset: -64px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9 0.08' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  content: "";
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  animation-name: grain;
+  animation-duration: var(--ws-duration-grain);
+  animation-timing-function: var(--ws-easing-grain);
+  animation-iteration-count: infinite;
+}
+
+/* Four places, each held until the next jump. */
+@keyframes grain {
+  0%,
+  24.9% {
+    transform: translate(0, 0);
+  }
+
+  25%,
+  49.9% {
+    transform: translate(-37px, 19px);
+  }
+
+  50%,
+  74.9% {
+    transform: translate(23px, -41px);
+  }
+
+  75%,
+  100% {
+    transform: translate(-11px, 53px);
+  }
+}
+
+/*
+ * The hum bar: mains hum beating against the picture's refresh, as on a
+ * set with a poor ground. A faint bright band with a fainter dark one
+ * trailing it, streaked, not smooth, as the hum caught some lines more
+ * than others, the streaks drifting along the lines. `hum-bar.ts` rolls it
+ * down at random, hesitating and catching up, and wavers its brightness at
+ * random, so it never passes the same way twice.
+ */
+.hum {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 30%;
+
+  /* Above the picture until `hum-bar.ts` rolls it, at random. */
+  transform: translateY(-100%);
+}
+
+/* Its brightness, which `hum-bar.ts` wavers at random. */
+.humWaver {
+  height: 100%;
+}
+
+.humStreaks {
+  height: 100%;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    var(--ws-color-broadcast-crt-roll-shadow) 15%,
+    transparent 30%,
+    var(--ws-color-broadcast-crt-roll) 60%,
+    transparent
+  );
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='128'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004 0.3' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 2.2 -0.5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");
+  mask-size: 512px 100%;
+  animation-name: roll-drift;
+  animation-duration: var(--ws-duration-roll-drift);
+  animation-timing-function: var(--ws-easing-roll);
+  animation-iteration-count: infinite;
+}
+
+/* The streaks drifting along the lines, one mask tile a cycle. */
+@keyframes roll-drift {
+  to {
+    mask-position: 512px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .powerOn {
+    animation: none;
+  }
+
+  .hum {
+    display: none;
+  }
+
+  .crt::before {
+    animation: none;
+  }
+}

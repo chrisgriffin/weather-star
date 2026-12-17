@@ -1,0 +1,123 @@
+/* Outside the 4:3 screen, in the window's corner, as a set's remote would be:
+   centered in the footer's strip, on the same line as the credit (#127). */
+.opener {
+  position: fixed;
+  display: flex;
+  align-items: center;
+  gap: var(--ws-inline-sm);
+  inset: auto var(--ws-inset-md) 0 auto;
+  block-size: var(--ws-inset-2xl);
+  color: var(--ws-color-broadcast-text);
+  filter: drop-shadow(1px 1px 0 var(--ws-color-broadcast-shadow));
+}
+
+.panel {
+  position: fixed;
+  inset: auto var(--ws-inset-md) var(--ws-inset-md) auto;
+  display: grid;
+  gap: var(--ws-stack-sm);
+  width: min(320px, calc(100vw - 32px));
+
+  /* However many choices it holds, its top stays in a short window: past
+     the window less its insets, its own padding and its border, it scrolls. */
+  max-height: calc(
+    100vh - 4 * var(--ws-inset-md) - 2 * var(--ws-border-default)
+  );
+  overflow-y: auto;
+  padding: var(--ws-inset-md);
+  border: var(--ws-border-default) solid var(--ws-color-border-default);
+  border-radius: var(--ws-radius-md);
+  background: var(--ws-color-bg-surface-raised);
+  color: var(--ws-color-fg-default);
+  font-family: var(--ws-font-family-body);
+  font-size: var(--ws-font-size-sm);
+}
+
+.choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ws-stack-xs) var(--ws-inline-md);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choice legend {
+  width: 100%;
+  margin-block-end: var(--ws-stack-xs);
+  padding: 0;
+  font-weight: var(--ws-font-weight-medium);
+}
+
+.option {
+  display: inline-flex;
+  gap: var(--ws-inline-xs);
+  align-items: center;
+}
+
+.option input {
+  margin: 0;
+  accent-color: var(--ws-color-border-focus);
+}
+
+.search {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--ws-stack-xs) var(--ws-inline-sm);
+  align-items: center;
+}
+
+.search label {
+  grid-column: 1 / -1;
+  font-weight: var(--ws-font-weight-medium);
+}
+
+.input {
+  padding: var(--ws-inset-xs) var(--ws-inset-sm);
+  border: var(--ws-border-default) solid var(--ws-color-border-strong);
+  border-radius: var(--ws-radius-sm);
+  background: var(--ws-color-bg-surface);
+  color: var(--ws-color-fg-default);
+  font: inherit;
+}
+
+.input:focus-visible {
+  outline: var(--ws-border-strong) solid var(--ws-color-border-focus);
+}
+
+.places {
+  display: grid;
+  gap: var(--ws-stack-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.place {
+  width: 100%;
+  justify-content: start;
+}
+
+.note {
+  margin: 0;
+  color: var(--ws-color-fg-muted);
+}
+
+.note:empty {
+  display: none;
+}
+
+.credit {
+  margin: 0;
+  color: var(--ws-color-fg-muted);
+}
+
+.credit a {
+  color: inherit;
+}
+
+.actions {
+  display: flex;
+  gap: var(--ws-inline-sm);
+  justify-content: end;
+}

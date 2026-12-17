@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs"
+
 import { expect, test, vi } from "vitest"
 
 import {
@@ -9,6 +11,9 @@ import {
   citiesOnMap,
   crowds,
   type KnownCity,
+  LABEL_FONT_PX,
+  LABEL_ICON_PX,
+  LABEL_TRACKING_EM,
   labelBox,
   loadRadarCities,
   MAX_CITIES,
@@ -71,15 +76,29 @@ test("keeps every label whole on the map, clear of the others, across the lower 
 test("sizes a label by its name, never narrower than its reading (#60)", () => {
   const short = labelBox("Rome", 100, 100)
   const long = labelBox("Colorado Springs", 100, 100)
-  expect(short.right - short.left).toBe(68)
-  expect(long.right - long.left).toBe(128)
-  expect(long.bottom - long.top).toBe(52)
+  expect(short.right - short.left).toBeCloseTo(122.4)
+  expect(long.right - long.left).toBeCloseTo(249.6)
+  expect(long.bottom - long.top).toBe(86)
 })
 
 test("prefers the bigger of two crowded cities (#60)", () => {
   const names = citiesOnMap(atlanta, [
     city("Small", 33.76, -84.4, 1000),
     city("Big", 33.75, -84.39, 500000),
+  ]).map(c => c.name)
+  expect(names).toEqual(["Big"])
+})
+
+test("labels the city the map is centered on before any bigger neighbor, for every listed city (#129)", () => {
+  expect(citiesOnMap({ latitude: 33.8303, longitude: -116.5453 })[0].name).toBe(
+    "Palm Springs",
+  )
+  const left = US_CITIES.filter(c => !citiesOnMap(c).includes(c))
+  expect(left.map(c => c.name)).toEqual([])
+  // Off any city's label, the map has no center city: largest first.
+  const names = citiesOnMap(atlanta, [
+    city("Small", 34.3, -84.388, 1000),
+    city("Big", 34.31, -84.388, 500000),
   ]).map(c => c.name)
   expect(names).toEqual(["Big"])
 })
@@ -127,4 +146,40 @@ test("every listed city has a name and a place in the US (#60)", () => {
     expect(c.longitude).toBeLessThan(-66)
     expect(c.longitude).toBeGreaterThan(-180)
   }
+})
+
+test("the label box spaces labels at the stylesheet's sizes: 30px bold Courier, tracked in, and a 56px icon (#129)", () => {
+  // The token source, not the generated tokens/css/tokens.css, which a clean
+  // checkout lacks until `npm run build:tokens` makes it.
+  const json = (tier: string) =>
+    JSON.parse(
+      readFileSync(`tokens/json/${tier}/typography.json`, "utf8"),
+    ) as Record<string, Record<string, { $value: unknown }>>
+  const semantic = json("semantics")
+  const primitive = json("primitives")
+  const resolve = (group: string, alias: unknown) =>
+    primitive[group][String(alias).match(/^\{[a-z-]+\.(.+)\}$/)![1]].$value
+  const css = readFileSync("app/screens/local-radar.module.css", "utf8")
+  const city = css.match(/\.city \{[^}]*\}/)![0]
+  const size = city.match(/font-size: var\(--ws-font-size-([a-z0-9]+)\)/)![1]
+  expect(resolve("font-size", semantic["font-size"][size].$value)).toEqual({
+    value: LABEL_FONT_PX,
+    unit: "px",
+  })
+  expect(city).toContain("font-family: var(--ws-font-family-map)")
+  expect(city).toContain("font-weight: var(--ws-font-weight-bold)")
+  expect(city).toContain(`letter-spacing: ${LABEL_TRACKING_EM}em`)
+  expect(resolve("font-family", semantic["font-family"].map.$value)).toEqual([
+    "Courier Prime",
+    "Courier New",
+    "Courier",
+    "monospace",
+  ])
+  for (const page of ["index.html", ".storybook/preview-head.html"])
+    expect(readFileSync(page, "utf8")).toContain(
+      "family=Courier+Prime:wght@700",
+    )
+  const icon = css.match(/\.icon \{[^}]*\}/)![0]
+  expect(icon).toContain(`width: ${LABEL_ICON_PX}px;`)
+  expect(icon).toContain(`height: ${LABEL_ICON_PX}px;`)
 })

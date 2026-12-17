@@ -51,8 +51,11 @@
   display: grid;
   justify-items: center;
   transform: translate(-50%, -50%);
-  font-size: var(--ws-font-size-xl);
+  font-family: var(--ws-font-family-map);
+  font-size: var(--ws-font-size-3xl);
+  font-weight: var(--ws-font-weight-bold);
   line-height: var(--ws-line-height-tight);
+  letter-spacing: -0.08em;
   white-space: nowrap;
 }
 
@@ -68,8 +71,8 @@
 }
 
 .icon {
-  width: 32px;
-  height: 32px;
+  width: 56px;
+  height: 56px;
 }
 
 /* In the header, where the clock would be: the heading over the scale. */

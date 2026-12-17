@@ -217,7 +217,9 @@ test("Use my location is the locate icon, left of the Location field, with Searc
     screen.getAllByRole("button", { name: "Use my location" }),
   ).toHaveLength(1)
   const css = readFileSync("app/settings-panel.module.css", "utf8")
-  expect(css).toMatch(/\.search\s*{[^}]*grid-template-columns:\s*auto minmax\(0, 1fr\) auto/)
+  expect(css).toMatch(
+    /\.search\s*{[^}]*grid-template-columns:\s*auto minmax\(0, 1fr\) auto/,
+  )
   expect(css).toMatch(/\.input\s*{[^}]*min-width:\s*0/)
   // Its width counts its padding and border, so it stays on a 320px screen.
   expect(css).toMatch(/\.panel\s*{[^}]*box-sizing:\s*border-box/)

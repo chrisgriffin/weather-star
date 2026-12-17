@@ -38,6 +38,11 @@ test("Current Conditions sets its readings in seven rows both columns share, pad
   expect(rule(css, ".list")).toMatch(/grid-row: 2 \/ -1;/)
   expect(rule(css, ".temperature")).not.toMatch(/align-self/)
   expect(rule(css, ".wind")).toMatch(/grid-row: 6;/)
+  // The rows stretch with the window, so the wind and its gusts center on
+  // their rows like the readings beside them; an edge alignment drifts.
+  expect(rule(css, ".gusts")).toMatch(/grid-row: 7;/)
+  for (const part of [".wind", ".gusts"])
+    expect(rule(css, part)).not.toMatch(/align-self/)
 })
 
 test("the Local Forecast keeps each line whole and a blank line's height", () => {

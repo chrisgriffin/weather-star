@@ -8,6 +8,7 @@
 
 - `.conditions`: `grid-template-rows: repeat(7, minmax(0, 1fr))`, `box-sizing: border-box`, `padding-block: var(--ws-stack-lg) var(--ws-stack-md)`.
 - `.now`, `.readings`: span all seven rows with `grid-template-rows: subgrid`; `.list` spans rows 2 to 7 the same way, so the rows are one set and Wind stays level with Pressure.
+- `.gusts`: centered on row 7 like every other part, no longer `align-self: start`, which drifted off both neighbours once the rows stretched.
 - `.temperature`: centered on its row, no longer `align-self: end`.
 
 ## Surfaces touched

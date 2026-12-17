@@ -50,14 +50,15 @@
   height: 80px;
 }
 
-/* Level with the Pressure reading, the gusts under it. */
+/* Level with the Pressure reading, the gusts under it level with the next:
+   centered on their rows like every other part, since the rows stretch with
+   the window and a row-edge alignment drifts off both neighbours (#159). */
 .wind {
   grid-row: 6;
 }
 
 .gusts {
   grid-row: 7;
-  align-self: start;
 }
 
 .readings {

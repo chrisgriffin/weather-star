@@ -28,31 +28,26 @@ const token = (name: string) => {
   const value = /^([\d.]+)(px)?$/.exec(found[1]!.trim())
   return value ? Number(value[1]) : undefined
 }
-/** One declaration of the footer's rule, its tokens resolved to numbers. */
-const footer = uncomment(readFileSync("app/footer.module.css", "utf8"))
-const rule = /\.footer\s*\{([^}]*)\}/.exec(footer)![1]!
-const declared = (property: string) =>
-  [
-    ...(
-      new RegExp(`(?:^|;)\\s*${property}:([^;]+);`).exec(rule)?.[1] ?? ""
-    ).matchAll(/var\(--([a-z0-9-]+)\)/g),
-  ].map(([, name]) => token(name!))
+/** A stylesheet's rule for `selector`, comments dropped. */
+const ruleOf = (file: string, selector: string) =>
+  new RegExp(`\\.${selector}\\s*\\{([^}]*)\\}`).exec(
+    uncomment(readFileSync(file, "utf8")),
+  )![1]!
 
-test("the footer sits whole in the strip the stage keeps under the screen, so it never covers the bar (#127)", () => {
-  // inset: top right bottom left; the bottom is the third value's token.
-  const [bottom, left] = declared("inset")
-  const [fontSize] = declared("font-size")
-  const [lineHeight] = declared("line-height")
-  for (const value of [bottom, left, fontSize, lineHeight])
-    expect(value).toBeGreaterThan(0)
-  expect(rule).toMatch(/position:\s*fixed/)
-  expect(rule).toMatch(/inset:\s*auto auto var\(/)
-  // Plain text: no padding or border adds to its height.
-  const top = bottom! + fontSize! * lineHeight!
-  expect(top).toBeLessThanOrEqual(FOOTER_STRIP)
+test("the credit and the Settings corner sit on one line, centered in the strip the stage keeps under the screen, so neither covers the bar (#127)", () => {
+  const footer = ruleOf("app/footer.module.css", "footer")
+  const opener = ruleOf("app/settings-panel.module.css", "opener")
+  for (const rule of [footer, opener]) {
+    expect(rule).toMatch(/position:\s*fixed/)
+    expect(rule).toMatch(/align-items:\s*center/)
+    expect(rule).toMatch(/block-size:\s*var\(--ws-inset-xl\)/)
+  }
+  expect(token("ws-inset-xl")).toBe(FOOTER_STRIP)
+  // On the window's foot, each the same distance in from its side.
+  expect(footer).toMatch(/inset:\s*auto auto 0 var\(--ws-inset-md\)/)
+  expect(opener).toMatch(/inset:\s*auto var\(--ws-inset-md\) 0 auto/)
   // The screen sits at the window's top, the strip left under it.
-  const stage = uncomment(readFileSync("app/stage.module.css", "utf8"))
-  expect(/\.stage\s*\{([^}]*)\}/.exec(stage)![1]).toMatch(
+  expect(ruleOf("app/stage.module.css", "stage")).toMatch(
     /place-items:\s*start center/,
   )
 })
@@ -63,4 +58,11 @@ test("the footer is plain white text, with no box around it (#127)", () => {
   expect(footer).toContain("color: var(--ws-color-broadcast-text)")
   expect(footer).not.toMatch(/background|border|padding/)
   expect(css).toMatch(/\.footer a \{\s*color: inherit;\s*\}/)
+})
+
+test("the credit reads as one line, with the space before the name kept (#127)", () => {
+  render(<Footer />)
+  const line = screen.getByRole("contentinfo").firstElementChild!
+  expect(line.tagName).toBe("SPAN")
+  expect(line).toHaveTextContent(/^Made by Chris Griffin$/)
 })

@@ -4,10 +4,13 @@ import styles from "./footer.module.css"
 export function Footer() {
   return (
     <footer className={styles.footer}>
-      Made by{" "}
-      <a href="https://chrisgriffin.io" target="_blank" rel="noreferrer">
-        Chris Griffin
-      </a>
+      {/* One line, so the footer's flex centering keeps the space before the link. */}
+      <span>
+        Made by{" "}
+        <a href="https://chrisgriffin.io" target="_blank" rel="noreferrer">
+          Chris Griffin
+        </a>
+      </span>
     </footer>
   )
 }

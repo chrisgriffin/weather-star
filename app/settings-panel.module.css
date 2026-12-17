@@ -1,9 +1,12 @@
-/* Outside the 4:3 screen, in the window's corner, as a set's remote would be. */
+/* Outside the 4:3 screen, in the window's corner, as a set's remote would be:
+   centered in the footer's strip, on the same line as the credit (#127). */
 .opener {
   position: fixed;
   display: flex;
+  align-items: center;
   gap: var(--ws-inline-sm);
-  inset: auto var(--ws-inset-md) var(--ws-inset-md) auto;
+  inset: auto var(--ws-inset-md) 0 auto;
+  block-size: var(--ws-inset-xl);
   opacity: 0.85;
   transition-property: opacity;
   transition-duration: var(--ws-duration-slow);

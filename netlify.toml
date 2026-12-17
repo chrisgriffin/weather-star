@@ -16,6 +16,12 @@
 [build.environment]
   NODE_VERSION = "22"
 
+# Google Analytics, production only: vite.config.ts adds the tag to the page
+# when this is set (app/analytics.ts), so previews and local builds go without.
+# chrisgriffin.io's GA4 property; the app's visits split out by hostname.
+[context.production.environment]
+  GA_MEASUREMENT_ID = "G-EFXVPP4L26"
+
 # Vite names every built asset by its content's hash, so a new build never
 # reuses an old name and each one can be kept for a year.
 [[headers]]

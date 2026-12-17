@@ -16,7 +16,7 @@ Chris wants the app to play slow, jazzy lo-fi underneath the forecast, as the ca
 2. The music is on when the page loads; there is no saved off.
 3. When the browser refuses to play, the first click or key on the page starts it, unless that press is on the music's own button, which then plays it itself.
 4. The button reads "Play music" unless sound is actually playing, then "Pause music".
-5. The button sits beside the Settings opener in the window's corner. Both are icons (a triangle or two bars, and a gear), named for screen readers and tooltips, and stay in sight; the corner no longer fades when idle.
+5. The button sits beside the Settings opener in the window's corner and fades with it when idle.
 6. The Settings panel credits "Music: Purrple Cat, CC BY 4.0" with links to purrplecat.itch.io and the license.
 7. The tracks are re-encoded at 96 kbps to keep the page light.
 

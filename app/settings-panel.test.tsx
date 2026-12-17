@@ -1,10 +1,10 @@
-import { act, render, screen } from "@testing-library/react"
+import { act, fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { expect, test, vi } from "vitest"
 
 import { expectNoViolations } from "../test-utils/axe"
 import { DEFAULT_SETTINGS } from "./settings"
-import { SettingsPanel } from "./settings-panel"
+import { IDLE_MS, SettingsPanel } from "./settings-panel"
 
 const portland = {
   name: "Portland, Oregon",
@@ -94,15 +94,23 @@ test("has no accessibility violations, closed or open with matches", async () =>
   await expectNoViolations(document.body)
 })
 
-test("the opener is a gear icon named Settings, and stays in sight however long it is left alone (#125)", () => {
+test("the opener steps out of the picture when idle and comes back on a move (#52)", () => {
   vi.useFakeTimers()
   try {
     setup()
-    const opener = screen.getByRole("button", { name: "Settings" })
-    expect(opener).toHaveAttribute("title", "Settings")
-    expect(opener.querySelector("svg")).toHaveAttribute("aria-hidden", "true")
-    act(() => vi.advanceTimersByTime(60_000))
-    expect(opener.parentElement).not.toHaveAttribute("data-idle")
+    const box = screen.getByRole("button", {
+      name: "Settings",
+    }).parentElement!
+    expect(box).not.toHaveAttribute("data-idle")
+    act(() => vi.advanceTimersByTime(IDLE_MS))
+    expect(box).toHaveAttribute("data-idle")
+    fireEvent.pointerMove(window)
+    expect(box).not.toHaveAttribute("data-idle")
+    act(() => vi.advanceTimersByTime(IDLE_MS - 1))
+    expect(box).not.toHaveAttribute("data-idle")
+    fireEvent.keyDown(window, { key: "Tab" })
+    act(() => vi.advanceTimersByTime(IDLE_MS - 1))
+    expect(box).not.toHaveAttribute("data-idle")
   } finally {
     vi.useRealTimers()
   }

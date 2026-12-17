@@ -1,9 +1,19 @@
 /* Outside the 4:3 screen, in the window's corner, as a set's remote would be. */
 .opener {
   position: fixed;
-  inset: auto var(--ws-inset-md) var(--ws-inset-md) auto;
   display: flex;
   gap: var(--ws-inline-sm);
+  inset: auto var(--ws-inset-md) var(--ws-inset-md) auto;
+  opacity: 0.85;
+  transition-property: opacity;
+  transition-duration: var(--ws-duration-slow);
+  transition-timing-function: var(--ws-easing-standard);
+}
+
+/* Out of the picture, over the bar, until the pointer or a key moves; a
+   keyboard user tabbing to it brings it back by focus. */
+.opener[data-idle]:not(:focus-within) {
+  opacity: 0;
 }
 
 .panel {

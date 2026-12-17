@@ -8,8 +8,6 @@ import {
 } from "react"
 
 import { Button } from "../components/button"
-import { CornerButton } from "./corner-button"
-import { GearIcon } from "./icons"
 import type { Settings } from "./settings"
 import styles from "./settings-panel.module.css"
 import { type Place, searchPlaces } from "./weather/location"
@@ -25,7 +23,7 @@ export interface SettingsPanelProps {
   onAskBrowser: () => Promise<boolean>
   /** Searches for places; the geocoder by default, a fake in tests. */
   search?: (query: string) => Promise<Place[]>
-  /** Shown beside the opener: the music's Play/Pause. */
+  /** Shown beside the opener, and fading with it: the music's Play/Pause. */
   beside?: ReactNode
 }
 
@@ -77,6 +75,32 @@ function Choice<T extends string>({
   )
 }
 
+/** How long the opener stays after the pointer or a key last moved. */
+export const IDLE_MS = 3000
+
+/**
+ * False once the viewer has left the pointer and keys alone for `idleMs`, so
+ * the opener can step out of the picture; any move brings it back.
+ */
+function useAwake(idleMs: number) {
+  const [awake, setAwake] = useState(true)
+  useEffect(() => {
+    let timer = setTimeout(() => setAwake(false), idleMs)
+    const wake = () => {
+      setAwake(true)
+      clearTimeout(timer)
+      timer = setTimeout(() => setAwake(false), idleMs)
+    }
+    const events = ["pointermove", "pointerdown", "keydown"] as const
+    events.forEach(type => window.addEventListener(type, wake))
+    return () => {
+      clearTimeout(timer)
+      events.forEach(type => window.removeEventListener(type, wake))
+    }
+  }, [idleMs])
+  return awake
+}
+
 /**
  * The Settings control in the window's corner: units, the clock, and the
  * place the screens are for (a city or ZIP to search, the US places that
@@ -99,6 +123,7 @@ export function SettingsPanel({
   const dialog = useRef<HTMLDivElement>(null)
   const wasOpen = useRef(false)
   const opener = useRef<HTMLDivElement>(null)
+  const awake = useAwake(IDLE_MS)
 
   // Focus moves into the panel, on the chosen units, when it opens and back to the Settings button after,
   // never to what sits beside it.
@@ -144,14 +169,20 @@ export function SettingsPanel({
 
   if (!open)
     return (
-      <div className={styles.opener} ref={opener}>
+      <div
+        className={styles.opener}
+        data-idle={awake ? undefined : ""}
+        ref={opener}
+      >
         {beside}
-        <CornerButton
+        <Button
           data-settings-opener=""
-          label="Settings"
-          icon={<GearIcon />}
+          size="sm"
+          variant="outline"
           onClick={() => setOpen(true)}
-        />
+        >
+          Settings
+        </Button>
       </div>
     )
 

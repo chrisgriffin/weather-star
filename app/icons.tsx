@@ -110,3 +110,26 @@ export function CloseIcon() {
     </Icon>
   )
 }
+
+/** The locate icon every map uses: a ring, its center dot and four ticks. */
+export function LocateIcon() {
+  return (
+    <Icon>
+      <circle
+        cx="12"
+        cy="12"
+        r="7"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+      />
+      <circle cx="12" cy="12" r="3" />
+      <path
+        d="M12 1.5v3.5M12 19v3.5M1.5 12h3.5M19 12h3.5"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+    </Icon>
+  )
+}

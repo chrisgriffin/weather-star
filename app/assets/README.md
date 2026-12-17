@@ -8,3 +8,9 @@ ffmpeg -ss 4.6 -t 3.0 -i source.webm -an -filter_complex "[0:v]setpts=1.6*PTS,fp
 ffmpeg -i title-card-clouds.mp4 -an -c:v libvpx-vp9 -b:v 0 -crf 38 -row-mt 1 title-card-clouds.webm
 ffmpeg -i title-card-clouds.mp4 -frames:v 1 -q:v 4 title-card-clouds.jpg
 ```
+
+`music/` holds the background music: ten tracks by Purrple Cat, from the free albums Brain Fog, Indigo Dreams, Up All Night and Now or Never on [itch.io](https://purrplecat.itch.io), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), credited in the Settings panel. Each is re-encoded from the album's MP3 at 96 kbps, keeping its tags, and named for its place in the order:
+
+```bash
+ffmpeg -i "Entering The Dream World.mp3" -map 0:a -map_metadata 0 -c:a libmp3lame -b:a 96k -id3v2_version 3 01-entering-the-dream-world.mp3
+```

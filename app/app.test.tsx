@@ -173,6 +173,22 @@ test("the CRT effect is on until turned off in Settings, and stays off on the ne
   expect(screen.queryByTestId("crt")).toBeNull()
 })
 
+test("the music starts with the page, its Play/Pause beside Settings (#125)", () => {
+  const play = vi.spyOn(HTMLMediaElement.prototype, "play")
+  vi.stubGlobal("fetch", fakeNwsFetch())
+  render(<App introMs={0} />)
+  const audio = play.mock.contexts.filter(
+    element => element instanceof HTMLAudioElement,
+  )
+  expect(audio).toHaveLength(1)
+  expect(audio[0].src).toMatch(/01-entering-the-dream-world.*\.mp3$/)
+  const corner = screen.getByRole("complementary", { name: "Settings" })
+  expect(
+    within(corner).getByRole("button", { name: /^(Play|Pause) music$/ }),
+  ).toBeInTheDocument()
+  play.mockRestore()
+})
+
 test("a place chosen in the picker loads there and is kept for the next visit (#47)", async () => {
   const { userEvent } = await import("@testing-library/user-event")
   const user = userEvent.setup()

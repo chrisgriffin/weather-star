@@ -65,18 +65,41 @@ export const crowds = (a: Box, b: Box) =>
   b.top < a.bottom + ROOM
 
 /**
- * The cities to label on the map centered on `center`: the largest ones
- * whose whole label fits on it, clear of the legend and of the labels
- * already taken. `cities` is `us-cities.json`, built by
- * `scripts/build-radar-cities.mjs`.
+ * The cities to label on the map centered on `center`: the city the map is
+ * centered on first, whatever its size, then the largest ones whose whole
+ * label fits on it, clear of the legend and of the labels already taken.
+ * The center city is the nearest one whose label would cover the map's
+ * center; a center no label covers has none. `cities` is `us-cities.json`,
+ * built by `scripts/build-radar-cities.mjs`.
  */
 export function citiesOnMap(
   center: Location,
   cities: readonly KnownCity[] = US_CITIES,
 ): KnownCity[] {
   const { project } = projector(center)
+  const [cx, cy] = [MAP.width / 2, MAP.height / 2]
+  const away = (city: KnownCity) => {
+    const [x, y] = project(city)
+    return Math.hypot(x - cx, y - cy)
+  }
+  const covers = (city: KnownCity) => {
+    const box = labelBox(city.name, ...project(city))
+    return (
+      box.left <= cx && cx <= box.right && box.top <= cy && cy <= box.bottom
+    )
+  }
+  const home = cities
+    .filter(covers)
+    .reduce<KnownCity | null>(
+      (near, city) => (near && away(near) <= away(city) ? near : city),
+      null,
+    )
+  const byPopulation = [...cities]
+    .filter(city => city !== home)
+    .sort((a, b) => b.population - a.population)
+  const order = home ? [home, ...byPopulation] : byPopulation
   const taken: [KnownCity, Box][] = []
-  for (const city of [...cities].sort((a, b) => b.population - a.population)) {
+  for (const city of order) {
     if (taken.length === MAX_CITIES) break
     const box = labelBox(city.name, ...project(city))
     const inside =

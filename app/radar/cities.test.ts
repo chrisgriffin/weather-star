@@ -89,6 +89,20 @@ test("prefers the bigger of two crowded cities (#60)", () => {
   expect(names).toEqual(["Big"])
 })
 
+test("labels the city the map is centered on before any bigger neighbor, for every listed city (#129)", () => {
+  expect(citiesOnMap({ latitude: 33.8303, longitude: -116.5453 })[0].name).toBe(
+    "Palm Springs",
+  )
+  const left = US_CITIES.filter(c => !citiesOnMap(c).includes(c))
+  expect(left.map(c => c.name)).toEqual([])
+  // Off any city's label, the map has no center city: largest first.
+  const names = citiesOnMap(atlanta, [
+    city("Small", 34.3, -84.388, 1000),
+    city("Big", 34.31, -84.388, 500000),
+  ]).map(c => c.name)
+  expect(names).toEqual(["Big"])
+})
+
 test("reads each city's latest observation (#60)", async () => {
   const cities = await loadRadarCities(atlanta, vi.fn(fakeNwsFetch()), [
     city("Atlanta", 33.749, -84.388, 500000),

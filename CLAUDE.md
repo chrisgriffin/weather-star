@@ -28,7 +28,7 @@ npm run record:nws        # record the weather service's real responses for the 
 npm run drift:verify      # design-delta: every contract against its code and styles
 npm run scaffold -- name  # a new component directory plus a draft contract
 npm run storybook         # the stories, the Tokens page, the Design Drift page
-npm run typecheck         # tsc --noEmit: app, components, .storybook, types, vitest.setup.ts
+npm run typecheck         # tsc --noEmit: app, components, .storybook, types, vitest.setup.ts, vitest.global-setup.ts
 ```
 
 Accessibility: every component test calls `expectNoViolations` (`test-utils/axe.ts`, axe-core in jsdom), so a violation fails the gate; fix the component, never the rule. The Storybook a11y addon only shows a panel and fails nothing; it is the only contrast check, since jsdom cannot measure contrast.

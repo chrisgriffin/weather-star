@@ -13,6 +13,7 @@ export default defineConfig({
       "components/**/*.test.tsx",
       "test-utils/**/*.test.ts",
     ],
+    globalSetup: ["./vitest.global-setup.ts"],
     setupFiles: ["./vitest.setup.ts"],
     css: { modules: { classNameStrategy: "non-scoped" } },
   },

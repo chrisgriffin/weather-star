@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs"
+
 import { expect, test, vi } from "vitest"
 
 import {
@@ -9,6 +11,8 @@ import {
   citiesOnMap,
   crowds,
   type KnownCity,
+  LABEL_FONT_PX,
+  LABEL_ICON_PX,
   labelBox,
   loadRadarCities,
   MAX_CITIES,
@@ -71,9 +75,9 @@ test("keeps every label whole on the map, clear of the others, across the lower 
 test("sizes a label by its name, never narrower than its reading (#60)", () => {
   const short = labelBox("Rome", 100, 100)
   const long = labelBox("Colorado Springs", 100, 100)
-  expect(short.right - short.left).toBe(68)
-  expect(long.right - long.left).toBe(128)
-  expect(long.bottom - long.top).toBe(52)
+  expect(short.right - short.left).toBe(108)
+  expect(long.right - long.left).toBe(192)
+  expect(long.bottom - long.top).toBe(86)
 })
 
 test("prefers the bigger of two crowded cities (#60)", () => {
@@ -127,4 +131,15 @@ test("every listed city has a name and a place in the US (#60)", () => {
     expect(c.longitude).toBeLessThan(-66)
     expect(c.longitude).toBeGreaterThan(-180)
   }
+})
+
+test("the label box spaces labels at the stylesheet's sizes: 30px text and a 56px icon (#129)", () => {
+  const css = readFileSync("app/screens/local-radar.module.css", "utf8")
+  const tokens = readFileSync("tokens/css/tokens.css", "utf8")
+  const city = css.match(/\.city \{[^}]*\}/)![0]
+  const size = city.match(/font-size: var\((--ws-font-size-[a-z0-9]+)\)/)![1]
+  expect(tokens).toContain(`${size}: ${LABEL_FONT_PX}px;`)
+  const icon = css.match(/\.icon \{[^}]*\}/)![0]
+  expect(icon).toContain(`width: ${LABEL_ICON_PX}px;`)
+  expect(icon).toContain(`height: ${LABEL_ICON_PX}px;`)
 })

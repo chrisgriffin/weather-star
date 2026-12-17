@@ -4,6 +4,8 @@
   inset: auto var(--ws-inset-md) var(--ws-inset-md) auto;
   display: flex;
   gap: var(--ws-inline-sm);
+  color: var(--ws-color-broadcast-text);
+  filter: drop-shadow(1px 1px 0 var(--ws-color-broadcast-shadow));
 }
 
 .panel {

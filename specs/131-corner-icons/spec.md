@@ -15,10 +15,11 @@ Chris asked for icons instead of words on the two controls in the window's botto
 2. Each is named "Settings", "Play music" or "Pause music", by `aria-label` and as a tooltip.
 3. The corner no longer fades after idle seconds.
 4. The icons are bare, in the screen's text color at half opacity, with no background or border; hover or focus brings them to full.
+5. Both are the design system's `Button`, in a new `ghost` variant, not a separate app button.
 
 ## Success criteria
 
-- [ ] **Runnable:** `npx vitest run app/corner-button app/music app/settings-panel` passes.
+- [ ] **Runnable:** `npx vitest run components/button app/music app/settings-panel` passes.
 - [ ] The Settings opener is a gear icon and the music's Play/Pause a triangle or two bars, each named "Settings", "Play music" or "Pause music" for screen readers and as a tooltip.
 - [ ] The corner no longer fades when idle.
 - [ ] The icons are bare (no background or border) at half opacity, full on hover or focus.

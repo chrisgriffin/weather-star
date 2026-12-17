@@ -22,7 +22,7 @@ Four components under `components/`, each a directory of the same seven files: `
 | Component | What it shows |
 | --- | --- |
 | `badge` | The minimal component, the one to copy. |
-| `button` | Enum props with defaults, an icon slot, and a design-only `state` axis the code must not carry. |
+| `button` | Enum props with defaults, an icon slot (alone, named by `aria-label`, in the bare `ghost` variant), and a design-only `state` axis the code must not carry. |
 | `card` | Composition: `Card` and `Card.Header` are two contracts in one directory, each against its file. |
 | `broadcast-frame` | The app's own: the frame every forecast screen shares, 640 by 480 or the size the app's stage gives it, a header band, below a blank strip of sky, with a logo box, a two-line title and a clock slot (the clock's letters stretched wide, as the broadcasts' were), the content panel (its edges glowing inward, or left off so a map runs edge to edge), a `radar` tone with its own lavender header and no bar, and a bottom bar edged along its top in black over white. |
 | `condition-icon` | The app's own: a large outlined picture of the sky, clear, partly cloudy or cloudy by day or night, rain, snow, thunderstorms or fog. |

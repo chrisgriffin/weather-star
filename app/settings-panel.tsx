@@ -8,7 +8,6 @@ import {
 } from "react"
 
 import { Button } from "../components/button"
-import { CornerButton } from "./corner-button"
 import { GearIcon } from "./icons"
 import type { Settings } from "./settings"
 import styles from "./settings-panel.module.css"
@@ -146,10 +145,12 @@ export function SettingsPanel({
     return (
       <div className={styles.opener} ref={opener}>
         {beside}
-        <CornerButton
+        <Button
+          variant="ghost"
           data-settings-opener=""
-          label="Settings"
-          icon={<GearIcon />}
+          aria-label="Settings"
+          title="Settings"
+          iconBefore={<GearIcon />}
           onClick={() => setOpen(true)}
         />
       </div>

@@ -7,12 +7,14 @@ Vite 8, React 19, TypeScript, CSS Modules, Vitest; stylesheets hold to the `--ws
 ## Design
 
 - `app/icons.tsx`: gear, play and pause on a 24-unit grid in `currentColor`, hidden from assistive technology.
-- `app/corner-button.tsx` and `.module.css`: an icon-only button named by `aria-label` and `title`; bare, in `--ws-color-broadcast-text` at opacity 0.5 with a small drop shadow, full on hover or focus.
-- `app/music-button.tsx`: a corner button with the play or pause icon.
-- `app/settings-panel.tsx`: the opener is a corner button with the gear; the idle fade (`useAwake`, `IDLE_MS`, `data-idle`) is removed.
+- `components/button`: a `ghost` variant (bare, in the color around it, opacity 0.5, full on hover or focus) and an optional label, so an icon alone is named by `aria-label`; its contract, Code Connect and stories follow.
+- `app/settings-panel.module.css`: the opener sets `--ws-color-broadcast-text` and a small drop shadow for the icons in it.
+- `app/music-button.tsx`: a ghost `Button` with the play or pause icon.
+- `app/settings-panel.tsx`: the opener is a ghost `Button` with the gear; the idle fade (`useAwake`, `IDLE_MS`, `data-idle`) is removed.
 
 ## Surfaces touched
 
 - `README.md` — the Play/Pause icon beside the Settings gear.
-- `docs/architecture.md` — `icons.tsx`, `corner-button.tsx`, the corner always in place.
-- `docs/testing.md` — `app/corner-button.test.tsx`, the icon tests, the opener staying in sight.
+- `README.md` — the `button` row names the `ghost` variant.
+- `docs/architecture.md` — `icons.tsx`, the ghost `Button`, the corner always in place.
+- `docs/testing.md` — the ghost tests in `button.test.tsx`, the icon tests, the opener staying in sight.

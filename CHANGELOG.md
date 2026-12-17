@@ -3,6 +3,12 @@
 Entries start with the first release; `release-pr.yml` writes each one from
 the Conventional Commits since the previous tag.
 
+## [0.2.0](https://github.com/chrisgriffin/weather-star/compare/v0.1.0...v0.2.0) (2026-12-16)
+
+### Features
+
+* **app:** close the Settings panel from an x at its top ([d148be3](https://github.com/chrisgriffin/weather-star/commit/d148be36d9048081e4f20adc1c4e9224accb0576)), closes [#132](https://github.com/chrisgriffin/weather-star/issues/132) [#141](https://github.com/chrisgriffin/weather-star/issues/141)
+
 ## 0.1.0 (2026-12-16)
 
 ### Features

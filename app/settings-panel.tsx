@@ -8,7 +8,7 @@ import {
 } from "react"
 
 import { Button } from "../components/button"
-import { GearIcon } from "./icons"
+import { CloseIcon, GearIcon } from "./icons"
 import type { Settings } from "./settings"
 import styles from "./settings-panel.module.css"
 import { type Place, searchPlaces } from "./weather/location"
@@ -166,6 +166,14 @@ export function SettingsPanel({
         if (event.key === "Escape") close()
       }}
     >
+      <Button
+        className={styles.close}
+        variant="ghost"
+        aria-label="Close settings"
+        title="Close"
+        iconBefore={<CloseIcon />}
+        onClick={close}
+      />
       <Choice
         legend="Units"
         name={`${name}-units`}
@@ -236,9 +244,6 @@ export function SettingsPanel({
       <div className={styles.actions}>
         <Button size="sm" variant="outline" onClick={() => void askBrowser()}>
           Use my location
-        </Button>
-        <Button size="sm" variant="outline" onClick={close}>
-          Close
         </Button>
       </div>
     </div>

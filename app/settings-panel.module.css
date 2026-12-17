@@ -116,6 +116,12 @@
   color: inherit;
 }
 
+/* In the panel's top corner, level with its first choice, taking no row. */
+.close {
+  position: absolute;
+  inset: var(--ws-inset-xs) var(--ws-inset-xs) auto auto;
+}
+
 .actions {
   display: flex;
   gap: var(--ws-inline-sm);

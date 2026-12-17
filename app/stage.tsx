@@ -40,8 +40,12 @@ export function fitScreen(width: number, height: number) {
  */
 export const FOOTER_STRIP = 32
 
-/** The window's height less the footer's strip: what the screen may fill. */
-const roomHeight = () => window.innerHeight - FOOTER_STRIP
+/**
+ * The window's height less the footer's strip: what the screen may fill. A
+ * window no taller than the strip still leaves a pixel, so the scale stays
+ * positive rather than flipping or zeroing the screen.
+ */
+const roomHeight = () => Math.max(1, window.innerHeight - FOOTER_STRIP)
 
 const windowScreen = () => fitScreen(window.innerWidth, roomHeight())
 

@@ -335,3 +335,37 @@ test("has no accessibility violations", async () => {
   const { container } = render(<Stage>screen</Stage>)
   await expectNoViolations(container)
 })
+
+test("a window no taller than the footer's strip keeps a positive scale, at first and after a resize", () => {
+  const scaleOf = () =>
+    Number(
+      screen
+        .getByTestId("stage-screen")
+        .style.getPropertyValue("--screen-scale"),
+    )
+  window.innerWidth = 1920
+  for (const height of [FOOTER_STRIP, FOOTER_STRIP - 10, 0]) {
+    window.innerHeight = height
+    const { unmount } = render(<Stage>{null}</Stage>)
+    expect(scaleOf()).toBeGreaterThan(0)
+    expect(Number.isFinite(scaleOf())).toBe(true)
+    unmount()
+  }
+  vi.useFakeTimers()
+  try {
+    window.innerHeight = 1080 + FOOTER_STRIP
+    render(<Stage>{null}</Stage>)
+    for (const height of [FOOTER_STRIP, FOOTER_STRIP - 10, 0]) {
+      act(() => {
+        window.innerHeight = height
+        window.dispatchEvent(new Event("resize"))
+      })
+      expect(scaleOf()).toBeGreaterThan(0)
+      act(() => vi.advanceTimersByTime(RESIZE_SETTLE_MS))
+      expect(scaleOf()).toBeGreaterThan(0)
+      expect(Number.isFinite(scaleOf())).toBe(true)
+    }
+  } finally {
+    vi.useRealTimers()
+  }
+})

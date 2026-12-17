@@ -369,3 +369,25 @@ test("a window no taller than the footer's strip keeps a positive scale, at firs
     vi.useRealTimers()
   }
 })
+
+test("index.html's hide rule hides only the crawler copy, never the stage that replaces it (#145)", () => {
+  const html = readFileSync("index.html", "utf8")
+  const selector = /<style>[\s\S]*?([^{}]+?)\s*\{\s*display: none;/
+    .exec(html)![1]!
+    .trim()
+  const page = new DOMParser().parseFromString(html, "text/html")
+  expect(page.querySelector(selector)?.querySelector("h1")?.textContent).toBe(
+    "VaporWeather 9000",
+  )
+  const root = document.body.appendChild(document.createElement("div"))
+  root.id = "root"
+  render(
+    <Stage>
+      <p>screen</p>
+    </Stage>,
+    { container: root },
+  )
+  expect(root.querySelector("main")).not.toBeNull()
+  expect(document.querySelector(selector)).toBeNull()
+  root.remove()
+})

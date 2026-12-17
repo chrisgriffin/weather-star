@@ -109,3 +109,17 @@ test("the preview image is a 1200 by 630 PNG (#100)", () => {
   expect(png.subarray(1, 4).toString()).toBe("PNG")
   expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630])
 })
+
+test("the page starts in the tube's black, and the description is never shown, only read by crawlers (#145)", () => {
+  const tokens = read("tokens/css/tokens.css")
+  const token = (name: string) =>
+    new RegExp(`--ws-${name}:\\s*([^;]+);`).exec(tokens)![1]!.trim()
+  const style = /<style>([\s\S]*?)<\/style>/.exec(page.head.innerHTML)![1]!
+  expect(style).toContain(
+    `html {\n        background: ${token("color-broadcast-shadow")};`,
+  )
+  expect(style).toMatch(/#root > main\[data-crawler-copy\] \{\s*display: none;/)
+  expect(page.head.innerHTML).not.toContain("<noscript>")
+  // Still in the HTML for a crawler.
+  expect(page.querySelector("#root > main h1")?.textContent).toBe(NAME)
+})

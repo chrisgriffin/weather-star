@@ -197,3 +197,17 @@ test("the button names what a press does, and a first press on it while held pla
   expect(screen.getByRole("button", { name: "Play music" })).toBeInTheDocument()
   await expectNoViolations(container)
 })
+
+test("the button is an icon: a triangle to play, two bars to pause (#125)", async () => {
+  const { player, create } = fake(false)
+  render(<Harness create={create} />)
+  await settle()
+  const play = screen.getByRole("button", { name: "Play music" })
+  expect(play.querySelectorAll("svg path")).toHaveLength(1)
+  expect(play).toHaveTextContent("")
+
+  player.allowed = true
+  await userEvent.setup().click(play)
+  const pause = screen.getByRole("button", { name: "Pause music" })
+  expect(pause.querySelectorAll("svg rect")).toHaveLength(2)
+})

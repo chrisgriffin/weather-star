@@ -1,0 +1,24 @@
+/* A square icon button, solid so it reads over any screen behind it. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--ws-inset-xs);
+  border: var(--ws-border-default) solid var(--ws-color-accent-default);
+  border-radius: var(--ws-radius-md);
+  background: var(--ws-color-bg-surface-raised);
+  color: var(--ws-color-accent-default);
+  font-size: var(--ws-font-size-md);
+  line-height: var(--ws-line-height-tight);
+  cursor: pointer;
+  transition: background-color var(--ws-duration-fast) var(--ws-easing-standard);
+}
+
+.button:hover {
+  background: var(--ws-color-accent-subtle);
+}
+
+.button:focus-visible {
+  outline: var(--ws-border-strong) solid var(--ws-color-border-focus);
+  outline-offset: var(--ws-border-strong);
+}

@@ -1,4 +1,5 @@
-import { Button } from "../components/button"
+import { CornerButton } from "./corner-button"
+import { PauseIcon, PlayIcon } from "./icons"
 import { MUSIC_BUTTON_ATTRIBUTE } from "./music"
 
 export interface MusicButtonProps {
@@ -11,13 +12,11 @@ export interface MusicButtonProps {
 /** Play/Pause for the background music, beside the Settings opener. */
 export function MusicButton({ playing, onToggle }: MusicButtonProps) {
   return (
-    <Button
-      size="sm"
-      variant="outline"
+    <CornerButton
+      label={playing ? "Pause music" : "Play music"}
+      icon={playing ? <PauseIcon /> : <PlayIcon />}
       onClick={onToggle}
       {...{ [MUSIC_BUTTON_ATTRIBUTE]: "" }}
-    >
-      {playing ? "Pause music" : "Play music"}
-    </Button>
+    />
   )
 }

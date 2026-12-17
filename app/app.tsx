@@ -21,6 +21,8 @@ import { TitleCard } from "./screens/title-card"
 import { TravelForecastPanel } from "./screens/travel-forecast"
 import { ScreenGuard } from "./screen-guard"
 import { type Settings, useSettings } from "./settings"
+import { useMusic } from "./music"
+import { MusicButton } from "./music-button"
 import { SettingsPanel } from "./settings-panel"
 import { Stage, useWindowScreen } from "./stage"
 import { conditionLines, Ticker, useTickerState } from "./ticker"
@@ -190,6 +192,7 @@ export function App({
     navigator.geolocation,
   )
   const [settings, changeSettings] = useSettings(storage)
+  const music = useMusic()
   const { units } = settings
   const current = useLoad(place.location, loadCurrentConditions)
   const imperialForecast = useLoad(place.location, loadForecast)
@@ -314,6 +317,9 @@ export function App({
           onChange={changeSettings}
           onChoose={place.choose}
           onAskBrowser={place.askBrowser}
+          beside={
+            <MusicButton playing={music.playing} onToggle={music.toggle} />
+          }
         />
       </aside>
     </>

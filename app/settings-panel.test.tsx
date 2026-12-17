@@ -70,6 +70,21 @@ test("Escape closes it", async () => {
   expect(screen.queryByRole("dialog")).toBeNull()
 })
 
+test("closing hands focus back to Settings, not to what sits beside it (#125)", async () => {
+  const { user, onChoose } = setup({
+    beside: <button type="button">Pause music</button>,
+  })
+  await user.click(screen.getByRole("button", { name: "Settings" }))
+  await user.keyboard("{Escape}")
+  expect(screen.getByRole("button", { name: "Settings" })).toHaveFocus()
+
+  await user.click(screen.getByRole("button", { name: "Settings" }))
+  await user.type(screen.getByLabelText("City or ZIP"), "Portland{Enter}")
+  await user.click(screen.getByRole("button", { name: "Portland, Maine" }))
+  expect(onChoose).toHaveBeenCalledWith(maine)
+  expect(screen.getByRole("button", { name: "Settings" })).toHaveFocus()
+})
+
 test("has no accessibility violations, closed or open with matches", async () => {
   const { user } = setup()
   await expectNoViolations(document.body)
@@ -147,4 +162,25 @@ test("the dialog never grows past a short window's top: it scrolls instead (#118
     /max-height: calc\( 100vh - 4 \* var\(--ws-inset-md\) - 2 \* var\(--ws-border-default\) \);/,
   )
   expect(panel).toContain("overflow-y: auto;")
+})
+
+test("the panel credits the music, linking the artist and the license (#125)", async () => {
+  const { user } = setup()
+  await user.click(screen.getByRole("button", { name: "Settings" }))
+  expect(screen.getByRole("link", { name: "Purrple Cat" })).toHaveAttribute(
+    "href",
+    "https://purrplecat.itch.io",
+  )
+  expect(screen.getByRole("link", { name: "CC BY 4.0" })).toHaveAttribute(
+    "href",
+    "https://creativecommons.org/licenses/by/4.0/",
+  )
+})
+
+test("what comes beside the opener sits in its corner and fades with it (#125)", () => {
+  setup({ beside: <button type="button">Play music</button> })
+  const box = screen.getByRole("button", { name: "Settings" }).parentElement!
+  expect(box).toContainElement(
+    screen.getByRole("button", { name: "Play music" }),
+  )
 })

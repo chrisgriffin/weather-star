@@ -2,7 +2,7 @@
 
 > A free browser weather app in the style of 1990s cable TV local forecasts, with live National Weather Service data for any US city or ZIP.
 
-VaporWeather 9000 cycles five screens about every ten seconds, as cable local forecasts did: Current Conditions, Local Forecast, Extended Forecast, Local Radar and Travel Forecast. It covers the United States only, since its data comes from the National Weather Service. Settings choose the place (a city, a ZIP or the browser's position), imperial or metric units, and a 12- or 24-hour clock. It needs JavaScript, no account and no key.
+VaporWeather 9000 cycles five screens about every ten seconds, as cable local forecasts did: Current Conditions, Local Forecast, Extended Forecast, Local Radar and Travel Forecast. It covers the United States only, since its data comes from the National Weather Service. Settings choose the place (a city, a ZIP or the browser's position), imperial or metric units, and a 12- or 24-hour clock. Slow lo-fi music plays underneath, with a Play/Pause button beside Settings. It needs JavaScript, no account and no key.
 
 ## App
 

@@ -1,4 +1,11 @@
-import { type FormEvent, useEffect, useId, useRef, useState } from "react"
+import {
+  type FormEvent,
+  type ReactNode,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react"
 
 import { Button } from "../components/button"
 import type { Settings } from "./settings"
@@ -16,6 +23,8 @@ export interface SettingsPanelProps {
   onAskBrowser: () => Promise<boolean>
   /** Searches for places; the geocoder by default, a fake in tests. */
   search?: (query: string) => Promise<Place[]>
+  /** Shown beside the opener, and fading with it: the music's Play/Pause. */
+  beside?: ReactNode
 }
 
 const UNIT_CHOICES: [Settings["units"], string][] = [
@@ -103,6 +112,7 @@ export function SettingsPanel({
   onChoose,
   onAskBrowser,
   search = searchPlaces,
+  beside,
 }: SettingsPanelProps) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState("")
@@ -115,11 +125,15 @@ export function SettingsPanel({
   const opener = useRef<HTMLDivElement>(null)
   const awake = useAwake(IDLE_MS)
 
-  // Focus moves into the panel, on the chosen units, when it opens and back to its opener after.
+  // Focus moves into the panel, on the chosen units, when it opens and back to the Settings button after,
+  // never to what sits beside it.
   useEffect(() => {
     if (open)
       dialog.current?.querySelector<HTMLInputElement>("input:checked")?.focus()
-    else if (wasOpen.current) opener.current?.querySelector("button")?.focus()
+    else if (wasOpen.current)
+      opener.current
+        ?.querySelector<HTMLButtonElement>("[data-settings-opener]")
+        ?.focus()
     wasOpen.current = open
   }, [open])
 
@@ -160,7 +174,13 @@ export function SettingsPanel({
         data-idle={awake ? undefined : ""}
         ref={opener}
       >
-        <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
+        {beside}
+        <Button
+          data-settings-opener=""
+          size="sm"
+          variant="outline"
+          onClick={() => setOpen(true)}
+        >
           Settings
         </Button>
       </div>
@@ -228,6 +248,20 @@ export function SettingsPanel({
       )}
       <p className={styles.note} role="status">
         {note}
+      </p>
+      <p className={styles.credit}>
+        Music:{" "}
+        <a href="https://purrplecat.itch.io" target="_blank" rel="noreferrer">
+          Purrple Cat
+        </a>
+        ,{" "}
+        <a
+          href="https://creativecommons.org/licenses/by/4.0/"
+          target="_blank"
+          rel="noreferrer"
+        >
+          CC BY 4.0
+        </a>
       </p>
       <div className={styles.actions}>
         <Button size="sm" variant="outline" onClick={() => void askBrowser()}>

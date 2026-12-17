@@ -197,6 +197,7 @@ export function LocalRadarPanel({
         aria-hidden="true"
       >
         {map && <path className={styles.land} d={map.land} />}
+        {map && <path className={styles.lakes} d={map.lakes} />}
         {map && <path className={styles.borders} d={map.borders} />}
       </svg>
       {RADAR_FRAMES.map((name, i) => (

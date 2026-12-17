@@ -7,9 +7,11 @@ import type { ScreenSize } from "../screen-size"
 import { MAP, projector, ZOOM } from "./map"
 
 export interface Basemap {
-  /** The states filled: the land. */
+  /** The states and the neighboring countries filled: the land. */
   land: string
-  /** The lines between states. */
+  /** The lakes, water over the land. */
+  lakes: string
+  /** The lines between states, and between countries. */
   borders: string
 }
 
@@ -63,29 +65,67 @@ export function pathFor(geometry: Geometry, project: Project): string {
 }
 
 type States = Topology<{ states: GeometryCollection }>
+type NorthAmerica = Topology<{
+  countries: GeometryCollection
+  lakes: GeometryCollection
+}>
+
+/** Each polygon of a geometry, so a big country is drawn only where it is near. */
+const polygonsOf = (geometry: Geometry): Position[][][] =>
+  geometry.type === "Polygon"
+    ? [geometry.coordinates]
+    : geometry.type === "MultiPolygon"
+      ? geometry.coordinates
+      : []
 
 /**
  * The map under the radar: the US states from `us-atlas` (Census
- * boundaries, 1:10m), projected onto the radar's grid around `center`.
- * Loaded on demand, so the other screens never pay for it.
+ * boundaries, 1:10m), and under them the other North American countries
+ * from `sane-topojson` (Natural Earth, 1:50m), so Canada, Mexico and the
+ * islands near a border are land, not water; with Natural Earth's lakes
+ * over both as water, since a country's outline runs through a lake.
+ * Projected onto the radar's grid around `center`, and loaded on demand,
+ * so the other screens never pay for it.
  */
 export async function loadBasemap(
   center: Location,
   map: ScreenSize = MAP,
 ): Promise<Basemap> {
-  const { default: atlas } = await import("us-atlas/states-10m.json")
-  const topology = atlas as unknown as States
+  const [{ default: us }, { default: continent }] = await Promise.all([
+    import("us-atlas/states-10m.json"),
+    import("sane-topojson/dist/north-america_50m.json"),
+  ])
+  const states = us as unknown as States
+  const world = continent as unknown as NorthAmerica
   const { project } = projector(center, ZOOM, map)
-  const states = feature(topology, topology.objects.states)
-  const borders = mesh(topology, topology.objects.states, (a, b) => a !== b)
-  return {
-    land: states.features
-      .filter(f => nearMap(project, positionsOf(f.geometry), map))
-      .map(f => pathFor(f.geometry, project))
-      .join(""),
-    borders: borders.coordinates
-      .filter(l => nearMap(project, l, map))
+  const near = (positions: Position[]) => nearMap(project, positions, map)
+  const polygons = (geometries: Geometry[]) =>
+    geometries
+      .flatMap(polygonsOf)
+      .filter(polygon => near(polygon.flat()))
+      .map(coordinates => pathFor({ type: "Polygon", coordinates }, project))
+  const lines = (coordinates: Position[][]) =>
+    coordinates
+      .filter(near)
       .map(l => pathFor({ type: "LineString", coordinates: l }, project))
-      .join(""),
+  const abroad = feature(world, world.objects.countries).features.filter(
+    f => f.id !== "USA",
+  )
+  const home = feature(states, states.objects.states)
+    .features.filter(f => near(positionsOf(f.geometry)))
+    .map(f => pathFor(f.geometry, project))
+  return {
+    land: [...polygons(abroad.map(f => f.geometry)), ...home].join(""),
+    lakes: polygons(
+      feature(world, world.objects.lakes).features.map(f => f.geometry),
+    ).join(""),
+    borders: [
+      ...lines(
+        mesh(states, states.objects.states, (a, b) => a !== b).coordinates,
+      ),
+      ...lines(
+        mesh(world, world.objects.countries, (a, b) => a !== b).coordinates,
+      ),
+    ].join(""),
   }
 }

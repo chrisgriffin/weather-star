@@ -20,6 +20,11 @@
   fill: var(--ws-color-broadcast-map-land);
 }
 
+/* Over the land: a country's outline runs through a lake. */
+.lakes {
+  fill: var(--ws-color-broadcast-map-water);
+}
+
 .borders {
   fill: none;
   stroke: var(--ws-color-broadcast-map-border);

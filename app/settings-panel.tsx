@@ -8,7 +8,7 @@ import {
 } from "react"
 
 import { Button } from "../components/button"
-import { CloseIcon, GearIcon } from "./icons"
+import { CloseIcon, GearIcon, LocateIcon } from "./icons"
 import type { Settings } from "./settings"
 import styles from "./settings-panel.module.css"
 import { type Place, searchPlaces } from "./weather/location"
@@ -195,8 +195,17 @@ export function SettingsPanel({
         choices={CRT_CHOICES}
         onPick={crt => onChange({ crt })}
       />
-      <form className={styles.search} onSubmit={submit} aria-label="Location">
-        <label htmlFor={inputId}>City or ZIP</label>
+      <form className={styles.search} onSubmit={submit}>
+        <label htmlFor={inputId}>Location</label>
+        <Button
+          className={styles.locate}
+          size="sm"
+          variant="outline"
+          aria-label="Use my location"
+          title="Use my location"
+          iconBefore={<LocateIcon />}
+          onClick={() => void askBrowser()}
+        />
         <input
           id={inputId}
           className={styles.input}
@@ -241,11 +250,6 @@ export function SettingsPanel({
           CC BY 4.0
         </a>
       </p>
-      <div className={styles.actions}>
-        <Button size="sm" variant="outline" onClick={() => void askBrowser()}>
-          Use my location
-        </Button>
-      </div>
     </div>
   )
 }

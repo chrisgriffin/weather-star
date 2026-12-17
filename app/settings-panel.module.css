@@ -60,11 +60,19 @@
   accent-color: var(--ws-color-border-focus);
 }
 
+/* Use my location, the field, then Search, on one row. */
 .search {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: auto 1fr auto;
   gap: var(--ws-stack-xs) var(--ws-inline-sm);
-  align-items: center;
+  align-items: stretch;
+}
+
+/* Square, as tall as the field beside it. */
+.locate {
+  aspect-ratio: 1;
+  justify-content: center;
+  padding-inline: 0;
 }
 
 .search label {
@@ -120,10 +128,4 @@
 .close {
   position: absolute;
   inset: var(--ws-inset-xs) var(--ws-inset-xs) auto auto;
-}
-
-.actions {
-  display: flex;
-  gap: var(--ws-inline-sm);
-  justify-content: end;
 }

@@ -31,7 +31,7 @@ function setup(overrides = {}) {
 test("searches a city, offers the matches, and hands back the one picked (#47)", async () => {
   const { user, search, onChoose } = setup()
   await user.click(screen.getByRole("button", { name: "Settings" }))
-  await user.type(screen.getByLabelText("City or ZIP"), "Portland{Enter}")
+  await user.type(screen.getByLabelText("Location"), "Portland{Enter}")
   expect(search).toHaveBeenCalledWith("Portland")
   await user.click(screen.getByRole("button", { name: "Portland, Maine" }))
   expect(onChoose).toHaveBeenCalledWith(maine)
@@ -46,7 +46,7 @@ test("says when nothing matches, and when the search fails (#47)", async () => {
     .mockRejectedValueOnce(new Error("The place search answered 500"))
   const { user } = setup({ search })
   await user.click(screen.getByRole("button", { name: "Settings" }))
-  await user.type(screen.getByLabelText("City or ZIP"), "Nowhere{Enter}")
+  await user.type(screen.getByLabelText("Location"), "Nowhere{Enter}")
   expect(screen.getByRole("status")).toHaveTextContent("No US place matches")
   await user.click(screen.getByRole("button", { name: "Search" }))
   expect(screen.getByRole("status")).toHaveTextContent("answered 500")
@@ -81,7 +81,7 @@ test("closing hands focus back to Settings, not to what sits beside it (#125)", 
   expect(screen.getByRole("button", { name: "Settings" })).toHaveFocus()
 
   await user.click(screen.getByRole("button", { name: "Settings" }))
-  await user.type(screen.getByLabelText("City or ZIP"), "Portland{Enter}")
+  await user.type(screen.getByLabelText("Location"), "Portland{Enter}")
   await user.click(screen.getByRole("button", { name: "Portland, Maine" }))
   expect(onChoose).toHaveBeenCalledWith(maine)
   expect(screen.getByRole("button", { name: "Settings" })).toHaveFocus()
@@ -91,7 +91,7 @@ test("has no accessibility violations, closed or open with matches", async () =>
   const { user } = setup()
   await expectNoViolations(document.body)
   await user.click(screen.getByRole("button", { name: "Settings" }))
-  await user.type(screen.getByLabelText("City or ZIP"), "Portland{Enter}")
+  await user.type(screen.getByLabelText("Location"), "Portland{Enter}")
   await screen.findByRole("button", { name: "Portland, Oregon" })
   await expectNoViolations(document.body)
 })
@@ -129,7 +129,7 @@ test("opens on the chosen units, and offers units, the clock and the CRT effect 
   expect(crt).toContainElement(screen.getByRole("radio", { name: "Off" }))
   expect(screen.getByRole("radio", { name: "Off" })).toBeChecked()
   expect(crt).toContainElement(screen.getByRole("radio", { name: "On" }))
-  expect(screen.getByLabelText("City or ZIP")).toBeInTheDocument()
+  expect(screen.getByLabelText("Location")).toBeInTheDocument()
   expect(screen.queryByRole("button", { name: "Change location" })).toBeNull()
 })
 
@@ -196,4 +196,26 @@ test("an x at the panel's top closes it, and is its only close button (#141)", a
   )
   await user.click(close)
   expect(screen.queryByRole("dialog")).toBeNull()
+})
+
+test("Use my location is the locate icon, left of the Location field, with Search on the same row (#149)", async () => {
+  const { user } = setup()
+  await user.click(screen.getByRole("button", { name: "Settings" }))
+  const locate = screen.getByRole("button", { name: "Use my location" })
+  expect(locate).toHaveAttribute("title", "Use my location")
+  expect(locate).toHaveTextContent("")
+  expect(locate.querySelector("svg")).toHaveAttribute("aria-hidden", "true")
+  const field = screen.getByLabelText("Location")
+  const search = screen.getByRole("button", { name: "Search" })
+  const row = field.parentElement
+  expect(row).toBe(locate.parentElement)
+  expect(row).toBe(search.parentElement)
+  const order = [...(row?.children ?? [])]
+  expect(order.indexOf(locate)).toBe(order.indexOf(field) - 1)
+  expect(order.indexOf(search)).toBe(order.indexOf(field) + 1)
+  expect(
+    screen.getAllByRole("button", { name: "Use my location" }),
+  ).toHaveLength(1)
+  const css = readFileSync("app/settings-panel.module.css", "utf8")
+  expect(css).toMatch(/\.search\s*{[^}]*grid-template-columns:\s*auto 1fr auto/)
 })

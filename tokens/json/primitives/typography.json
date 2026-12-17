@@ -19,6 +19,10 @@
     "roboto-condensed": {
       "$type": "fontFamily",
       "$value": ["Roboto Condensed", "Arial Narrow", "sans-serif"]
+    },
+    "ubuntu-mono": {
+      "$type": "fontFamily",
+      "$value": ["Ubuntu Mono", "ui-monospace", "monospace"]
     }
   },
   "font-weight": {

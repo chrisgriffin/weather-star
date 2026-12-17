@@ -24,8 +24,12 @@ export interface RadarCity {
 export const LABEL_FONT_PX = 30
 /** A label's sky icon, about twice the text's height, as on the broadcasts' maps. */
 export const LABEL_ICON_PX = 56
-/** The width of one character of a label: VT323 is monospaced at 0.4em. */
-const CHAR = LABEL_FONT_PX * 0.4
+/**
+ * The width of one character of a label: Ubuntu Mono is monospaced at 0.5em,
+ * and the labels track it in by 0.06em, as tight as the broadcasts' lettering.
+ */
+export const LABEL_TRACKING_EM = -0.06
+const CHAR = LABEL_FONT_PX * (0.5 + LABEL_TRACKING_EM)
 /**
  * A label's size: the name's line (line-height 1) over the reading's, whose
  * icon sets its height; the reading is "100°" and its icon, 4px apart.

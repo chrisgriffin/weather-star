@@ -24,6 +24,11 @@
       "$type": "fontFamily",
       "$value": "{font-family.roboto-condensed}",
       "$description": "The logo's heavy condensed capitals, after the era's cable logos, whose face is Helvetica Condensed Black; set at font-weight.black."
+    },
+    "map": {
+      "$type": "fontFamily",
+      "$value": "{font-family.ubuntu-mono}",
+      "$description": "The Local Radar map's city names and temperatures: a tall, narrow monospace with feet on some letters (i, l, r, 1) and not others, like the broadcasts' regional maps; set at font-weight.bold."
     }
   },
   "font-weight": {

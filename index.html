@@ -78,6 +78,17 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400..600&family=VT323&family=Goudy+Bookletter+1911&family=Roboto+Condensed:wght@900&family=Courier+Prime:wght@700&display=swap"
     />
+    <!-- Before the script loads the tokens, the page is the tube's black
+         (broadcast-shadow), and the description below is never shown: it is
+         there for crawlers, which read the HTML, and the app replaces it. -->
+    <style>
+      html {
+        background: rgb(0% 0% 0%);
+      }
+      #root > main {
+        display: none;
+      }
+    </style>
   </head>
   <body>
     <!-- What a crawler, or a browser without JavaScript, reads; the app

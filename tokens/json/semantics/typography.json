@@ -27,8 +27,8 @@
     },
     "map": {
       "$type": "fontFamily",
-      "$value": "{font-family.ubuntu-mono}",
-      "$description": "The Local Radar map's city names and temperatures: a tall, narrow monospace with feet on some letters (i, l, r, 1) and not others, like the broadcasts' regional maps; set at font-weight.bold."
+      "$value": "{font-family.courier}",
+      "$description": "The Local Radar map's city names and temperatures: Courier, as the broadcasts' regional map lettering looks; set at font-weight.bold and tracked in."
     }
   },
   "font-weight": {

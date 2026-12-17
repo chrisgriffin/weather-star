@@ -189,6 +189,28 @@ test("the music starts with the page, its Play/Pause beside Settings (#125)", ()
   play.mockRestore()
 })
 
+test("Fullscreen sits between Play/Pause and Settings (#150)", () => {
+  Object.defineProperty(document, "fullscreenEnabled", {
+    configurable: true,
+    get: () => true,
+  })
+  try {
+    vi.stubGlobal("fetch", fakeNwsFetch())
+    render(<App introMs={0} />)
+    const corner = screen.getByRole("complementary", { name: "Settings" })
+    const names = within(corner)
+      .getAllByRole("button")
+      .map(button => button.getAttribute("aria-label"))
+    expect(names).toEqual([
+      expect.stringMatching(/^(Play|Pause) music$/),
+      "Fullscreen",
+      "Settings",
+    ])
+  } finally {
+    Reflect.deleteProperty(document, "fullscreenEnabled")
+  }
+})
+
 test("a place chosen in the picker loads there and is kept for the next visit (#47)", async () => {
   const { userEvent } = await import("@testing-library/user-event")
   const user = userEvent.setup()

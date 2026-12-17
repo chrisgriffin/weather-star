@@ -6,6 +6,7 @@ import { Clock } from "./clock"
 import { useCycle } from "./cycle"
 import { DevControls } from "./dev-controls"
 import { Footer } from "./footer"
+import { FullscreenButton } from "./fullscreen"
 import { INTRO_MS, useIntro } from "./intro"
 import { loadRadarCities } from "./radar/cities"
 import { CurrentConditionsPanel } from "./screens/current-conditions"
@@ -320,7 +321,10 @@ export function App({
           onChoose={place.choose}
           onAskBrowser={place.askBrowser}
           beside={
-            <MusicButton playing={music.playing} onToggle={music.toggle} />
+            <>
+              <MusicButton playing={music.playing} onToggle={music.toggle} />
+              <FullscreenButton />
+            </>
           }
         />
       </aside>

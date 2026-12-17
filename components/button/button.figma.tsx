@@ -13,6 +13,7 @@ figma.connect(
       variant: figma.enum("variant", {
         default: "default",
         outline: "outline",
+        ghost: "ghost",
       }),
       // The design tool toggles a fixed icon beside the label; code takes any node.
       iconBefore: figma.boolean("iconBefore", {

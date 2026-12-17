@@ -7,16 +7,8 @@
   gap: var(--ws-inline-sm);
   inset: auto var(--ws-inset-md) 0 auto;
   block-size: var(--ws-inset-xl);
-  opacity: 0.85;
-  transition-property: opacity;
-  transition-duration: var(--ws-duration-slow);
-  transition-timing-function: var(--ws-easing-standard);
-}
-
-/* Out of the picture, over the bar, until the pointer or a key moves; a
-   keyboard user tabbing to it brings it back by focus. */
-.opener[data-idle]:not(:focus-within) {
-  opacity: 0;
+  color: var(--ws-color-broadcast-text);
+  filter: drop-shadow(1px 1px 0 var(--ws-color-broadcast-shadow));
 }
 
 .panel {

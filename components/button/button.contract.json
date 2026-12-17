@@ -12,7 +12,8 @@
   "props": {
     "children": {
       "type": "string",
-      "_comment": "The label, text only."
+      "_comment": "The label, text only; left out for an icon alone, which `aria-label` names.",
+      "required": false
     },
     "size": {
       "type": "enum",
@@ -22,7 +23,7 @@
     },
     "variant": {
       "type": "enum",
-      "values": ["default", "outline"],
+      "values": ["default", "outline", "ghost"],
       "default": "default",
       "required": false
     },
@@ -136,6 +137,24 @@
             "color": {
               "token": "color.accent.default"
             }
+          }
+        },
+        {
+          "when": {
+            "variant": "ghost"
+          },
+          "padding": {
+            "block": {
+              "token": "inset.xs"
+            },
+            "inline": {
+              "token": "inset.xs"
+            }
+          },
+          "background": "raw(transparent)",
+          "color": "raw(inherit)",
+          "border": {
+            "color": "raw(transparent)"
           }
         }
       ]

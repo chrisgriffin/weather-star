@@ -8,7 +8,7 @@ const meta: Meta<typeof Button> = {
   tags: ["autodocs"],
   argTypes: {
     size: { control: "select", options: ["sm", "md", "lg"] },
-    variant: { control: "select", options: ["default", "outline"] },
+    variant: { control: "select", options: ["default", "outline", "ghost"] },
   },
   args: { children: "Button" },
 }
@@ -21,4 +21,13 @@ export const Small: Story = { args: { size: "sm" } }
 export const Large: Story = { args: { size: "lg" } }
 export const WithIcon: Story = {
   args: { iconBefore: <span aria-hidden="true">→</span>, children: "Continue" },
+}
+export const Ghost: Story = {
+  args: {
+    variant: "ghost",
+    children: undefined,
+    "aria-label": "Favorite",
+    title: "Favorite",
+    iconBefore: <span aria-hidden="true">★</span>,
+  },
 }

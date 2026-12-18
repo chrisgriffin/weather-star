@@ -3,6 +3,17 @@
 Entries start with the first release; `release-pr.yml` writes each one from
 the Conventional Commits since the previous tag.
 
+## [0.3.1](https://github.com/chrisgriffin/weather-star/compare/v0.3.0...v0.3.1) (2026-12-17)
+
+### Bug Fixes
+
+* **app:** center the gusts on their row so they stay level as the rows stretch ([#159](https://github.com/chrisgriffin/weather-star/issues/159)) ([c4433bd](https://github.com/chrisgriffin/weather-star/commit/c4433bd9f94a689971fe4db1416590cd5d714ffd))
+* **app:** pad Current Conditions' text off the panel's edges ([#159](https://github.com/chrisgriffin/weather-star/issues/159)) ([97f282b](https://github.com/chrisgriffin/weather-star/commit/97f282b2250a138ced37c505be7b84987bccb019))
+
+### Documentation
+
+* rewrite the README and docs for people ([#161](https://github.com/chrisgriffin/weather-star/issues/161)) ([2a6ee14](https://github.com/chrisgriffin/weather-star/commit/2a6ee14f643fd15fd0e65fe2311aa25de745bc96))
+
 ## [0.3.0](https://github.com/chrisgriffin/weather-star/compare/v0.2.1...v0.3.0) (2026-12-17)
 
 ### Features

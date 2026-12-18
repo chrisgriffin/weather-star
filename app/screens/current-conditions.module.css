@@ -1,9 +1,15 @@
-/* Seven rows at the broadcasts' pitch: the place and six readings on the
-   right, the temperature, sky and wind beside them on the left. */
+/* Seven rows, shared by both columns through subgrid: the place and six
+   readings on the right, the temperature, sky and wind beside them on the
+   left. They fill the panel between its padding, more at the top, where the
+   temperature reaches above its row, so the text sits clear of the panel's
+   edges at any window shape (#159). */
 .conditions {
   display: grid;
+  grid-template-rows: repeat(7, minmax(0, 1fr));
   grid-template-columns: 244px minmax(0, 1fr);
+  box-sizing: border-box;
   height: 100%;
+  padding-block: var(--ws-stack-lg) var(--ws-stack-md);
   font-size: var(--ws-font-size-3xl);
   line-height: var(--ws-line-height-tight);
 }
@@ -14,13 +20,14 @@
 
 .now {
   display: grid;
-  grid-template-rows: repeat(7, 42px);
+  grid-row: 1 / -1;
+  grid-template-rows: subgrid;
   place-items: center center;
   text-align: center;
 }
 
+/* Taller than its row, so centered on it rather than sat on its foot. */
 .temperature {
-  align-self: end;
   font-size: var(--ws-font-size-5xl);
 }
 
@@ -43,20 +50,21 @@
   height: 80px;
 }
 
-/* Level with the Pressure reading, the gusts under it. */
+/* Level with the Pressure reading, the gusts under it level with the next:
+   centered on their rows like every other part, since the rows stretch with
+   the window and a row-edge alignment drifts off both neighbours (#159). */
 .wind {
   grid-row: 6;
 }
 
 .gusts {
   grid-row: 7;
-  align-self: start;
 }
 
 .readings {
   display: grid;
-  grid-template-rows: 42px auto;
-  align-content: start;
+  grid-row: 1 / -1;
+  grid-template-rows: subgrid;
   align-items: center;
 }
 
@@ -69,7 +77,8 @@
 
 .list {
   display: grid;
-  grid-auto-rows: 42px;
+  grid-row: 2 / -1;
+  grid-template-rows: subgrid;
   align-items: center;
   margin: 0;
   padding-inline: var(--ws-inset-lg) var(--ws-inset-md);

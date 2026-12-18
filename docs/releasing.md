@@ -1,56 +1,33 @@
 # Releasing
 
-A release of VaporWeather 9000 (`weather-star` on GitHub) is a `vX.Y.Z` tag with a GitHub Release, whose notes are that version's `CHANGELOG.md` entry. The package is private: a release attaches no file and publishes to no registry.
+How a change to VaporWeather 9000 ships. A release is a `vX.Y.Z` tag and a GitHub Release. Nothing is published to a package registry.
 
-## How a release happens
+## The steps
 
-1. Work merges into `develop` through a PR.
-2. Every push to `develop` runs `release-pr.yml`. It computes the next
-   version from the Conventional Commits since the last `vX.Y.Z` tag,
-   updates `package.json` and `CHANGELOG.md`, and keeps one rolling
-   `release/next` PR into `main` up to date. A push that only merges `main`
-   back into `develop` has nothing to release and changes nothing.
-3. A human merges `release/next` into `main`. That merge is the release.
-4. The merge runs `create-github-release.yml`, which tags `vX.Y.Z` and
-   creates the GitHub Release from that version's `CHANGELOG.md` entry.
-5. `sync-main-to-develop.yml` merges `main` back into `develop`. When the
-   merge conflicts, or `develop`'s ruleset refuses the push, it opens a
-   `sync/main-to-develop-*` PR instead, for a human to merge.
+1. A PR merges into `develop`.
+2. `release-pr.yml` works out the next version from the commit messages and updates `package.json` and `CHANGELOG.md` in a rolling `release/next` PR into `main`.
+3. A person merges `release/next`. That merge is the release.
+4. `create-github-release.yml` tags the version and creates the GitHub Release from its changelog entry.
+5. `sync-main-to-develop.yml` merges `main` back into `develop`. If that conflicts, it opens a `sync/main-to-develop-*` PR for a person to merge.
 
-All three files are thin stubs calling the shared release workflows in the
-public `chrisgriffin/workflows` repo. The same push to `main` has Netlify build and publish the app and
-Storybook (`netlify.toml`), so they follow the release.
+The same merge has Netlify rebuild the live site and Storybook.
 
-## Versioning
+Merging `release/next` is the only manual step.
 
-- `feat` is a minor bump; `fix`, `perf` and every other type are a patch; a
-  `type!:` subject or a `BREAKING CHANGE:` footer is a major, or a minor
-  while the version is below `1.0.0`.
-- Tags are bare `vX.Y.Z`.
-- `release-pr.yml` pushes and opens the release PR with `RELEASE_PR_TOKEN`,
-  a personal access token, because GitHub starts no workflows for events
-  created by the built-in `GITHUB_TOKEN`: without it, the release PR's
-  checks never run on their own. With the secret unset, the shared body
-  falls back to `GITHUB_TOKEN`, which this repository does not let open a
-  pull request. A push to `develop` that must open the release PR then fails
-  the Release PR run at `gh pr create` with "GitHub Actions is not permitted
-  to create or approve pull requests" (#16); with a release PR already open,
-  the run takes the `gh pr edit` path and passes, but that PR's checks never
-  run. The fix is the repository secret, not the workflow;
-  `test-utils/workflow-stubs.test.ts` holds the stub to passing it.
+## Version numbers
+
+The commit types follow [Conventional Commits](https://www.conventionalcommits.org/).
+
+| Commit                                  | Bump                              |
+| --------------------------------------- | --------------------------------- |
+| `feat`                                  | Minor                             |
+| `fix`, `perf` and every other type      | Patch                             |
+| `type!:` or a `BREAKING CHANGE:` footer | Major, or minor while below 1.0.0 |
 
 ## Hotfixes
 
-A hotfix is only a change Chris calls a hotfix. It branches off `main` as
-`hotfix/<name>`, opens its PR into `main`, and bumps the patch version and
-adds its `CHANGELOG.md` entry in that same PR, because it never passes
-through `release-pr.yml`. Merging it runs steps 4 and 5 above.
+Only Chris calls a change a hotfix. A hotfix branches off `main` as `hotfix/<name>`, and its PR into `main` bumps the patch version and adds the changelog entry itself. Merging it runs steps 4 and 5.
 
-## What this repo ships
+## If the release PR stops updating
 
-- A tag and a GitHub Release, nothing more: `create-github-release.yml` passes no build command, no assets and no registry.
-- The app at [vaporweather9000.chrisgriffin.io](https://vaporweather9000.chrisgriffin.io/) and the Storybook under `storybook/` there, both rebuilt by Netlify (`netlify.toml`) from the same push to `main`.
-
-## Manual steps
-
-None. Merging the `release/next` PR is the only human step.
+`release-pr.yml` needs the `RELEASE_PR_TOKEN` repository secret, a personal access token. GitHub's built-in token can't open the PR in this repo, and checks never run on a PR it pushes. With the secret missing, the Release PR run fails at `gh pr create` with "GitHub Actions is not permitted to create or approve pull requests". Set the secret to fix it.

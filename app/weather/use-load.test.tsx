@@ -9,6 +9,18 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
+/**
+ * Mounts the hook on a two-minute interval with `load`, under fake timers, and
+ * runs it through its first load and its first reload.
+ */
+async function throughFirstReload(load: () => Promise<unknown>) {
+  const { result } = renderHook(() => useLoad(DEFAULT_LOCATION, load, 120_000))
+  await act(() => vi.advanceTimersByTimeAsync(0))
+  await act(() => vi.advanceTimersByTimeAsync(120_000))
+  expect(load).toHaveBeenCalledTimes(2)
+  return result
+}
+
 test("starts loading, then holds the data for the location", async () => {
   const load = vi.fn().mockResolvedValue(currentConditions)
   const { result } = renderHook(() => useLoad(DEFAULT_LOCATION, load))
@@ -126,10 +138,7 @@ test("a failed reload keeps the data on screen and starts no retries (#113)", as
     .mockResolvedValueOnce(currentConditions)
     .mockRejectedValueOnce(new Error("timeout"))
     .mockResolvedValue(currentConditions)
-  const { result } = renderHook(() => useLoad(DEFAULT_LOCATION, load, 120_000))
-  await act(() => vi.advanceTimersByTimeAsync(0))
-  await act(() => vi.advanceTimersByTimeAsync(120_000))
-  expect(load).toHaveBeenCalledTimes(2)
+  const result = await throughFirstReload(load)
   expect(result.current).toEqual({ status: "ready", data: currentConditions })
 
   await act(() => vi.advanceTimersByTimeAsync(119_999))
@@ -216,10 +225,7 @@ test("a reload that never answers keeps the data, and the next reload still come
     .mockResolvedValueOnce(currentConditions)
     .mockReturnValueOnce(new Promise(() => undefined))
     .mockResolvedValue({ ...currentConditions, temperature: 60 })
-  const { result } = renderHook(() => useLoad(DEFAULT_LOCATION, load, 120_000))
-  await act(() => vi.advanceTimersByTimeAsync(0))
-  await act(() => vi.advanceTimersByTimeAsync(120_000))
-  expect(load).toHaveBeenCalledTimes(2)
+  const result = await throughFirstReload(load)
 
   await act(() => vi.advanceTimersByTimeAsync(30_000))
   expect(result.current).toEqual({ status: "ready", data: currentConditions })

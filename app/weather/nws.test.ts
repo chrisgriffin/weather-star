@@ -11,6 +11,31 @@ import { loadCurrentConditions, NwsError } from "./nws"
 const atlanta = { latitude: 33.749, longitude: -84.388 }
 
 describe("loadCurrentConditions", () => {
+  /** An observation like the recorded one, but with no temperature. */
+  const noTemperature = {
+    properties: {
+      ...observationResponse.properties,
+      temperature: { unitCode: "wmoUnit:degC", value: null },
+    },
+  }
+
+  /**
+   * The recorded service, with `stations` as the nearest stations, where each
+   * observation whose URL `silent` matches has no temperature.
+   */
+  const silentStations = (
+    stations: unknown,
+    silent: (url: string) => boolean,
+  ): typeof fetch => {
+    const base = fakeNwsFetch({
+      stations: new Response(JSON.stringify(stations)),
+    })
+    return (input, init) =>
+      silent(String(input))
+        ? Promise.resolve(new Response(JSON.stringify(noTemperature)))
+        : base(input, init)
+  }
+
   test("follows point, stations and latest observation into US units", async () => {
     await expect(
       loadCurrentConditions(atlanta, fakeNwsFetch()),
@@ -109,17 +134,9 @@ describe("loadCurrentConditions", () => {
         ...stationsResponse.features,
       ],
     }
-    const noTemperature = {
-      properties: {
-        ...observationResponse.properties,
-        temperature: { unitCode: "wmoUnit:degC", value: null },
-      },
-    }
-    const base = fakeNwsFetch({ stations: new Response(JSON.stringify(two)) })
-    const fetchImpl: typeof fetch = (input, init) =>
-      String(input).includes("/KNUL/observations/latest")
-        ? Promise.resolve(new Response(JSON.stringify(noTemperature)))
-        : base(input, init)
+    const fetchImpl = silentStations(two, url =>
+      url.includes("/KNUL/observations/latest"),
+    )
     const result = await loadCurrentConditions(atlanta, fetchImpl)
     expect(result.station).toBe(stationsResponse.features[0].properties.name)
     expect(result.temperature).not.toBeNull()
@@ -135,17 +152,9 @@ describe("loadCurrentConditions", () => {
         ...stationsResponse.features,
       ],
     }
-    const noTemperature = {
-      properties: {
-        ...observationResponse.properties,
-        temperature: { unitCode: "wmoUnit:degC", value: null },
-      },
-    }
-    const base = fakeNwsFetch({ stations: new Response(JSON.stringify(five)) })
-    const fetchImpl: typeof fetch = (input, init) =>
-      ids.some(id => String(input).includes(`/${id}/observations/latest`))
-        ? Promise.resolve(new Response(JSON.stringify(noTemperature)))
-        : base(input, init)
+    const fetchImpl = silentStations(five, url =>
+      ids.some(id => url.includes(`/${id}/observations/latest`)),
+    )
     const result = await loadCurrentConditions(atlanta, fetchImpl)
     expect(result.station).toBe(stationsResponse.features[0].properties.name)
     expect(result.temperature).not.toBeNull()
@@ -158,17 +167,9 @@ describe("loadCurrentConditions", () => {
         { properties: { stationIdentifier: "KNIL", name: "None either" } },
       ],
     }
-    const noTemperature = {
-      properties: {
-        ...observationResponse.properties,
-        temperature: { unitCode: "wmoUnit:degC", value: null },
-      },
-    }
-    const base = fakeNwsFetch({ stations: new Response(JSON.stringify(two)) })
-    const fetchImpl: typeof fetch = (input, init) =>
-      String(input).includes("/observations/latest")
-        ? Promise.resolve(new Response(JSON.stringify(noTemperature)))
-        : base(input, init)
+    const fetchImpl = silentStations(two, url =>
+      url.includes("/observations/latest"),
+    )
     const result = await loadCurrentConditions(atlanta, fetchImpl)
     expect(result.station).toBe("No temperature")
     expect(result.temperature).toBeNull()

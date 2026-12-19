@@ -25,6 +25,25 @@ function browser() {
   return { geolocation, respond }
 }
 
+/**
+ * The hook, with no address and nothing saved, on a browser that keeps every
+ * request's callback so the test answers each one, in any order, with `give`.
+ */
+function renderKeepingEveryAnswer() {
+  const answers: PositionCallback[] = []
+  const geolocation = {
+    getCurrentPosition: vi.fn((ok: PositionCallback) => {
+      answers.push(ok)
+    }),
+  } as unknown as Geolocation
+  const give = (ok: PositionCallback, latitude: number, longitude: number) =>
+    ok({ coords: { latitude, longitude } } as GeolocationPosition)
+  const { result } = renderHook(() =>
+    useLocation("", localStorage, geolocation),
+  )
+  return { answers, give, result }
+}
+
 afterEach(() => {
   localStorage.clear()
 })
@@ -146,17 +165,7 @@ test("a place chosen while the browser decides stands over its late answer (#48)
 })
 
 test("the load-time answer arriving after Use my location does not override it", async () => {
-  const answers: PositionCallback[] = []
-  const geolocation = {
-    getCurrentPosition: vi.fn((ok: PositionCallback) => {
-      answers.push(ok)
-    }),
-  } as unknown as Geolocation
-  const give = (ok: PositionCallback, latitude: number, longitude: number) =>
-    ok({ coords: { latitude, longitude } } as GeolocationPosition)
-  const { result } = renderHook(() =>
-    useLocation("", localStorage, geolocation),
-  )
+  const { answers, give, result } = renderKeepingEveryAnswer()
   const [loadTime] = answers
   let asked: Promise<boolean> = Promise.resolve(false)
   act(() => {
@@ -176,17 +185,7 @@ test("the load-time answer arriving after Use my location does not override it",
 })
 
 test("a load-time answer while Use my location waits is replaced by the newer answer", async () => {
-  const answers: PositionCallback[] = []
-  const geolocation = {
-    getCurrentPosition: vi.fn((ok: PositionCallback) => {
-      answers.push(ok)
-    }),
-  } as unknown as Geolocation
-  const give = (ok: PositionCallback, latitude: number, longitude: number) =>
-    ok({ coords: { latitude, longitude } } as GeolocationPosition)
-  const { result } = renderHook(() =>
-    useLocation("", localStorage, geolocation),
-  )
+  const { answers, give, result } = renderKeepingEveryAnswer()
   let asked: Promise<boolean> = Promise.resolve(false)
   act(() => {
     asked = result.current.askBrowser()

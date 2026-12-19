@@ -1,18 +1,13 @@
 /* Outside the 4:3 screen, in the corner opposite the place picker, above
    the footer's credit. */
 .controls {
+  composes: panel from "./raised-panel.module.css";
   position: fixed;
   inset: auto auto calc(3 * var(--ws-inset-md)) var(--ws-inset-md);
   display: flex;
   gap: var(--ws-inline-sm);
   align-items: center;
   padding: var(--ws-inset-xs) var(--ws-inset-sm);
-  border: var(--ws-border-default) solid var(--ws-color-border-default);
-  border-radius: var(--ws-radius-md);
-  background: var(--ws-color-bg-surface-raised);
-  color: var(--ws-color-fg-default);
-  font-family: var(--ws-font-family-body);
-  font-size: var(--ws-font-size-sm);
 }
 
 .page {

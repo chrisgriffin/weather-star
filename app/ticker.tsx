@@ -6,6 +6,7 @@ import { usePrefersStill } from "./reduced-motion"
 import { SCREEN, useScreenSize } from "./screen-size"
 import type { Units } from "./settings"
 import styles from "./ticker.module.css"
+import hidden from "./visually-hidden.module.css"
 import * as display from "./weather/display"
 import type { CurrentConditions } from "./weather/nws"
 
@@ -224,7 +225,7 @@ function TypedLines({
   return (
     <span className={styles.line}>
       <span aria-hidden="true">{text.slice(0, shown)}</span>
-      <span className={styles.hidden}>{text}</span>
+      <span className={hidden.hidden}>{text}</span>
     </span>
   )
 }

@@ -274,11 +274,25 @@ async function pressureTrendOf(
 }
 
 /**
+ * How long a point still being fetched is shared. A request that has not
+ * answered by then may have hung (a dropped connection never settles), so
+ * the next ask sends a fresh one instead of waiting on it.
+ */
+const POINT_PENDING_MS = 10_000
+
+interface AskedPoint {
+  point: Promise<PointResponse>
+  askedAt: number
+  answered: boolean
+}
+
+/**
  * Points asked for, by the fetch that asked. A point never changes, and the
  * conditions, the forecast and the radar's cities all start from the same
- * one, so it is fetched once and shared; one that fails is asked again.
+ * one, so it is fetched once and shared; one that fails, or has not answered
+ * within `POINT_PENDING_MS`, is asked again.
  */
-const points = new WeakMap<Fetch, Map<string, Promise<PointResponse>>>()
+const points = new WeakMap<Fetch, Map<string, AskedPoint>>()
 
 /** The forecast point: its stations, its forecast, its place and time zone. */
 export function loadPoint(
@@ -287,14 +301,26 @@ export function loadPoint(
 ): Promise<PointResponse> {
   // The API redirects a point with more than four decimals, so send four.
   const url = `${API}/points/${latitude.toFixed(4)},${longitude.toFixed(4)}`
-  const asked =
-    points.get(fetchImpl) ?? new Map<string, Promise<PointResponse>>()
+  const asked = points.get(fetchImpl) ?? new Map<string, AskedPoint>()
   points.set(fetchImpl, asked)
   const known = asked.get(url)
-  if (known) return known
+  if (
+    known &&
+    (known.answered || Date.now() - known.askedAt < POINT_PENDING_MS)
+  )
+    return known.point
   const point = getJson<PointResponse>(url, fetchImpl)
-  asked.set(url, point)
-  point.catch(() => asked.delete(url))
+  const entry: AskedPoint = { point, askedAt: Date.now(), answered: false }
+  asked.set(url, entry)
+  // A late answer to a request already replaced never touches its successor.
+  point.then(
+    () => {
+      entry.answered = true
+    },
+    () => {
+      if (asked.get(url) === entry) asked.delete(url)
+    },
+  )
   return point
 }
 

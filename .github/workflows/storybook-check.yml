@@ -5,6 +5,8 @@ name: Storybook Check
 # `storybook / ci`, builds the tokens and the Storybook on every PR, and
 # Netlify (netlify.toml) publishes the same build on a push to main. It is the one
 # Storybook gate: `npm run verify`, in build-check.yml, does not build it.
+# Turning `jscpd` off here leaves the copied-code check to `build / ci`, so a pull request
+# runs it once.
 
 on:
   pull_request:
@@ -24,5 +26,6 @@ jobs:
     with:
       node_version: "22"
       run: npm run build:tokens && npm run build-storybook
+      jscpd: false
     secrets:
       NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

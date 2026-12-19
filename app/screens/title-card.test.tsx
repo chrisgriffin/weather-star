@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs"
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
 
 import { expectNoViolations } from "../../test-utils/axe"
+import { INTRO_MS } from "../intro"
 import { TitleCard } from "./title-card"
 
 afterEach(() => {
@@ -164,6 +165,12 @@ test("comes in as the broadcasts did: the warm arc, then the title, then the log
   )
   expect(delay(".warm")).toBeLessThan(delay(".title"))
   expect(delay(".title")).toBeLessThan(delay(".logo"))
+  // Settled with a second to spare before the card gives way.
+  const settled = Math.max(
+    delay(".warm") + token("duration-sweep"),
+    delay(".logo") + token("duration-reveal"),
+  )
+  expect(settled + 1000).toBeLessThanOrEqual(INTRO_MS)
 })
 
 test("under reduced motion, nothing animates (#102)", () => {

@@ -51,7 +51,7 @@ test.each(RECORDINGS.map(r => [r.place, r] as const))(
     vi.stubGlobal("fetch", fetchImpl)
     const { latitude, longitude } = recording.location
     window.history.replaceState({}, "", `/?lat=${latitude}&lon=${longitude}`)
-    render(<App dev />)
+    render(<App introMs={0} dev />)
     // Every response recorded has been asked for: the conditions, the
     // forecast, the radar's cities and the travel cities have all loaded.
     const recorded = Object.keys(recording.responses)

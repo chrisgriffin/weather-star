@@ -1,16 +1,16 @@
-# Spec: The title card holds for 4.5 seconds after the weather is ready
+# Spec: The title card shows for at least five seconds
 
 ## Overview
 
-The title card holds for at least 4.5 seconds, so on a slow phone connection the first weather screen waits until about 5.8 s although the data is in at about 2.4 s. The card should show only while the current conditions load. This replaces the hold set in #50 and lengthened in #102.
+The title card holds for at least 4.5 seconds after a load starts, and longer while the current conditions are still loading. The minimum should be five seconds. A new place still puts the card up while it loads.
 
 ## Requirements
 
-- FR1: The title card is up while the current conditions load, and gives way the moment they are in.
-- FR2: A new place puts the card up again while it loads.
+- FR1: The title card shows for at least five seconds, and for as long as the current conditions are loading.
+- FR2: A new place puts the card up again and restarts the five seconds.
 
 ## Success criteria
 
-- [ ] The first weather screen shows as soon as the current conditions are in, with no minimum time on the title card.
+- [ ] The first weather screen never shows before five seconds, and shows once the five seconds are up and the conditions are in.
 - [ ] A new place still puts the title card up while it loads.
-- [ ] **Runnable:** `npx vitest run app/app.test.tsx` passes, including a test that fails while the card holds past the load.
+- [ ] **Runnable:** `npx vitest run app/intro.test.ts` passes, including a test that fails with the old 4.5 s hold.

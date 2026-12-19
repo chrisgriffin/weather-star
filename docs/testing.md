@@ -39,7 +39,7 @@ Vitest runs in jsdom, with `fetch` stubbed, so no test touches the network.
 | `app/app.test.tsx`                                                      | The whole app, from the title card through each screen, the place picker, settings and errors |
 | `app/recorded.test.tsx`                                                 | The full cycle against real recorded responses from four cities                               |
 | `app/screens/*.test.tsx`                                                | Each screen's content and states                                                              |
-| `app/cycle.test.ts`                                                     | Screen timing and arrow keys                                                                  |
+| `app/cycle.test.ts`, `app/intro.test.ts`                                | Screen timing, arrow keys and the title card's hold                                           |
 | `app/ticker.test.tsx`, `app/ads.test.ts`                                | The bottom bar's typing and marquee, and the ads' fake 555-01xx numbers                       |
 | `app/settings-panel.test.tsx`, `app/settings.test.ts`                   | The Settings dialog, its choices and how they're saved                                        |
 | `app/music.test.tsx`, `app/fullscreen.test.tsx`                         | The music's play, pause and track order, and the Fullscreen button                            |

@@ -1,7 +1,5 @@
-# Tasks: Title card only while loading
+# Tasks: Five-second title card
 
-- [x] T001 `app/app.tsx`: the card shows only while the conditions load; `introMs` removed from it and every test.
-- [x] T002 Remove `app/intro.ts` and `app/intro.test.ts`.
-- [x] T003 `app/app.test.tsx`: a test that the weather shows with no hold.
-- [x] T004 `app/screens/title-card.test.tsx`: drop the `INTRO_MS` check.
-- [x] T005 `docs/architecture.md`, `docs/testing.md` and the title card's stylesheet comment.
+- [x] T001 `app/intro.ts`: `INTRO_MS` is 5000.
+- [x] T002 `app/intro.test.ts`: the default hold is five seconds.
+- [x] T003 `docs/architecture.md`: the `intro.ts` row.

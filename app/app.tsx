@@ -7,6 +7,7 @@ import { useCycle } from "./cycle"
 import { DevControls } from "./dev-controls"
 import { Footer } from "./footer"
 import { FullscreenButton } from "./fullscreen"
+import { INTRO_MS, useIntro } from "./intro"
 import { loadRadarCities } from "./radar/cities"
 import { CurrentConditionsPanel } from "./screens/current-conditions"
 import { ExtendedForecastPanel } from "./screens/extended-forecast"
@@ -175,12 +176,14 @@ function Rotation({
  * The local forecast, opening on the title card while the first conditions
  * load, then cycling as the broadcasts did: Current Conditions, Local
  * Forecast, Extended Forecast and Travel Forecast, for the place the viewer
- * chose, the browser's position, or the default. The card is up only while
- * the conditions load, so the weather shows the moment it is in (#172).
+ * chose, the browser's position, or the default. `introMs` is the least time
+ * the title card holds.
  */
 export function App({
+  introMs = INTRO_MS,
   dev = import.meta.env.DEV,
 }: {
+  introMs?: number
   /** Shows the dev controls; on under `npm run dev`, off in a build. */
   dev?: boolean
 }) {
@@ -205,7 +208,7 @@ export function App({
   )
   const travel = useLoad(DEFAULT_LOCATION, loadTravelCities, TRAVEL_REFRESH_MS)
   const radarCities = useLoad(place.location, loadRadarCities)
-  const intro = current.status === "loading"
+  const intro = useIntro(current.status === "loading", introMs)
   const columns = columnsFor(useWindowScreen().width)
 
   const conditions = current.status === "ready" ? current.data : null

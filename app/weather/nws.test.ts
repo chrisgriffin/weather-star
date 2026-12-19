@@ -6,7 +6,7 @@ import {
   observationResponse,
   stationsResponse,
 } from "./fixtures"
-import { loadCurrentConditions, NwsError } from "./nws"
+import { loadCurrentConditions, loadPoint, NwsError } from "./nws"
 
 const atlanta = { latitude: 33.749, longitude: -84.388 }
 
@@ -524,5 +524,29 @@ describe("loadCurrentConditions", () => {
     )
     expect(result.pressureTrend).toBeNull()
     expect(result.temperature).toBe(currentConditions.temperature)
+  })
+})
+
+describe("loadPoint", () => {
+  const point = () => new Response(JSON.stringify({ properties: {} }))
+
+  test("a point asked for twice is fetched once (#170)", async () => {
+    const fetchImpl = vi.fn(() => Promise.resolve(point()))
+    await Promise.all([
+      loadPoint(atlanta, fetchImpl),
+      loadPoint(atlanta, fetchImpl),
+    ])
+    await loadPoint(atlanta, fetchImpl)
+    expect(fetchImpl).toHaveBeenCalledTimes(1)
+  })
+
+  test("a point that failed is asked for again (#170)", async () => {
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValueOnce(new Response("", { status: 500 }))
+      .mockImplementation(() => Promise.resolve(point()))
+    await expect(loadPoint(atlanta, fetchImpl)).rejects.toThrow(NwsError)
+    await loadPoint(atlanta, fetchImpl)
+    expect(fetchImpl).toHaveBeenCalledTimes(2)
   })
 })

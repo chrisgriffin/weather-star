@@ -273,16 +273,29 @@ async function pressureTrendOf(
   }
 }
 
+/**
+ * Points asked for, by the fetch that asked. A point never changes, and the
+ * conditions, the forecast and the radar's cities all start from the same
+ * one, so it is fetched once and shared; one that fails is asked again.
+ */
+const points = new WeakMap<Fetch, Map<string, Promise<PointResponse>>>()
+
 /** The forecast point: its stations, its forecast, its place and time zone. */
 export function loadPoint(
   { latitude, longitude }: Location,
   fetchImpl: Fetch = fetch,
 ): Promise<PointResponse> {
   // The API redirects a point with more than four decimals, so send four.
-  return getJson<PointResponse>(
-    `${API}/points/${latitude.toFixed(4)},${longitude.toFixed(4)}`,
-    fetchImpl,
-  )
+  const url = `${API}/points/${latitude.toFixed(4)},${longitude.toFixed(4)}`
+  const asked =
+    points.get(fetchImpl) ?? new Map<string, Promise<PointResponse>>()
+  points.set(fetchImpl, asked)
+  const known = asked.get(url)
+  if (known) return known
+  const point = getJson<PointResponse>(url, fetchImpl)
+  asked.set(url, point)
+  point.catch(() => asked.delete(url))
+  return point
 }
 
 /** "Atlanta, GA", or null when the point names no nearby place. */

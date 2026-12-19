@@ -47,7 +47,16 @@ export const MUSIC_BUTTON_ATTRIBUTE = "data-music-button"
 
 const GESTURES = ["click", "keydown"] as const
 
-const createAudio = (): Player => new Audio()
+/**
+ * The real player. It fetches nothing until it plays: a browser that holds
+ * sound until a click would otherwise download the first track (about 2 MB)
+ * at load, competing with the weather for the connection.
+ */
+export function createAudio(): Player {
+  const audio = new Audio()
+  audio.preload = "none"
+  return audio
+}
 
 /**
  * The background music: on from the start, each track then the next, back to

@@ -117,11 +117,14 @@ test("step moves both ways, wraps, and restarts the wait (#78)", () => {
   expect(result.current.index).toBe(0)
 })
 
+/** The cycle, paused, on three pages whose keys a test can change. */
+const renderPaused = () =>
+  renderHook(({ keys }) => useCycle(keys, 1000, true), {
+    initialProps: { keys: ["current", "local", "radar"] },
+  })
+
 test("paused, the page on screen holds when pages are inserted ahead of it (#78)", () => {
-  const { result, rerender } = renderHook(
-    ({ keys }) => useCycle(keys, 1000, true),
-    { initialProps: { keys: ["current", "local", "radar"] } },
-  )
+  const { result, rerender } = renderPaused()
   act(() => result.current.step(2))
   expect(result.current.index).toBe(2)
   // The forecast loads: its pages replace the one status page, ahead of radar.
@@ -151,10 +154,7 @@ test("paused, the page on screen holds when a reload changes the pages ahead of 
 })
 
 test("paused, a page that is gone gives way to what sits at its place (#78)", () => {
-  const { result, rerender } = renderHook(
-    ({ keys }) => useCycle(keys, 1000, true),
-    { initialProps: { keys: ["current", "local", "radar"] } },
-  )
+  const { result, rerender } = renderPaused()
   act(() => result.current.step(1))
   rerender({ keys: ["current", "local-Today-0", "radar"] })
   expect(result.current.index).toBe(1)

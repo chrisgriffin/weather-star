@@ -1,13 +1,11 @@
 // @vitest-environment jsdom
 
 import { readFileSync } from "node:fs"
-import { dirname, join } from "node:path"
-import { fileURLToPath } from "node:url"
+import { join } from "node:path"
 
 import { expect, test } from "vitest"
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..")
-const read = (path: string) => readFileSync(join(root, path), "utf8")
+import { read, root } from "./repo-file"
 
 const SITE = "https://vaporweather9000.chrisgriffin.io/"
 const NAME = "VaporWeather 9000"

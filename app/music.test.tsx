@@ -81,6 +81,16 @@ function fake(allowed = true) {
 /** Lets a rejected play's catch run. */
 const settle = () => act(() => Promise.resolve())
 
+/** The music on two tracks that both fail to load, once each. */
+function everyTrackFailed() {
+  const { player, create } = fake()
+  player.broken = true
+  const { result } = renderHook(() => useMusic(TWO, create))
+  act(() => player.fail())
+  act(() => player.fail())
+  return { player, result }
+}
+
 test("ten tracks, each with a title and a file (#125)", () => {
   expect(TRACKS).toHaveLength(10)
   expect(TRACKS[0].title).toBe("Entering The Dream World")
@@ -175,11 +185,7 @@ test("a track that fails to load is skipped for the next (#125)", () => {
 })
 
 test("when every track fails it stops, and Play tries the list again (#125)", async () => {
-  const { player, create } = fake()
-  player.broken = true
-  const { result } = renderHook(() => useMusic(TWO, create))
-  act(() => player.fail())
-  act(() => player.fail())
+  const { player, result } = everyTrackFailed()
   expect(player.played).toEqual(["one.mp3", "two.mp3"])
   expect(player.src).toBe("two.mp3")
   expect(player.paused).toBe(false)
@@ -211,11 +217,7 @@ test("a track that played and then failed shows Play (#125)", () => {
 })
 
 test("Play after every track failed reloads and sounds once a track loads (#125)", async () => {
-  const { player, create } = fake()
-  player.broken = true
-  const { result } = renderHook(() => useMusic(TWO, create))
-  act(() => player.fail())
-  act(() => player.fail())
+  const { player, result } = everyTrackFailed()
 
   player.broken = false
   act(() => result.current.toggle())

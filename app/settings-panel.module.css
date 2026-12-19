@@ -12,6 +12,7 @@
 }
 
 .panel {
+  composes: panel from "./raised-panel.module.css";
   position: fixed;
   inset: auto var(--ws-inset-md) var(--ws-inset-md) auto;
   display: grid;
@@ -26,12 +27,6 @@
   );
   overflow-y: auto;
   padding: var(--ws-inset-md);
-  border: var(--ws-border-default) solid var(--ws-color-border-default);
-  border-radius: var(--ws-radius-md);
-  background: var(--ws-color-bg-surface-raised);
-  color: var(--ws-color-fg-default);
-  font-family: var(--ws-font-family-body);
-  font-size: var(--ws-font-size-sm);
 }
 
 .choice {

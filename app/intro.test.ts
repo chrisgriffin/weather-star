@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react"
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
 
-import { useIntro } from "./intro"
+import { INTRO_MS, useIntro } from "./intro"
 
 beforeEach(() => {
   vi.useFakeTimers()
@@ -9,6 +9,18 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers()
+})
+
+test("by default the card shows for at least five seconds (#172)", () => {
+  expect(INTRO_MS).toBe(5000)
+  const { result, rerender } = renderHook(({ loading }) => useIntro(loading), {
+    initialProps: { loading: true },
+  })
+  rerender({ loading: false })
+  act(() => vi.advanceTimersByTime(4999))
+  expect(result.current).toBe(true)
+  act(() => vi.advanceTimersByTime(1))
+  expect(result.current).toBe(false)
 })
 
 test("holds for the full time when the load finishes first (#50)", () => {

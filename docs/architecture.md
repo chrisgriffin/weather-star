@@ -30,7 +30,7 @@ tokens/json  ── npm run build:tokens ──  tokens/css/tokens.css
 | File                    | Does                                                                      |
 | ----------------------- | ------------------------------------------------------------------------- |
 | `app.tsx`               | Shows the title card while data loads, then cycles the screens            |
-| `intro.ts`              | Holds the title card at least 4.5 seconds, and again for a new place      |
+| `intro.ts`              | Holds the title card at least 5 seconds, and again for a new place        |
 | `cycle.ts`              | Moves to the next screen every 10 seconds or on an arrow key              |
 | `screen-guard.tsx`      | Shows "Weather unavailable" when a screen crashes                         |
 | `stage.tsx`             | Scales the 640×480 screen to the window and keeps a strip for the footer  |

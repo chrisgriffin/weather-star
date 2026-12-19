@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react"
 
 /**
- * About as long as the broadcasts held their title card: its graphics come in
- * over 2.8 seconds (`title-card.module.css`), then hold.
+ * The least time the title card shows: its graphics come in over 2.8 seconds
+ * (`title-card.module.css`), then hold, five seconds in all (#172).
  */
-export const INTRO_MS = 4500
+export const INTRO_MS = 5000
 
 /**
  * Whether the title card is up: while `loading`, and for at least `holdMs`

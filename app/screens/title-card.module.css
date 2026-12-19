@@ -54,7 +54,8 @@
  * The broadcasts' sequence, timed from their footage: the cool arc is there
  * from the cut; the warm arc sweeps up from the bottom-left corner at 0.9s;
  * the title fades and grows into place from 1.6s, and the logo from 1.9s, so
- * all of it is settled by 2.8s. `INTRO_MS` holds the card past that.
+ * all of it is settled by 2.8s. The card gives way as soon as the weather
+ * is in, so a quick load cuts the sequence short.
  */
 .warm {
   transform-box: fill-box;

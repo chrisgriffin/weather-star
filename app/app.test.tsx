@@ -42,7 +42,7 @@ const choosePortland = async (user: UserEvent) => {
 }
 
 test("opens on the title card, then Current Conditions for the default place from live data", async () => {
-  render(<App introMs={0} />)
+  render(<App />)
   expect(heading()).toBe("Local Forecast")
   expect(screen.getByRole("status")).toHaveTextContent("Getting the weather…")
   expect(await screen.findByText("54°")).toBeInTheDocument()
@@ -56,7 +56,7 @@ test("opens on the title card, then Current Conditions for the default place fro
 })
 
 test("the arrow keys walk the cycle: local forecast, extended, travel (#47)", async () => {
-  render(<App introMs={0} />)
+  render(<App />)
   await screen.findByText("54°")
   await screen.findAllByText(/Atlanta/)
   // Wait for the forecast and the travel cities, which load beside the conditions.
@@ -95,7 +95,7 @@ test("in development, the dev controls step and pause the cycle (#78)", async ()
   const { userEvent } = await import("@testing-library/user-event")
   const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
   vi.useFakeTimers({ shouldAdvanceTime: true })
-  render(<App introMs={0} dev />)
+  render(<App dev />)
   await screen.findByText("54°")
   const controls = screen.getByRole("complementary", { name: "Dev controls" })
   expect(within(controls).getByText(/^1\/\d+ current$/)).toBeInTheDocument()
@@ -125,7 +125,7 @@ test("paused on the radar, the screen holds while the forecast loads ahead of it
       return live(input, init)
     }),
   )
-  render(<App introMs={0} dev />)
+  render(<App dev />)
   await screen.findByText("54°")
   const controls = screen.getByRole("complementary", { name: "Dev controls" })
   await user.click(screen.getByRole("button", { name: "Pause" }))
@@ -141,7 +141,7 @@ test("paused on the radar, the screen holds while the forecast loads ahead of it
 })
 
 test("a production build shows no dev controls (#78)", async () => {
-  render(<App introMs={0} dev={false} />)
+  render(<App dev={false} />)
   await screen.findByText("54°")
   expect(
     screen.queryByRole("complementary", { name: "Dev controls" }),
@@ -154,7 +154,7 @@ test("a screen that throws leaves the title card saying the weather is unavailab
   vi.spyOn(screens, "ExtendedForecastPanel").mockImplementation(() => {
     throw new Error("boom")
   })
-  render(<App introMs={0} dev={false} />)
+  render(<App dev={false} />)
   await screen.findByText("54°")
   await vi.waitFor(() => {
     act(() => {
@@ -170,7 +170,7 @@ test("a screen that throws leaves the title card saying the weather is unavailab
 
 test("the footer credits Chris Griffin on every screen (#127)", () => {
   vi.stubGlobal("fetch", fakeNwsFetch())
-  render(<App introMs={0} />)
+  render(<App />)
   expect(screen.getByRole("link", { name: "Chris Griffin" })).toHaveAttribute(
     "href",
     "https://chrisgriffin.io",
@@ -181,20 +181,20 @@ test("the CRT effect is on until turned off in Settings, and stays off on the ne
   const { userEvent } = await import("@testing-library/user-event")
   const user = userEvent.setup()
   vi.stubGlobal("fetch", fakeNwsFetch())
-  const { unmount } = render(<App introMs={0} />)
+  const { unmount } = render(<App />)
   expect(screen.getByTestId("crt")).toBeInTheDocument()
   await user.click(screen.getByRole("button", { name: "Settings" }))
   await user.click(screen.getByRole("radio", { name: "Off" }))
   expect(screen.queryByTestId("crt")).toBeNull()
   unmount()
-  render(<App introMs={0} />)
+  render(<App />)
   expect(screen.queryByTestId("crt")).toBeNull()
 })
 
 test("the music starts with the page, its Play/Pause beside Settings (#125)", () => {
   const play = vi.spyOn(HTMLMediaElement.prototype, "play")
   vi.stubGlobal("fetch", fakeNwsFetch())
-  render(<App introMs={0} />)
+  render(<App />)
   const audio = play.mock.contexts.filter(
     element => element instanceof HTMLAudioElement,
   )
@@ -214,7 +214,7 @@ test("Fullscreen sits between Play/Pause and Settings (#150)", () => {
   })
   try {
     vi.stubGlobal("fetch", fakeNwsFetch())
-    render(<App introMs={0} />)
+    render(<App />)
     const corner = screen.getByRole("complementary", { name: "Settings" })
     const names = within(corner)
       .getAllByRole("button")
@@ -253,7 +253,7 @@ test("a place chosen in the picker loads there and is kept for the next visit (#
         : fakeNwsFetch()(input, init),
     ),
   )
-  render(<App introMs={0} />)
+  render(<App />)
   await choosePortland(user)
   await vi.waitFor(() => {
     expect(fetch).toHaveBeenCalledWith(
@@ -270,7 +270,7 @@ test("blocked site data still shows the screens (#48)", async () => {
   vi.spyOn(window, "localStorage", "get").mockImplementation(() => {
     throw new DOMException("The operation is insecure.", "SecurityError")
   })
-  render(<App introMs={0} />)
+  render(<App />)
   expect(await screen.findByText("54°")).toBeInTheDocument()
   expect(heading()).toBe("Current Conditions")
 })
@@ -280,26 +280,23 @@ test("a failed fetch says so on the panel", async () => {
     "fetch",
     vi.fn(fakeNwsFetch({ point: new Response("{}", { status: 500 }) })),
   )
-  render(<App introMs={0} />)
+  render(<App />)
   expect(await screen.findByRole("alert")).toHaveTextContent(
     "Conditions unavailable",
   )
 })
 
 test("has no accessibility violations once the conditions load", async () => {
-  const { container } = render(<App introMs={0} />)
+  const { container } = render(<App />)
   await screen.findByText("54°")
   await expectNoViolations(container)
 })
 
-test("the title card holds its time even when the data is quick (#50)", async () => {
-  render(<App introMs={300} />)
-  await vi.waitFor(() => expect(fetch).toHaveBeenCalled())
-  await new Promise(resolve => setTimeout(resolve, 100))
+test("the weather shows as soon as it is in, with no hold on the title card (#172)", async () => {
+  render(<App />)
   expect(heading()).toBe("Local Forecast")
-  expect(
-    await screen.findByText("54°", {}, { timeout: 2000 }),
-  ).toBeInTheDocument()
+  // findByText gives up after a second; the old hold was 4.5.
+  expect(await screen.findByText("54°")).toBeInTheDocument()
   expect(heading()).toBe("Current Conditions")
 })
 
@@ -328,7 +325,7 @@ test("a new place puts the title card up while it loads (#50)", async () => {
       return fakeNwsFetch()(input, init)
     }),
   )
-  render(<App introMs={0} />)
+  render(<App />)
   await screen.findByText("54°")
   await choosePortland(user)
   expect(heading()).toBe("Local Forecast")
@@ -340,7 +337,7 @@ test("a new place puts the title card up while it loads (#50)", async () => {
 test("Settings switches every screen to metric and the clock to 24 hours, and keeps both (#94)", async () => {
   const { userEvent } = await import("@testing-library/user-event")
   const user = userEvent.setup()
-  const { unmount } = render(<App introMs={0} />)
+  const { unmount } = render(<App />)
   expect(await screen.findByText("54°")).toBeInTheDocument()
   expect(document.querySelector("time")).toHaveTextContent(/[AP]M/)
 
@@ -359,7 +356,7 @@ test("Settings switches every screen to metric and the clock to 24 hours, and ke
   )
 
   unmount()
-  render(<App introMs={0} />)
+  render(<App />)
   expect(await screen.findByText("12°")).toBeInTheDocument()
   expect(document.querySelector("time")).not.toHaveTextContent(/[AP]M/)
 })
@@ -376,7 +373,7 @@ test("switching units keeps the page on screen and the forecast, even when the m
         : nws(input, init),
     ),
   )
-  render(<App introMs={0} />)
+  render(<App />)
   await screen.findByText("54°")
   // On the last Travel Forecast page, the end of the cycle.
   await vi.waitFor(() => {
@@ -405,7 +402,7 @@ test("switching units keeps the page on screen and the forecast, even when the m
 
 test("the logo sets VAPOR, WEATHER and 9000 in the era's cable-logo style, the same on every screen (#96, #98, #106, #108, #116)", async () => {
   const { readFileSync } = await import("node:fs")
-  render(<App introMs={60_000} />)
+  render(<App />)
   const logo = screen.getByText("Weather").parentElement!
   expect([...logo.children].map(part => part.textContent!.trim())).toEqual([
     "Vapor",

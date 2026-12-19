@@ -47,7 +47,7 @@ tokens/json  ── npm run build:tokens ──  tokens/css/tokens.css
 ### Controls
 
 - `settings-panel.tsx` is the gear in the corner. Its dialog holds units, the clock format, the CRT toggle, the location search and the music credit. `settings.ts` saves the choices in `localStorage`.
-- `music.ts` loops ten lo-fi tracks, and `music-button.tsx` plays and pauses them. Browsers hold sound until the page gets a click or a key, so the music starts on the first one.
+- `music.ts` loops ten lo-fi tracks, and `music-button.tsx` plays and pauses them. Browsers hold sound until the page gets a click or a key, so the music starts on the first one. It downloads nothing until it plays.
 - `fullscreen.tsx` is the Fullscreen button, left out in browsers that can't go fullscreen.
 - `footer.tsx` is the "Made by Chris Griffin" credit in the bottom-left corner.
 - `dev-controls.tsx` adds a bar to pause and step through screens, in `npm run dev` only.
@@ -57,18 +57,18 @@ tokens/json  ── npm run build:tokens ──  tokens/css/tokens.css
 
 All in `app/weather/`.
 
-| File              | Does                                                                             |
-| ----------------- | -------------------------------------------------------------------------------- |
-| `location.ts`     | Reads `?lat=&lon=`, saves the chosen place and searches cities and ZIPs          |
-| `use-location.ts` | Picks the place from the address, the saved place or the browser, else Atlanta   |
-| `nws.ts`          | Gets the latest observation from the nearest station that reports a temperature  |
-| `metar.ts`        | Fills in readings the service leaves out, from the station's raw METAR report    |
-| `forecast.ts`     | Gets the forecast, active alerts and the travel cities' forecasts                |
-| `use-load.ts`     | Loads data for the place, refreshes it and retries failures                      |
-| `units.ts`        | Converts the service's metric values to US units                                 |
-| `display.ts`      | Rounds each value once, in the viewer's units                                    |
-| `fixtures.ts`     | Canned responses for tests                                                       |
-| `recorded/`       | Real responses from four cities for tests, re-recorded with `npm run record:nws` |
+| File              | Does                                                                                                                            |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `location.ts`     | Reads `?lat=&lon=`, saves the chosen place and searches cities and ZIPs                                                         |
+| `use-location.ts` | Picks the place from the address, the saved place or the browser, else Atlanta                                                  |
+| `nws.ts`          | Gets the latest observation from the nearest station that reports a temperature. Each forecast point is fetched once and shared |
+| `metar.ts`        | Fills in readings the service leaves out, from the station's raw METAR report                                                   |
+| `forecast.ts`     | Gets the forecast, active alerts and the travel cities' forecasts                                                               |
+| `use-load.ts`     | Loads data for the place, refreshes it and retries failures                                                                     |
+| `units.ts`        | Converts the service's metric values to US units                                                                                |
+| `display.ts`      | Rounds each value once, in the viewer's units                                                                                   |
+| `fixtures.ts`     | Canned responses for tests                                                                                                      |
+| `recorded/`       | Real responses from four cities for tests, re-recorded with `npm run record:nws`                                                |
 
 ### Local Radar
 

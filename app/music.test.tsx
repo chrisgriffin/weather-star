@@ -9,7 +9,7 @@ import userEvent from "@testing-library/user-event"
 import { expect, test } from "vitest"
 
 import { expectNoViolations } from "../test-utils/axe"
-import { type Player, type Track, TRACKS, useMusic } from "./music"
+import { createAudio, type Player, type Track, TRACKS, useMusic } from "./music"
 import { MusicButton } from "./music-button"
 
 /** An audio element that plays nothing: it records what it was asked to play. */
@@ -95,6 +95,10 @@ test("ten tracks, each with a title and a file (#125)", () => {
   expect(TRACKS).toHaveLength(10)
   expect(TRACKS[0].title).toBe("Entering The Dream World")
   TRACKS.forEach(track => expect(track.src).toMatch(/\.mp3$/))
+})
+
+test("the real player downloads nothing until it plays (#170)", () => {
+  expect((createAudio() as HTMLAudioElement).preload).toBe("none")
 })
 
 test("the music is on from the start, on the first track (#125)", () => {

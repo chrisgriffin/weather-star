@@ -34,21 +34,21 @@ Vitest runs in jsdom, with `fetch` stubbed, so no test touches the network.
 
 ### The app
 
-| Tests                                                                   | Check                                                                                         |
-| ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `app/app.test.tsx`                                                      | The whole app, from the title card through each screen, the place picker, settings and errors |
-| `app/recorded.test.tsx`                                                 | The full cycle against real recorded responses from four cities                               |
-| `app/screens/*.test.tsx`                                                | Each screen's content and states                                                              |
-| `app/cycle.test.ts`, `app/intro.test.ts`                                | Screen timing, arrow keys and the title card's hold                                           |
-| `app/ticker.test.tsx`, `app/ads.test.ts`                                | The bottom bar's typing and marquee, and the ads' fake 555-01xx numbers                       |
-| `app/settings-panel.test.tsx`, `app/settings.test.ts`                   | The Settings dialog, its choices and how they're saved                                        |
-| `app/music.test.tsx`, `app/fullscreen.test.tsx`                         | The music's play, pause and track order, and the Fullscreen button                            |
-| `app/stage.test.tsx`, `app/crt-signal.test.tsx`, `app/hum-bar.test.tsx` | The stage's fit to the window and the CRT effect                                              |
-| `app/footer.test.tsx`, `app/clock.test.tsx`                             | The footer credit and the clock                                                               |
-| `app/dev-controls.test.tsx`                                             | The dev-only bar that pauses and steps the cycle                                              |
-| `app/screen-guard.test.tsx`                                             | A crashing screen shows an error instead of a blank page                                      |
-| `app/wrap.test.ts`                                                      | Line breaking for forecast text                                                               |
-| `app/analytics.test.ts`                                                 | Google Analytics only in production builds                                                    |
+| Tests                                                                   | Check                                                                                                        |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `app/app.test.tsx`                                                      | The whole app, from the title card through each screen, the place picker, settings and errors                |
+| `app/recorded.test.tsx`                                                 | The full cycle against real recorded responses from four cities                                              |
+| `app/screens/*.test.tsx`                                                | Each screen's content and states                                                                             |
+| `app/cycle.test.ts`, `app/intro.test.ts`                                | Screen timing, arrow keys and the title card's hold                                                          |
+| `app/ticker.test.tsx`, `app/ads.test.ts`                                | The bottom bar's typing and marquee, and the ads' fake 555-01xx numbers                                      |
+| `app/settings-panel.test.tsx`, `app/settings.test.ts`                   | The Settings dialog, its choices and how they're saved                                                       |
+| `app/music.test.tsx`, `app/fullscreen.test.tsx`                         | The music's play, pause and track order, that it downloads nothing until it plays, and the Fullscreen button |
+| `app/stage.test.tsx`, `app/crt-signal.test.tsx`, `app/hum-bar.test.tsx` | The stage's fit to the window and the CRT effect                                                             |
+| `app/footer.test.tsx`, `app/clock.test.tsx`                             | The footer credit and the clock                                                                              |
+| `app/dev-controls.test.tsx`                                             | The dev-only bar that pauses and steps the cycle                                                             |
+| `app/screen-guard.test.tsx`                                             | A crashing screen shows an error instead of a blank page                                                     |
+| `app/wrap.test.ts`                                                      | Line breaking for forecast text                                                                              |
+| `app/analytics.test.ts`                                                 | Google Analytics only in production builds                                                                   |
 
 ### Data and radar
 

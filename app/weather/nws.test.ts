@@ -6,7 +6,7 @@ import {
   observationResponse,
   stationsResponse,
 } from "./fixtures"
-import { loadCurrentConditions, NwsError } from "./nws"
+import { loadCurrentConditions, loadPoint, NwsError } from "./nws"
 
 const atlanta = { latitude: 33.749, longitude: -84.388 }
 
@@ -524,5 +524,76 @@ describe("loadCurrentConditions", () => {
     )
     expect(result.pressureTrend).toBeNull()
     expect(result.temperature).toBe(currentConditions.temperature)
+  })
+})
+
+describe("loadPoint", () => {
+  const point = () => new Response(JSON.stringify({ properties: {} }))
+
+  test("a point asked for twice is fetched once (#170)", async () => {
+    const fetchImpl = vi.fn(() => Promise.resolve(point()))
+    await Promise.all([
+      loadPoint(atlanta, fetchImpl),
+      loadPoint(atlanta, fetchImpl),
+    ])
+    await loadPoint(atlanta, fetchImpl)
+    expect(fetchImpl).toHaveBeenCalledTimes(1)
+  })
+
+  test("a point that failed is asked for again (#170)", async () => {
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValueOnce(new Response("", { status: 500 }))
+      .mockImplementation(() => Promise.resolve(point()))
+    await expect(loadPoint(atlanta, fetchImpl)).rejects.toThrow(NwsError)
+    await loadPoint(atlanta, fetchImpl)
+    expect(fetchImpl).toHaveBeenCalledTimes(2)
+  })
+
+  test("a point request that hangs is asked for again (#170)", async () => {
+    vi.useFakeTimers()
+    try {
+      const fetchImpl = vi
+        .fn()
+        .mockReturnValueOnce(new Promise<Response>(() => undefined))
+        .mockImplementation(() => Promise.resolve(point()))
+      const hung = loadPoint(atlanta, fetchImpl)
+      // Asked again while it may still answer: shared.
+      expect(loadPoint(atlanta, fetchImpl)).toBe(hung)
+      expect(fetchImpl).toHaveBeenCalledTimes(1)
+      // Still unanswered after the wait: a fresh request, which then sticks.
+      vi.advanceTimersByTime(10_000)
+      await loadPoint(atlanta, fetchImpl)
+      await loadPoint(atlanta, fetchImpl)
+      vi.advanceTimersByTime(60_000)
+      await loadPoint(atlanta, fetchImpl)
+      expect(fetchImpl).toHaveBeenCalledTimes(2)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  test("a hung request that fails late keeps its successor (#170)", async () => {
+    vi.useFakeTimers()
+    try {
+      let fail: (reason: Error) => void = () => undefined
+      const fetchImpl = vi
+        .fn()
+        .mockReturnValueOnce(
+          new Promise<Response>((_, reject) => {
+            fail = reject
+          }),
+        )
+        .mockImplementation(() => Promise.resolve(point()))
+      const hung = loadPoint(atlanta, fetchImpl)
+      vi.advanceTimersByTime(10_000)
+      await loadPoint(atlanta, fetchImpl)
+      fail(new Error("network"))
+      await expect(hung).rejects.toThrow("network")
+      await loadPoint(atlanta, fetchImpl)
+      expect(fetchImpl).toHaveBeenCalledTimes(2)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

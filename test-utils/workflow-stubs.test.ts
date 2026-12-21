@@ -122,7 +122,9 @@ describe("evaluator-gate.yml's events (#28)", () => {
   })
 
   test("a PR is gated when opened, reopened, readied, drafted, pushed or edited", () => {
-    const block = source.match(/^ {2}pull_request:\n {4}types:\s*\[([^\]]*)\]/m)
+    const block = source.match(
+      /^ {2}pull_request_target:\n {4}types:\s*\[([^\]]*)\]/m,
+    )
     expect(block).not.toBeNull()
     expect(
       block![1]

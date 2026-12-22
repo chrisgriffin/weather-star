@@ -98,15 +98,11 @@ export function savedPlace(storage: Storage | undefined): Location | null {
 
 /**
  * Keeps the place set, a picked place or the browser's position, for the
- * next visit; null forgets it.
+ * next visit.
  */
-export function savePlace(
-  storage: Storage | undefined,
-  place: Location | null,
-) {
+export function savePlace(storage: Storage | undefined, place: Location) {
   try {
-    if (place) storage?.setItem(SAVED_KEY, JSON.stringify(place))
-    else storage?.removeItem(SAVED_KEY)
+    storage?.setItem(SAVED_KEY, JSON.stringify(place))
   } catch {
     // A browser that refuses storage still shows the place this visit.
   }

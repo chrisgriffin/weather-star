@@ -72,11 +72,10 @@ describe("savedPlace and savePlace (#47)", () => {
     longitude: -122.68,
   }
 
-  test("a saved place comes back on the next visit, and null forgets it", () => {
+  test("a saved place comes back on the next visit", () => {
     savePlace(localStorage, portland)
     expect(savedPlace(localStorage)).toEqual(portland)
-    savePlace(localStorage, null)
-    expect(savedPlace(localStorage)).toBeNull()
+    localStorage.clear()
   })
 
   test("a position with no name, as the browser gives, comes back too (#121)", () => {

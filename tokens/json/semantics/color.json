@@ -303,16 +303,6 @@
           }
         }
       },
-      "panel-light": {
-        "$type": "color",
-        "$value": "{color.navy.500}",
-        "$extensions": {
-          "mode": {
-            "light": "{color.navy.500}",
-            "dark": "{color.navy.500}"
-          }
-        }
-      },
       "panel-glow": {
         "$type": "color",
         "$value": "{color.blue.500}",

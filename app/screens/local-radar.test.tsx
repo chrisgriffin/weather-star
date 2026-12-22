@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest"
 
 import { expectNoViolations } from "../../test-utils/axe"
 import type { RadarCity } from "../radar/cities"
-import { MAP, RADAR_FRAMES, tilesFor, ZOOM } from "../radar/map"
+import { MAP, RADAR_FRAMES, tilesFor } from "../radar/map"
 import { ScreenSizeContext } from "../screen-size"
 import { FRAME_MS, LocalRadarPanel, RadarLegend } from "./local-radar"
 
@@ -114,7 +114,7 @@ test("on a wider screen, the map runs its width and loads the tiles it covers (#
     "0 0 853 372",
   )
   expect(requested).toHaveLength(
-    RADAR_FRAMES.length * tilesFor(atlanta, ZOOM, wide).length,
+    RADAR_FRAMES.length * tilesFor(atlanta, wide).length,
   )
 })
 

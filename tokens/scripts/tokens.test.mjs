@@ -41,3 +41,7 @@ test("the manifest resolves every semantic token to a literal", async () => {
   )
   assert.ok(manifest.primitivePalette.length > 20)
 })
+
+test("the unused broadcast panel-light token is gone (#179)", () => {
+  assert.doesNotMatch(css, /--ws-color-broadcast-panel-light:/)
+})

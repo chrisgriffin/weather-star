@@ -4,7 +4,7 @@ import type { GeometryCollection, Topology } from "topojson-specification"
 
 import type { Location } from "../weather/location"
 import type { ScreenSize } from "../screen-size"
-import { MAP, projector, ZOOM } from "./map"
+import { MAP, projector } from "./map"
 
 export interface Basemap {
   /** The states and the neighboring countries filled: the land. */
@@ -114,7 +114,7 @@ export async function loadBasemap(
   ])
   const states = us as unknown as States
   const world = continent as unknown as NorthAmerica
-  const { project } = projector(center, ZOOM, map)
+  const { project } = projector(center, map)
   const near = (positions: Position[]) => nearMap(project, positions, map)
   const polygons = (geometries: Geometry[]) =>
     geometries

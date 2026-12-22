@@ -126,7 +126,7 @@ Stylelint fails any color, size or font in a stylesheet that isn't a `--ws-*` to
 ## Other folders
 
 - `docs/` holds these docs, and `docs/adr/` the decision records.
-- `specs/` holds the spec, plan and tasks behind each change.
+- `specs/` holds the spec, plan and tasks for work in flight. A finished folder is retired, and git history keeps it.
 - `test-utils/` holds shared test helpers and repo-wide checks.
 - `scripts/` holds the component scaffolder and the radar city builder.
 - `types/` holds TypeScript declarations for CSS Module imports.

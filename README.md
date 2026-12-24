@@ -4,6 +4,7 @@ A weather app styled after the local forecasts on 1990s cable TV. It shows live 
 
 - **Live:** [vaporweather9000.chrisgriffin.io](https://vaporweather9000.chrisgriffin.io/)
 - **Storybook:** [vaporweather9000.chrisgriffin.io/storybook](https://vaporweather9000.chrisgriffin.io/storybook/)
+- **Project page:** [chrisgriffin.io/projects/vaporweather-9000](https://chrisgriffin.io/projects/vaporweather-9000), with screenshots and a short write-up
 
 ## What it shows
 

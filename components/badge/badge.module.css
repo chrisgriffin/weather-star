@@ -17,11 +17,9 @@
 }
 
 .success {
-  background: var(--ws-color-bg-muted);
   color: var(--ws-color-success-default);
 }
 
 .danger {
-  background: var(--ws-color-bg-muted);
   color: var(--ws-color-danger-default);
 }

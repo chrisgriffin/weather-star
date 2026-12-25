@@ -76,6 +76,7 @@ jsdom draws nothing, so these read the stylesheets and the built tokens directly
 | `components/<name>/<name>.test.tsx`    | Each component renders as its contract says, with axe on every variant      |
 | `test-utils/a11y-coverage.test.ts`     | Every component has a test, and every component test runs axe               |
 | `test-utils/contract-coverage.test.ts` | A component with no contract fails `drift:verify`                           |
+| `test-utils/dock-check.test.ts`        | `design-delta dock`'s files are current, and its hook forgives no drift     |
 
 ### Repo checks
 

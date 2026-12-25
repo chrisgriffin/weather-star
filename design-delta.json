@@ -1,10 +1,6 @@
 {
   "$schema": "./node_modules/design-delta/schema/config.schema.json",
-  "_doc": "The design-delta engine's config, read from the project root. Contracts live beside their components; the design side is Figma with no files yet, so `verify` runs contract-to-code only until a snapshot is gathered.",
-  "design": {
-    "provider": "figma",
-    "files": []
-  },
+  "_doc": "The design-delta engine's config, read from the project root. Contracts live beside their components. There is no `design` block because there is no Figma file yet, so `verify` compares contract to code only. With the first file, add \"design\": { \"provider\": \"figma\", \"files\": [\"<file key>\"] } and commit its snapshot (`design-delta gather`, then `design-delta ingest`); from then on `verify` fails without one.",
   "paths": {
     "componentsDir": "components",
     "contractsDir": "components",

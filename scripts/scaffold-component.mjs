@@ -80,7 +80,8 @@ test("has no accessibility violations", async () => {
 
 import { ${pascal} } from "./${name}"
 
-// Placeholder until a Figma file exists: \`init --figma-file <key>\` writes it.
+// Placeholder URL: once there is a Figma file, put in its key and this
+// component's node id.
 figma.connect(${pascal}, "https://www.figma.com/design/FIGMA_FILE_KEY?node-id=0-1", {
   props: { children: figma.string("Label") },
   example: ({ children }) => <${pascal}>{children}</${pascal}>,

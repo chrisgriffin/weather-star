@@ -2,7 +2,8 @@ import figma from "@figma/code-connect"
 
 import { Badge } from "./badge"
 
-// Placeholder until a Figma file exists: `init --figma-file <key>` writes it.
+// Placeholder URL: once there is a Figma file, put in its key and this
+// component's node id.
 figma.connect(
   Badge,
   "https://www.figma.com/design/FIGMA_FILE_KEY?node-id=0-1",

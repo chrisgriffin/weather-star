@@ -12,7 +12,12 @@ import css from "@terrazzo/plugin-css"
 
 import { PREFIX, PRIMITIVE_IDS, semantics } from "./tokens/scripts/source.mjs"
 
-const SEMANTIC_COLORS = Object.keys(semantics.color).map(g => `color.${g}.**`)
+// The broadcast looks the same in both themes, so its colors have one value;
+// every other semantic color has one per theme. tokens.test.mjs holds both.
+const FIXED_COLORS = ["broadcast"]
+const THEMED_COLORS = Object.keys(semantics.color)
+  .filter(group => !FIXED_COLORS.includes(group))
+  .map(group => `color.${group}.**`)
 const variableName = token =>
   `--${PREFIX}-${PRIMITIVE_IDS.has(token.id) ? "primitive-" : ""}${token.id.replaceAll(".", "-")}`
 
@@ -26,7 +31,7 @@ export default {
       "core/colorspace": ["error", { colorSpace: "srgb" }],
       "core/required-modes": [
         "error",
-        { matches: [{ match: SEMANTIC_COLORS, modes: ["light", "dark"] }] },
+        { matches: [{ match: THEMED_COLORS, modes: ["light", "dark"] }] },
       ],
     },
   },
@@ -38,7 +43,7 @@ export default {
       modeSelectors: [
         {
           mode: "dark",
-          tokens: SEMANTIC_COLORS,
+          tokens: THEMED_COLORS,
           selectors: ['[data-theme="dark"]'],
         },
       ],

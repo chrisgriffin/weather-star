@@ -277,8 +277,11 @@ test("lays a hum bar in the glass: a streaked band, waiting above the picture fo
   // The script eases each stretch on an S-curve token.
   const motion = (tier: string) =>
     JSON.parse(readFileSync(`tokens/json/${tier}/motion.json`, "utf8"))
-  expect(motion("semantics").easing["roll-pace"].$value).toBe("{curve.sway}")
-  const [x1, y1, x2, y2] = motion("primitives").curve.sway.$value as number[]
+  expect(motion("semantics").easing["roll-pace"].$value).toBe(
+    "{easing.in-out-quad}",
+  )
+  const [x1, y1, x2, y2] = motion("primitives").easing["in-out-quad"]
+    .$value as number[]
   expect([y1, y2]).toEqual([0, 1])
   expect(x1! + x2!).toBeCloseTo(1)
   expect(x1).toBeGreaterThan(0.25)

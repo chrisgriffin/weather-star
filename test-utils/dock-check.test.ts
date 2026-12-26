@@ -75,7 +75,8 @@ const edit = (from: string, to: string) => {
   expect(styles).toContain(from)
   writeFileSync(path, styles.replace(from, to))
 }
-const badEdit = () => edit("--ws-color-fg-default", "--ws-color-danger-default")
+const badEdit = () =>
+  edit("--ws-color-fg-default", "--ws-color-fg-error-default")
 const cleanEdit = () => edit(".badge {", "/* A clean edit. */\n.badge {")
 
 /** Runs the command `.claude/settings.json` wires after an edit, as Claude Code does. */

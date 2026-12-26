@@ -33,8 +33,8 @@ test("the files design-delta dock generates match the installed version", () => 
 /**
  * Holds the edit hook to a fresh checkout, where no baseline exists yet: the
  * first bad edit is blocked and named, whichever folder the shell is in. It
- * runs the commands `.claude/settings.json` wires, so a dropped `PreToolUse`
- * entry fails here too: the hook would then list drift it cannot place.
+ * runs the commands `.claude/settings.json` wires, so an entry dropped there
+ * fails here too.
  */
 const BASELINE = ".design-delta/hook-baseline.json"
 const STYLES = "components/badge/badge.module.css"
@@ -103,6 +103,13 @@ test.each([
   },
   60_000,
 )
+
+// Without `--before-edit` the hook would refuse the very edit that fixes drift.
+test("the edit hook never blocks before an edit", () => {
+  firstEdit(COLOR, "--ws-color-danger-default", ".")
+  const before = runHook("PreToolUse", ".")
+  expect(before.status, before.stderr).toBe(0)
+}, 60_000)
 
 test("the edit hook passes a clean first edit", () => {
   const after = firstEdit(".badge {", "/* A clean edit. */\n.badge {", ".")

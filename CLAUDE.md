@@ -58,6 +58,6 @@ Code Connect: `<name>.figma.tsx` carries a placeholder file key until there is a
 
 ## Agent layer
 
-- `.claude/settings.json` wires `design-delta-verify.mjs` before every edit (`--before-edit`) and after it. The first run records what already fails the gate in `.design-delta/hook-baseline.json`, which git ignores; only new drift blocks an edit. A failing hook feeds its text back; fix the cause, never the hook or its baseline.
+- `.claude/settings.json` wires `design-delta-verify.mjs` before and after every edit. A failing hook feeds its text back; fix the cause, never the hook or `.design-delta/hook-baseline.json`, which git ignores.
 - `.claude/skills/design-delta*` are stubs for the installed engine's own skills; read those, then `design-delta.json`'s `_`-prefixed keys.
 - `npx design-delta mcp` serves contracts and tokens over MCP, read-only.

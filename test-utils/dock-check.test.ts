@@ -38,6 +38,7 @@ test("the files design-delta dock generates match the installed version", () => 
  */
 const BASELINE = ".design-delta/hook-baseline.json"
 const STYLES = "components/badge/badge.module.css"
+const COLOR = "--ws-color-fg-default"
 const DRIFT = "styles/token-mismatch  badge.root"
 
 type Settings = {
@@ -77,15 +78,14 @@ const runHook = (event: string, folder: string) => {
   })
 }
 
-/** The first edit in a fresh checkout: the badge's color becomes `token`. */
-const firstEdit = (token: string, folder: string) => {
+/** The first edit in a fresh checkout: `to` replaces `from` in the badge's styles. */
+const firstEdit = (from: string, to: string, folder: string) => {
   const before = runHook("PreToolUse", folder)
   expect(before.status, before.stderr).toBe(0)
   const path = join(project, STYLES)
-  writeFileSync(
-    path,
-    readFileSync(path, "utf8").replace("--ws-color-fg-default", token),
-  )
+  const styles = readFileSync(path, "utf8")
+  expect(styles).toContain(from)
+  writeFileSync(path, styles.replace(from, to))
   return runHook("PostToolUse", folder)
 }
 
@@ -95,7 +95,7 @@ test.each([
 ])(
   "the edit hook blocks and names a bad first edit from %s",
   (_, folder) => {
-    const after = firstEdit("--ws-color-danger-default", folder)
+    const after = firstEdit(COLOR, "--ws-color-danger-default", folder)
     expect(after.status, after.stderr).toBe(2)
     expect(after.stderr).toContain("drift introduced since the last check")
     expect(after.stderr).toContain(DRIFT)
@@ -105,7 +105,7 @@ test.each([
 )
 
 test("the edit hook passes a clean first edit", () => {
-  const after = firstEdit("--ws-color-fg-default", ".")
+  const after = firstEdit(".badge {", "/* A clean edit. */\n.badge {", ".")
   expect(after.status, after.stderr).toBe(0)
   expect(after.stderr).toBe("")
 }, 60_000)

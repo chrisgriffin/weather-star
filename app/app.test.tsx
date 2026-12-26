@@ -420,10 +420,10 @@ test("the logo sets VAPOR, WEATHER and 9000 in the era's cable-logo style, the s
     "font-family: var(--ws-font-family-logo)",
     "font-weight: var(--ws-font-weight-black)",
     "text-transform: uppercase",
-    "border: var(--ws-border-logo-ring) solid var(--ws-color-broadcast-logo-edge)",
+    "border: var(--ws-border-width-logo-ring) solid var(--ws-color-broadcast-logo-edge)",
     "border-radius: var(--ws-radius-logo)",
-    "outline: var(--ws-border-logo-rim) solid var(--ws-color-broadcast-logo)",
-    "box-shadow: 0.1em 0.1em 0 var(--ws-border-logo-rim)",
+    "outline: var(--ws-border-width-logo-rim) solid var(--ws-color-broadcast-logo)",
+    "box-shadow: 0.1em 0.1em 0 var(--ws-border-width-logo-rim)",
     // Dark at the top, lighter at the foot (#116).
     "background: linear-gradient( to bottom, var(--ws-color-broadcast-logo-top), var(--ws-color-broadcast-logo-bottom) )",
   ])
@@ -432,8 +432,8 @@ test("the logo sets VAPOR, WEATHER and 9000 in the era's cable-logo style, the s
   // The ring, rim and corner are em tokens, so they scale with the slot.
   const tokens = readFileSync("tokens/css/tokens.css", "utf8")
   for (const [name, value] of [
-    ["border-logo-ring", "0.15em"],
-    ["border-logo-rim", "0.08em"],
+    ["border-width-logo-ring", "0.15em"],
+    ["border-width-logo-rim", "0.08em"],
     ["radius-logo", "0.55em"],
   ])
     expect(tokens).toContain(`--ws-${name}: ${value};`)

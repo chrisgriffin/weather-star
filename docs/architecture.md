@@ -88,7 +88,7 @@ All in `app/radar/`.
 ### Tokens
 
 - `tokens/json/primitives/` holds raw values for color, spacing, type, radii and motion.
-- `tokens/json/semantics/` names those values by role, like `color.bg.canvas` or `inset.md`. Components use only these.
+- `tokens/json/semantics/` names those values by role, like `color.bg.default` or `inset.md`. Components use only these. A color has a light and a dark value, except the `color.broadcast.*` ones, which are the same in both.
 - `npm run build:tokens` builds them with [Terrazzo](https://terrazzo.app) into `tokens/css/tokens.css`, one `--ws-*` property per semantic token. Primitives are inlined and never ship ([ADR-001](adr/ADR-001-semantic-tokens-ship.md)).
 
 ### Components

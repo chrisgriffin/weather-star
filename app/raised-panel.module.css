@@ -1,9 +1,9 @@
 /* The raised surface the dev controls and the settings dialog share, through
    `composes`; each sets its own placement and padding. */
 .panel {
-  border: var(--ws-border-default) solid var(--ws-color-border-default);
+  border: var(--ws-border-width-thin) solid var(--ws-color-border-default);
   border-radius: var(--ws-radius-md);
-  background: var(--ws-color-bg-surface-raised);
+  background: var(--ws-color-surface-elevation-1-default);
   color: var(--ws-color-fg-default);
   font-family: var(--ws-font-family-body);
   font-size: var(--ws-font-size-sm);

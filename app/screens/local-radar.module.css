@@ -72,7 +72,7 @@
   font-family: var(--ws-font-family-map);
   font-size: var(--ws-font-size-3xl);
   font-weight: var(--ws-font-weight-bold);
-  line-height: var(--ws-line-height-tight);
+  line-height: var(--ws-line-height-flat);
   letter-spacing: -0.08em;
   white-space: nowrap;
 }
@@ -102,7 +102,7 @@
   font-family: var(--ws-font-family-heading);
   font-size: var(--ws-font-size-xl);
   font-weight: var(--ws-font-weight-bold);
-  line-height: var(--ws-line-height-snug);
+  line-height: var(--ws-line-height-heading);
   text-transform: none;
 }
 

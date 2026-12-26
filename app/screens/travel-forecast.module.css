@@ -20,7 +20,7 @@
   border-collapse: collapse;
   table-layout: fixed;
   font-size: var(--ws-font-size-5xl);
-  line-height: var(--ws-line-height-tight);
+  line-height: var(--ws-line-height-flat);
 }
 
 .sky {

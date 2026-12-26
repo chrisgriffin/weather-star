@@ -23,7 +23,7 @@
   /* However many choices it holds, its top stays in a short window: past
      the window less its insets, its own padding and its border, it scrolls. */
   max-height: calc(
-    100vh - 4 * var(--ws-inset-md) - 2 * var(--ws-border-default)
+    100vh - 4 * var(--ws-inset-md) - 2 * var(--ws-border-width-thin)
   );
   overflow-y: auto;
   padding: var(--ws-inset-md);
@@ -53,7 +53,7 @@
 
 .option input {
   margin: 0;
-  accent-color: var(--ws-color-border-focus);
+  accent-color: var(--ws-color-surface-primary-default);
 }
 
 /* Use my location, the field, then Search, on one row. The field's track
@@ -81,15 +81,15 @@
 .input {
   min-width: 0;
   padding: var(--ws-inset-xs) var(--ws-inset-sm);
-  border: var(--ws-border-default) solid var(--ws-color-border-strong);
+  border: var(--ws-border-width-thin) solid var(--ws-color-border-strong);
   border-radius: var(--ws-radius-sm);
-  background: var(--ws-color-bg-surface);
+  background: var(--ws-color-surface-subtle);
   color: var(--ws-color-fg-default);
   font: inherit;
 }
 
 .input:focus-visible {
-  outline: var(--ws-border-strong) solid var(--ws-color-border-focus);
+  outline: var(--ws-border-width-medium) solid var(--ws-color-focus-ring-color);
 }
 
 .places {

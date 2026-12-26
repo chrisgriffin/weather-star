@@ -57,10 +57,10 @@ test("the Extended Forecast's columns have the broadcasts' three-line edge, Lo i
   // A light line between a dark outer line and a dark navy inner one, the
   // same on every side: no offset drop shadow.
   expect(day).toMatch(
-    /border: var\(--ws-border-heavy\) solid var\(--ws-color-broadcast-day-edge\);/,
+    /border: var\(--ws-border-width-thick\) solid var\(--ws-color-broadcast-day-edge\);/,
   )
   expect(day).toMatch(
-    /box-shadow: inset 0 0 0 var\(--ws-border-strong\) var\(--ws-color-broadcast-day-edge-inner\), 0 0 0 var\(--ws-border-strong\) var\(--ws-color-broadcast-day-edge-outer\);/,
+    /box-shadow: inset 0 0 0 var\(--ws-border-width-medium\) var\(--ws-color-broadcast-day-edge-inner\), 0 0 0 var\(--ws-border-width-medium\) var\(--ws-color-broadcast-day-edge-outer\);/,
   )
   expect(rule(css, ".low dt")).toMatch(
     /color: var\(--ws-color-broadcast-day-low\);/,

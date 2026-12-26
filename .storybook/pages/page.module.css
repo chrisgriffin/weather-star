@@ -12,7 +12,7 @@
   font-family: var(--ws-font-family-heading);
   font-size: var(--ws-font-size-3xl);
   font-weight: var(--ws-font-weight-bold);
-  line-height: var(--ws-line-height-tight);
+  line-height: var(--ws-line-height-flat);
 }
 
 .heading {
@@ -20,7 +20,7 @@
   font-family: var(--ws-font-family-heading);
   font-size: var(--ws-font-size-xl);
   font-weight: var(--ws-font-weight-semibold);
-  line-height: var(--ws-line-height-snug);
+  line-height: var(--ws-line-height-heading);
 }
 
 .note {
@@ -35,7 +35,7 @@
   & th,
   & td {
     padding: var(--ws-inset-xs) var(--ws-inset-sm);
-    border-block-end: var(--ws-border-default) solid
+    border-block-end: var(--ws-border-width-thin) solid
       var(--ws-color-border-default);
     text-align: start;
     vertical-align: top;
@@ -48,7 +48,7 @@
 }
 
 .code {
-  font-family: var(--ws-font-family-code);
+  font-family: var(--ws-font-family-monospace);
   font-size: var(--ws-font-size-xs);
 }
 
@@ -56,7 +56,7 @@
   display: inline-block;
   inline-size: var(--ws-inline-lg);
   block-size: var(--ws-inline-lg);
-  border: var(--ws-border-default) solid var(--ws-color-border-default);
+  border: var(--ws-border-width-thin) solid var(--ws-color-border-default);
   border-radius: var(--ws-radius-sm);
   vertical-align: middle;
 }
@@ -70,11 +70,11 @@
 }
 
 .error {
-  color: var(--ws-color-danger-default);
+  color: var(--ws-color-fg-error-default);
 }
 
 .warn {
-  color: var(--ws-color-accent-default);
+  color: var(--ws-color-fg-primary-default);
 }
 
 .review {

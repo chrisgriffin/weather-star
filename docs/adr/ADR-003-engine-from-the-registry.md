@@ -13,7 +13,7 @@ Two fixes were on the table. One pinned the git reference to an immutable commit
 
 ## Decision
 
-`package.json` declares `"design-delta": "^0.32.0"`, and `package-lock.json` resolves it from `https://registry.npmjs.org/`. No entry for the engine is fetched from git. The range is a caret on a `0.x` version, so npm reads it as patch releases within the minor and nothing wider. Moving to a new minor is a deliberate one-line change to the range, made with `npm install -D design-delta@^<new>`, then `npx design-delta dock` to regenerate the files it writes, and a green `npm run verify` behind both.
+`package.json` declares `"design-delta": "^0.32.1"`, and `package-lock.json` resolves it from `https://registry.npmjs.org/`. No entry for the engine is fetched from git. The range is a caret on a `0.x` version, so npm reads it as patch releases within the minor and nothing wider. Moving to a new minor is a deliberate one-line change to the range, made with `npm install -D design-delta@^<new>`, then `npx design-delta dock` to regenerate the files it writes, and a green `npm run verify` behind both.
 
 ## Consequences
 

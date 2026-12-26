@@ -121,7 +121,7 @@ Stylelint fails any color, size or font in a stylesheet that isn't a `--ws-*` to
 
 - **design-delta** installs from npm on a caret range, so moving to a new minor version is a deliberate upgrade, with `npx design-delta dock` run after it ([ADR-003](adr/ADR-003-engine-from-the-registry.md)).
 - **Prettier, ESLint and TypeScript** settings come from the shared `@chrisgriffin/config`.
-- **Coding agents** read `CLAUDE.md` first, or the design-delta section `dock` writes in `AGENTS.md`. `.claude/settings.json` runs design-delta after every edit, and `npm run scaffold -- <name>` creates a component folder with a draft contract.
+- **Coding agents** read `CLAUDE.md` first, or the design-delta section `dock` writes in `AGENTS.md`. `.claude/settings.json` runs design-delta around every edit and blocks on the drift that edit adds, and `npm run scaffold -- <name>` creates a component folder with a draft contract.
 
 ## Other folders
 

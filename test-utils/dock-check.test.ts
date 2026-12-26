@@ -1,10 +1,20 @@
 // @vitest-environment node
 
 import { spawnSync } from "node:child_process"
-import { readFileSync } from "node:fs"
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs"
+import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { expect, test } from "vitest"
+import { afterEach, beforeEach, expect, test } from "vitest"
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url))
 const BIN = join(ROOT, "node_modules", ".bin", "design-delta")
@@ -20,9 +30,88 @@ test("the files design-delta dock generates match the installed version", () => 
   expect(dock.status, dock.stdout + dock.stderr).toBe(0)
 }, 60_000)
 
-// With no baseline the edit hook records whatever drift it finds on its first
-// run and lets it through, so in a fresh checkout the first bad edit would pass.
-test("the edit hook starts from an empty baseline", () => {
-  const baseline = join(ROOT, ".design-delta", "hook-baseline.json")
-  expect(JSON.parse(readFileSync(baseline, "utf8"))).toEqual([])
+/**
+ * Holds the edit hook to a fresh checkout, where no baseline exists yet: the
+ * first bad edit is blocked and named, whichever folder the shell is in. It
+ * runs the commands `.claude/settings.json` wires, so a dropped `PreToolUse`
+ * entry fails here too: the hook would then list drift it cannot place.
+ */
+const BASELINE = ".design-delta/hook-baseline.json"
+const STYLES = "components/badge/badge.module.css"
+const DRIFT = "styles/token-mismatch  badge.root"
+
+type Settings = {
+  hooks: Record<string, { matcher: string; hooks: { command: string }[] }[]>
+}
+const { hooks } = JSON.parse(
+  readFileSync(join(ROOT, ".claude", "settings.json"), "utf8"),
+) as Settings
+
+let project: string
+
+beforeEach(() => {
+  project = mkdtempSync(join(tmpdir(), "dock-check-"))
+  for (const path of ["design-delta.json", ".claude", "components", "tokens"]) {
+    cpSync(join(ROOT, path), join(project, path), { recursive: true })
+  }
+  mkdirSync(join(project, "app"))
+  symlinkSync(join(ROOT, "node_modules"), join(project, "node_modules"))
+})
+
+afterEach(() => {
+  rmSync(project, { recursive: true, force: true })
+})
+
+/** Runs the design-delta command wired for `event`, as Claude Code does. */
+const runHook = (event: string, folder: string) => {
+  const command = hooks[event]
+    ?.filter(entry => entry.matcher.split("|").includes("Edit"))
+    .flatMap(entry => entry.hooks)
+    .find(hook => hook.command.includes("design-delta-verify"))?.command
+  if (!command) throw new Error(`no design-delta hook is wired for ${event}`)
+  return spawnSync(command, {
+    cwd: join(project, folder),
+    encoding: "utf8",
+    env: { ...process.env, CLAUDE_PROJECT_DIR: project },
+    shell: true,
+  })
+}
+
+/** The first edit in a fresh checkout: the badge's color becomes `token`. */
+const firstEdit = (token: string, folder: string) => {
+  const before = runHook("PreToolUse", folder)
+  expect(before.status, before.stderr).toBe(0)
+  const path = join(project, STYLES)
+  writeFileSync(
+    path,
+    readFileSync(path, "utf8").replace("--ws-color-fg-default", token),
+  )
+  return runHook("PostToolUse", folder)
+}
+
+test.each([
+  ["the project root", "."],
+  ["a subfolder", "app"],
+])(
+  "the edit hook blocks and names a bad first edit from %s",
+  (_, folder) => {
+    const after = firstEdit("--ws-color-danger-default", folder)
+    expect(after.status, after.stderr).toBe(2)
+    expect(after.stderr).toContain("drift introduced since the last check")
+    expect(after.stderr).toContain(DRIFT)
+    expect(existsSync(join(project, "app", ".design-delta"))).toBe(false)
+  },
+  60_000,
+)
+
+test("the edit hook passes a clean first edit", () => {
+  const after = firstEdit("--ws-color-fg-default", ".")
+  expect(after.status, after.stderr).toBe(0)
+  expect(after.stderr).toBe("")
+}, 60_000)
+
+// The hook writes its baseline into the checkout, by way of a temporary file.
+test.each([BASELINE, `${BASELINE}.123.tmp`])("git ignores %s", path => {
+  const ignored = spawnSync("git", ["check-ignore", path], { cwd: ROOT })
+  expect(ignored.status).toBe(0)
 })

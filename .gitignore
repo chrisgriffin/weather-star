@@ -10,7 +10,6 @@ dist/
 # design-delta output; the snapshots a gather writes are committed, the rest is not.
 .design-delta/reports/
 .design-delta/state.json
-.design-delta/hook-baseline.json*
 
 # Netlify CLI link state; never committed.
 .netlify/

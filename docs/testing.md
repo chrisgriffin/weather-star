@@ -70,13 +70,13 @@ jsdom draws nothing, so these read the stylesheets and the built tokens directly
 
 ### The design system
 
-| Tests                                  | Check                                                                         |
-| -------------------------------------- | ----------------------------------------------------------------------------- |
-| `tokens/scripts/*.test.mjs`            | Only semantic `--ws-*` tokens ship, in both themes, with primitives inlined   |
-| `components/<name>/<name>.test.tsx`    | Each component renders as its contract says, with axe on every variant        |
-| `test-utils/a11y-coverage.test.ts`     | Every component has a test, and every component test runs axe                 |
-| `test-utils/contract-coverage.test.ts` | A component with no contract fails `drift:verify`                             |
-| `test-utils/dock-check.test.ts`        | `design-delta dock`'s files are current, and its hook blocks a bad first edit |
+| Tests                                  | Check                                                                       |
+| -------------------------------------- | --------------------------------------------------------------------------- |
+| `tokens/scripts/*.test.mjs`            | Only semantic `--ws-*` tokens ship, in both themes, with primitives inlined |
+| `components/<name>/<name>.test.tsx`    | Each component renders as its contract says, with axe on every variant      |
+| `test-utils/a11y-coverage.test.ts`     | Every component has a test, and every component test runs axe               |
+| `test-utils/contract-coverage.test.ts` | A component with no contract fails `drift:verify`                           |
+| `test-utils/dock-check.test.ts`        | `design-delta dock`'s files are current, and its hook forgives no drift     |
 
 ### Repo checks
 

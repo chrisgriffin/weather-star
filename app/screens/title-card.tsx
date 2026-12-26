@@ -4,6 +4,7 @@ import footageMp4 from "../assets/title-card-clouds.mp4"
 import footageWebm from "../assets/title-card-clouds.webm"
 import poster from "../assets/title-card-clouds.jpg"
 import { usePrefersStill } from "../reduced-motion"
+import hidden from "../visually-hidden.module.css"
 import styles from "./title-card.module.css"
 
 /**
@@ -97,7 +98,7 @@ export function TitleCard({
       <h1 id="title-card-heading" className={styles.title}>
         <span>Local</span> <span>Forecast</span>
       </h1>
-      <p className={showStatus ? styles.status : styles.hidden} role="status">
+      <p className={showStatus ? styles.status : hidden.hidden} role="status">
         {status}
       </p>
     </section>

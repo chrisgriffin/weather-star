@@ -20,7 +20,7 @@
   border-collapse: collapse;
   table-layout: fixed;
   font-size: var(--ws-font-size-5xl);
-  line-height: var(--ws-line-height-tight);
+  line-height: var(--ws-line-height-flat);
 }
 
 .sky {
@@ -69,14 +69,4 @@
   width: 60px;
   height: 60px;
   vertical-align: middle;
-}
-
-/* Named for a screen reader, not shown. */
-.hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }

@@ -61,7 +61,7 @@
   transform-origin: 0 100%;
   animation-name: sweep;
   animation-duration: var(--ws-duration-sweep);
-  animation-timing-function: var(--ws-easing-enter);
+  animation-timing-function: var(--ws-easing-entrance);
   animation-delay: var(--ws-delay-sweep);
   animation-fill-mode: both;
 }
@@ -97,7 +97,7 @@
   font-size: var(--ws-font-size-3xl);
   animation-name: reveal;
   animation-duration: var(--ws-duration-reveal);
-  animation-timing-function: var(--ws-easing-enter);
+  animation-timing-function: var(--ws-easing-entrance);
   animation-delay: var(--ws-delay-logo);
   animation-fill-mode: both;
 }
@@ -110,7 +110,7 @@
   font-family: var(--ws-font-family-display);
   font-size: var(--ws-font-size-7xl);
   font-weight: var(--ws-font-weight-regular);
-  line-height: var(--ws-line-height-tight);
+  line-height: var(--ws-line-height-flat);
 
   /* Raised lettering: three 1px steps of a gray edge, then a soft shadow
      under the whole of it. Each drop shadow falls from the one before. */
@@ -121,7 +121,7 @@
   transform-origin: 40% 50%;
   animation-name: reveal;
   animation-duration: var(--ws-duration-reveal);
-  animation-timing-function: var(--ws-easing-enter);
+  animation-timing-function: var(--ws-easing-entrance);
   animation-delay: var(--ws-delay-title);
   animation-fill-mode: both;
 }
@@ -144,17 +144,7 @@
   margin: 0;
   font-family: var(--ws-font-family-broadcast);
   font-size: var(--ws-font-size-3xl);
-  line-height: var(--ws-line-height-tight);
+  line-height: var(--ws-line-height-flat);
   text-shadow: 2px 2px 0 var(--ws-color-broadcast-shadow);
   text-transform: uppercase;
-}
-
-/* Named for a screen reader, not shown. */
-.hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }

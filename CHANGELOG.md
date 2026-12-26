@@ -3,6 +3,47 @@
 Entries start with the first release; `release-pr.yml` writes each one from
 the Conventional Commits since the previous tag.
 
+## [0.4.0](https://github.com/chrisgriffin/weather-star/compare/v0.3.1...v0.4.0) (2026-12-25)
+
+### Features
+
+* **app:** the title card shows for at least five seconds ([#172](https://github.com/chrisgriffin/weather-star/issues/172)) ([5853586](https://github.com/chrisgriffin/weather-star/commit/585358603e4f7fb84360246667f116e14582bb4f))
+
+### Bug Fixes
+
+* **app:** ask for a hung point again instead of waiting on it ([#170](https://github.com/chrisgriffin/weather-star/issues/170)) ([5c86220](https://github.com/chrisgriffin/weather-star/commit/5c8622006d03c0aebad7369d8dc8e9a6907d0160))
+* **badge:** drop the backgrounds that repeat the base ([9641576](https://github.com/chrisgriffin/weather-star/commit/96415768713aa86695a8c26c95a08d75f32c6c0e))
+
+### Performance Improvements
+
+* **app:** no music download until it plays, one fetch per forecast point ([#170](https://github.com/chrisgriffin/weather-star/issues/170)) ([eec030d](https://github.com/chrisgriffin/weather-star/commit/eec030de7b7b2fec7675a7c3c6435a61ed879c1c))
+* **app:** show the title card only while the weather loads ([#172](https://github.com/chrisgriffin/weather-star/issues/172)) ([7cf3810](https://github.com/chrisgriffin/weather-star/commit/7cf38104bcafbe15c3b2673cdcd6a29025d6164c))
+
+### Documentation
+
+* **claude:** trim CLAUDE.md under its 6000-byte budget ([d0a789e](https://github.com/chrisgriffin/weather-star/commit/d0a789e99fc8b4fd2a7733c733b207052d9a8cb3))
+* **components:** say how to set the Figma file key by hand ([8fc03b0](https://github.com/chrisgriffin/weather-star/commit/8fc03b02f1a2e46abf9336dc8be43c1485d9eeb2))
+* link the README to the project's page on chrisgriffin.io ([2f7ecfa](https://github.com/chrisgriffin/weather-star/commit/2f7ecfa94ee52217bac7cd695a526f73ab9dff31))
+* say specs/ holds work in flight, and cite the template's issue in ADR-003 ([9105a35](https://github.com/chrisgriffin/weather-star/commit/9105a351fe5bca08cb0aa2d7bd45096d6695f1d1))
+* **specs:** spec for moving the drift gate to design-delta 0.32.0 ([#188](https://github.com/chrisgriffin/weather-star/issues/188)) ([054eb3d](https://github.com/chrisgriffin/weather-star/commit/054eb3d167e7eb819bd1056c7715496cbcededd8))
+* **specs:** spec for moving the drift gate to design-delta 0.32.1 ([#192](https://github.com/chrisgriffin/weather-star/issues/192)) ([e3f31ce](https://github.com/chrisgriffin/weather-star/commit/e3f31ce94c0555a41b0759e2a04d65287c702734))
+* **specs:** spec for removing unused paths ([#179](https://github.com/chrisgriffin/weather-star/issues/179)) ([a1d6bfa](https://github.com/chrisgriffin/weather-star/commit/a1d6bfaf02a757582bf6f27470d7b2134048ed0f))
+* **specs:** spec for stale doc claims ([#180](https://github.com/chrisgriffin/weather-star/issues/180)) ([6183952](https://github.com/chrisgriffin/weather-star/commit/61839525cd3cf90e55db3e8963a3336f0f25518a))
+* **specs:** spec for the Code Connect placeholder comments ([#190](https://github.com/chrisgriffin/weather-star/issues/190)) ([9c473d5](https://github.com/chrisgriffin/weather-star/commit/9c473d522373cec656cfb7b6b49c6f78e6ca4000))
+* **specs:** spec for the README project page link ([#186](https://github.com/chrisgriffin/weather-star/issues/186)) ([1000db4](https://github.com/chrisgriffin/weather-star/commit/1000db4d0304ae0b23b6c4763a0a53ce959a8521))
+* **specs:** spec the shared token shape ([#194](https://github.com/chrisgriffin/weather-star/issues/194)) ([b896e11](https://github.com/chrisgriffin/weather-star/commit/b896e1196b7e202dc231bee0b54a2cdd7326d448))
+* **specs:** tick the finished tasks ([#188](https://github.com/chrisgriffin/weather-star/issues/188)) ([6a80b70](https://github.com/chrisgriffin/weather-star/commit/6a80b708710d9495c5824b98bcfd69838456f377))
+* tick the finished tasks ([#194](https://github.com/chrisgriffin/weather-star/issues/194)) ([5565b43](https://github.com/chrisgriffin/weather-star/commit/5565b436b8b27cc0239c3724f341064147030741))
+
+### Code Refactoring
+
+* **app:** drop the fixed radar zoom, savePlace's null path and panel-light ([#179](https://github.com/chrisgriffin/weather-star/issues/179)) ([b31042c](https://github.com/chrisgriffin/weather-star/commit/b31042c87e8443195912b5a9ebbd788d79868009))
+* remove every copied block of code jscpd finds ([4d73e7c](https://github.com/chrisgriffin/weather-star/commit/4d73e7cf616186762cd6e2439d1d0d1bc352ea8d))
+
+### Build System
+
+* **deps:** bump postcss-selector-parser from 7.1.7 to 7.2.1 ([5337bcb](https://github.com/chrisgriffin/weather-star/commit/5337bcbbe54abefa415791be656a23b89c00ca4b))
+
 ## [0.3.1](https://github.com/chrisgriffin/weather-star/compare/v0.3.0...v0.3.1) (2026-12-17)
 
 ### Bug Fixes

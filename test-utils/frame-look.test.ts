@@ -43,10 +43,10 @@ const flat = (selector: string) => rule(selector).replace(/\s+/g, " ")
 test("the bottom bar's top edge is a black line over a white one (#64)", () => {
   const ticker = flat(".ticker")
   expect(ticker).toMatch(
-    /border-block-start: var\(--ws-border-strong\) solid var\(--ws-color-broadcast-ticker-edge\);/,
+    /border-block-start: var\(--ws-border-width-medium\) solid var\(--ws-color-broadcast-ticker-edge\);/,
   )
   expect(ticker).toMatch(
-    /box-shadow: inset 0 var\(--ws-border-strong\) 0 var\(--ws-color-broadcast-ticker-highlight\);/,
+    /box-shadow: inset 0 var\(--ws-border-width-medium\) 0 var\(--ws-color-broadcast-ticker-highlight\);/,
   )
 })
 

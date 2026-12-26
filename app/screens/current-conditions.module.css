@@ -11,7 +11,7 @@
   height: 100%;
   padding-block: var(--ws-stack-lg) var(--ws-stack-md);
   font-size: var(--ws-font-size-3xl);
-  line-height: var(--ws-line-height-tight);
+  line-height: var(--ws-line-height-flat);
 }
 
 .conditions p {

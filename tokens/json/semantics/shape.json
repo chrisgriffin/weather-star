@@ -2,19 +2,19 @@
   "radius": {
     "sm": {
       "$type": "dimension",
-      "$value": "{radius.2}"
+      "$value": "{radius.4}"
     },
     "md": {
       "$type": "dimension",
-      "$value": "{radius.3}"
+      "$value": "{radius.8}"
     },
     "lg": {
       "$type": "dimension",
-      "$value": "{radius.4}"
+      "$value": "{radius.12}"
     },
-    "pill": {
+    "full": {
       "$type": "dimension",
-      "$value": "{radius.full}"
+      "$value": "{radius.9999}"
     },
     "logo": {
       "$type": "dimension",
@@ -23,20 +23,20 @@
     },
     "tube": {
       "$type": "dimension",
-      "$value": "{radius.5}",
+      "$value": "{radius.16}",
       "$description": "The rounded corner of the CRT's face, in the screen's own pixels."
     }
   },
-  "border": {
-    "default": {
+  "border-width": {
+    "thin": {
       "$type": "dimension",
       "$value": "{border-width.1}"
     },
-    "strong": {
+    "medium": {
       "$type": "dimension",
       "$value": "{border-width.2}"
     },
-    "heavy": {
+    "thick": {
       "$type": "dimension",
       "$value": "{border-width.3}"
     },

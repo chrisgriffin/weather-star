@@ -6,11 +6,36 @@ import {
   observationResponse,
   stationsResponse,
 } from "./fixtures"
-import { loadCurrentConditions, NwsError } from "./nws"
+import { loadCurrentConditions, loadPoint, NwsError } from "./nws"
 
 const atlanta = { latitude: 33.749, longitude: -84.388 }
 
 describe("loadCurrentConditions", () => {
+  /** An observation like the recorded one, but with no temperature. */
+  const noTemperature = {
+    properties: {
+      ...observationResponse.properties,
+      temperature: { unitCode: "wmoUnit:degC", value: null },
+    },
+  }
+
+  /**
+   * The recorded service, with `stations` as the nearest stations, where each
+   * observation whose URL `silent` matches has no temperature.
+   */
+  const silentStations = (
+    stations: unknown,
+    silent: (url: string) => boolean,
+  ): typeof fetch => {
+    const base = fakeNwsFetch({
+      stations: new Response(JSON.stringify(stations)),
+    })
+    return (input, init) =>
+      silent(String(input))
+        ? Promise.resolve(new Response(JSON.stringify(noTemperature)))
+        : base(input, init)
+  }
+
   test("follows point, stations and latest observation into US units", async () => {
     await expect(
       loadCurrentConditions(atlanta, fakeNwsFetch()),
@@ -109,17 +134,9 @@ describe("loadCurrentConditions", () => {
         ...stationsResponse.features,
       ],
     }
-    const noTemperature = {
-      properties: {
-        ...observationResponse.properties,
-        temperature: { unitCode: "wmoUnit:degC", value: null },
-      },
-    }
-    const base = fakeNwsFetch({ stations: new Response(JSON.stringify(two)) })
-    const fetchImpl: typeof fetch = (input, init) =>
-      String(input).includes("/KNUL/observations/latest")
-        ? Promise.resolve(new Response(JSON.stringify(noTemperature)))
-        : base(input, init)
+    const fetchImpl = silentStations(two, url =>
+      url.includes("/KNUL/observations/latest"),
+    )
     const result = await loadCurrentConditions(atlanta, fetchImpl)
     expect(result.station).toBe(stationsResponse.features[0].properties.name)
     expect(result.temperature).not.toBeNull()
@@ -135,17 +152,9 @@ describe("loadCurrentConditions", () => {
         ...stationsResponse.features,
       ],
     }
-    const noTemperature = {
-      properties: {
-        ...observationResponse.properties,
-        temperature: { unitCode: "wmoUnit:degC", value: null },
-      },
-    }
-    const base = fakeNwsFetch({ stations: new Response(JSON.stringify(five)) })
-    const fetchImpl: typeof fetch = (input, init) =>
-      ids.some(id => String(input).includes(`/${id}/observations/latest`))
-        ? Promise.resolve(new Response(JSON.stringify(noTemperature)))
-        : base(input, init)
+    const fetchImpl = silentStations(five, url =>
+      ids.some(id => url.includes(`/${id}/observations/latest`)),
+    )
     const result = await loadCurrentConditions(atlanta, fetchImpl)
     expect(result.station).toBe(stationsResponse.features[0].properties.name)
     expect(result.temperature).not.toBeNull()
@@ -158,17 +167,9 @@ describe("loadCurrentConditions", () => {
         { properties: { stationIdentifier: "KNIL", name: "None either" } },
       ],
     }
-    const noTemperature = {
-      properties: {
-        ...observationResponse.properties,
-        temperature: { unitCode: "wmoUnit:degC", value: null },
-      },
-    }
-    const base = fakeNwsFetch({ stations: new Response(JSON.stringify(two)) })
-    const fetchImpl: typeof fetch = (input, init) =>
-      String(input).includes("/observations/latest")
-        ? Promise.resolve(new Response(JSON.stringify(noTemperature)))
-        : base(input, init)
+    const fetchImpl = silentStations(two, url =>
+      url.includes("/observations/latest"),
+    )
     const result = await loadCurrentConditions(atlanta, fetchImpl)
     expect(result.station).toBe("No temperature")
     expect(result.temperature).toBeNull()
@@ -523,5 +524,76 @@ describe("loadCurrentConditions", () => {
     )
     expect(result.pressureTrend).toBeNull()
     expect(result.temperature).toBe(currentConditions.temperature)
+  })
+})
+
+describe("loadPoint", () => {
+  const point = () => new Response(JSON.stringify({ properties: {} }))
+
+  test("a point asked for twice is fetched once (#170)", async () => {
+    const fetchImpl = vi.fn(() => Promise.resolve(point()))
+    await Promise.all([
+      loadPoint(atlanta, fetchImpl),
+      loadPoint(atlanta, fetchImpl),
+    ])
+    await loadPoint(atlanta, fetchImpl)
+    expect(fetchImpl).toHaveBeenCalledTimes(1)
+  })
+
+  test("a point that failed is asked for again (#170)", async () => {
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValueOnce(new Response("", { status: 500 }))
+      .mockImplementation(() => Promise.resolve(point()))
+    await expect(loadPoint(atlanta, fetchImpl)).rejects.toThrow(NwsError)
+    await loadPoint(atlanta, fetchImpl)
+    expect(fetchImpl).toHaveBeenCalledTimes(2)
+  })
+
+  test("a point request that hangs is asked for again (#170)", async () => {
+    vi.useFakeTimers()
+    try {
+      const fetchImpl = vi
+        .fn()
+        .mockReturnValueOnce(new Promise<Response>(() => undefined))
+        .mockImplementation(() => Promise.resolve(point()))
+      const hung = loadPoint(atlanta, fetchImpl)
+      // Asked again while it may still answer: shared.
+      expect(loadPoint(atlanta, fetchImpl)).toBe(hung)
+      expect(fetchImpl).toHaveBeenCalledTimes(1)
+      // Still unanswered after the wait: a fresh request, which then sticks.
+      vi.advanceTimersByTime(10_000)
+      await loadPoint(atlanta, fetchImpl)
+      await loadPoint(atlanta, fetchImpl)
+      vi.advanceTimersByTime(60_000)
+      await loadPoint(atlanta, fetchImpl)
+      expect(fetchImpl).toHaveBeenCalledTimes(2)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  test("a hung request that fails late keeps its successor (#170)", async () => {
+    vi.useFakeTimers()
+    try {
+      let fail: (reason: Error) => void = () => undefined
+      const fetchImpl = vi
+        .fn()
+        .mockReturnValueOnce(
+          new Promise<Response>((_, reject) => {
+            fail = reject
+          }),
+        )
+        .mockImplementation(() => Promise.resolve(point()))
+      const hung = loadPoint(atlanta, fetchImpl)
+      vi.advanceTimersByTime(10_000)
+      await loadPoint(atlanta, fetchImpl)
+      fail(new Error("network"))
+      await expect(hung).rejects.toThrow("network")
+      await loadPoint(atlanta, fetchImpl)
+      expect(fetchImpl).toHaveBeenCalledTimes(2)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

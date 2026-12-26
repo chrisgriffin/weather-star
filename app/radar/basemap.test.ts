@@ -1,7 +1,7 @@
 import { expect, test } from "vitest"
 
 import { loadBasemap, pathFor, SEAM_BAND } from "./basemap"
-import { MAP, projector, ZOOM } from "./map"
+import { MAP, projector } from "./map"
 
 const shift = ({
   latitude,
@@ -132,7 +132,7 @@ test.each([
 ])(
   "near %s, the neighbor across the border is land, with a border line (#151)",
   async (_, center, abroad) => {
-    const { project } = projector(center, ZOOM, MAP)
+    const { project } = projector(center, MAP)
     const map = await loadBasemap(center)
     expect(filled(map.land, project(abroad))).toBe(true)
     expect(filled(map.land, project(center))).toBe(true)
@@ -141,7 +141,7 @@ test.each([
 
 test("the ocean stays water (#151)", async () => {
   const center = { latitude: 32.716, longitude: -117.161 }
-  const { project } = projector(center, ZOOM, MAP)
+  const { project } = projector(center, MAP)
   const map = await loadBasemap(center)
   expect(filled(map.land, project({ latitude: 32.6, longitude: -117.6 }))).toBe(
     false,
@@ -150,7 +150,7 @@ test("the ocean stays water (#151)", async () => {
 
 test("the Great Lakes stay water, on Canada's side too (#151)", async () => {
   const center = { latitude: 42.331, longitude: -83.046 }
-  const { project } = projector(center, ZOOM, MAP)
+  const { project } = projector(center, MAP)
   const map = await loadBasemap(center)
   // Lake Erie's Canadian half, south of Ontario's shore: land under it, a lake over it.
   const erie = project({ latitude: 42.2, longitude: -81.9 })

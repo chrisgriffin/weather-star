@@ -7,16 +7,16 @@ import { inlinePrimitives } from "./inline-primitives.mjs"
 
 const css = `:root {
   --ws-primitive-blue-500: rgb(0% 40% 100%);
-  --ws-primitive-space-4: 1rem;
-  --ws-color-fg-accent: var(--ws-primitive-blue-500);
-  --ws-space-md: var(--ws-primitive-space-4);
+  --ws-primitive-spacing-16: 1rem;
+  --ws-color-fg-link-default: var(--ws-primitive-blue-500);
+  --ws-inset-md: var(--ws-primitive-spacing-16);
 }
 `
 
 test("a primitive reference becomes the primitive's value", () => {
   const out = inlinePrimitives(css)
-  assert.match(out, /--ws-color-fg-accent: rgb\(0% 40% 100%\);/)
-  assert.match(out, /--ws-space-md: 1rem;/)
+  assert.match(out, /--ws-color-fg-link-default: rgb\(0% 40% 100%\);/)
+  assert.match(out, /--ws-inset-md: 1rem;/)
   assert.doesNotMatch(out, /var\(/)
 })
 

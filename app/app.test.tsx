@@ -1,4 +1,5 @@
 import { act, render, screen, within } from "@testing-library/react"
+import type { UserEvent } from "@testing-library/user-event"
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
 
 import { expectNoViolations } from "../test-utils/axe"
@@ -18,6 +19,28 @@ afterEach(() => {
 
 const heading = () => screen.getByRole("heading", { level: 1 }).textContent
 
+/** Presses the right arrow, which steps the cycle one page on. */
+const step = () =>
+  act(() => {
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" }))
+  })
+
+/** A promise that stays pending until `release` is called. */
+const hold = () => {
+  let release = () => {}
+  const held = new Promise<void>(resolve => (release = resolve))
+  return { held, release }
+}
+
+/** Searches the settings dialog for Portland and picks Portland, Oregon. */
+const choosePortland = async (user: UserEvent) => {
+  await user.click(screen.getByRole("button", { name: "Settings" }))
+  await user.type(screen.getByLabelText("Location"), "Portland{Enter}")
+  await user.click(
+    await screen.findByRole("button", { name: "Portland, Oregon" }),
+  )
+}
+
 test("opens on the title card, then Current Conditions for the default place from live data", async () => {
   render(<App introMs={0} />)
   expect(heading()).toBe("Local Forecast")
@@ -36,10 +59,6 @@ test("the arrow keys walk the cycle: local forecast, extended, travel (#47)", as
   render(<App introMs={0} />)
   await screen.findByText("54°")
   await screen.findAllByText(/Atlanta/)
-  const step = () =>
-    act(() => {
-      window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" }))
-    })
   // Wait for the forecast and the travel cities, which load beside the conditions.
   await vi.waitFor(() => {
     step()
@@ -98,8 +117,7 @@ test("paused on the radar, the screen holds while the forecast loads ahead of it
   const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
   vi.useFakeTimers({ shouldAdvanceTime: true })
   const live = fakeNwsFetch()
-  let release = () => {}
-  const held = new Promise<void>(resolve => (release = resolve))
+  const { held, release } = hold()
   vi.stubGlobal(
     "fetch",
     vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -236,11 +254,7 @@ test("a place chosen in the picker loads there and is kept for the next visit (#
     ),
   )
   render(<App introMs={0} />)
-  await user.click(screen.getByRole("button", { name: "Settings" }))
-  await user.type(screen.getByLabelText("Location"), "Portland{Enter}")
-  await user.click(
-    await screen.findByRole("button", { name: "Portland, Oregon" }),
-  )
+  await choosePortland(user)
   await vi.waitFor(() => {
     expect(fetch).toHaveBeenCalledWith(
       "https://api.weather.gov/points/45.5200,-122.6800",
@@ -292,8 +306,7 @@ test("the title card holds its time even when the data is quick (#50)", async ()
 test("a new place puts the title card up while it loads (#50)", async () => {
   const { userEvent } = await import("@testing-library/user-event")
   const user = userEvent.setup()
-  let release = () => {}
-  const held = new Promise<void>(resolve => (release = resolve))
+  const { held, release } = hold()
   vi.stubGlobal(
     "fetch",
     vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -317,11 +330,7 @@ test("a new place puts the title card up while it loads (#50)", async () => {
   )
   render(<App introMs={0} />)
   await screen.findByText("54°")
-  await user.click(screen.getByRole("button", { name: "Settings" }))
-  await user.type(screen.getByLabelText("Location"), "Portland{Enter}")
-  await user.click(
-    await screen.findByRole("button", { name: "Portland, Oregon" }),
-  )
+  await choosePortland(user)
   expect(heading()).toBe("Local Forecast")
   expect(screen.getByRole("status")).toHaveTextContent("Getting the weather…")
   release()
@@ -369,10 +378,6 @@ test("switching units keeps the page on screen and the forecast, even when the m
   )
   render(<App introMs={0} />)
   await screen.findByText("54°")
-  const step = () =>
-    act(() => {
-      window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" }))
-    })
   // On the last Travel Forecast page, the end of the cycle.
   await vi.waitFor(() => {
     step()
@@ -415,10 +420,10 @@ test("the logo sets VAPOR, WEATHER and 9000 in the era's cable-logo style, the s
     "font-family: var(--ws-font-family-logo)",
     "font-weight: var(--ws-font-weight-black)",
     "text-transform: uppercase",
-    "border: var(--ws-border-logo-ring) solid var(--ws-color-broadcast-logo-edge)",
+    "border: var(--ws-border-width-logo-ring) solid var(--ws-color-broadcast-logo-edge)",
     "border-radius: var(--ws-radius-logo)",
-    "outline: var(--ws-border-logo-rim) solid var(--ws-color-broadcast-logo)",
-    "box-shadow: 0.1em 0.1em 0 var(--ws-border-logo-rim)",
+    "outline: var(--ws-border-width-logo-rim) solid var(--ws-color-broadcast-logo)",
+    "box-shadow: 0.1em 0.1em 0 var(--ws-border-width-logo-rim)",
     // Dark at the top, lighter at the foot (#116).
     "background: linear-gradient( to bottom, var(--ws-color-broadcast-logo-top), var(--ws-color-broadcast-logo-bottom) )",
   ])
@@ -427,8 +432,8 @@ test("the logo sets VAPOR, WEATHER and 9000 in the era's cable-logo style, the s
   // The ring, rim and corner are em tokens, so they scale with the slot.
   const tokens = readFileSync("tokens/css/tokens.css", "utf8")
   for (const [name, value] of [
-    ["border-logo-ring", "0.15em"],
-    ["border-logo-rim", "0.08em"],
+    ["border-width-logo-ring", "0.15em"],
+    ["border-width-logo-rim", "0.08em"],
     ["radius-logo", "0.55em"],
   ])
     expect(tokens).toContain(`--ws-${name}: ${value};`)

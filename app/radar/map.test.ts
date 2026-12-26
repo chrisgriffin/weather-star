@@ -19,7 +19,6 @@ test("places a point on the Web Mercator grid the radar tiles use (#60)", () => 
   const [x, y] = toWorld(atlanta)
   expect(Math.floor(x / 256)).toBe(33)
   expect(Math.floor(y / 256)).toBe(51)
-  expect(toWorld({ latitude: 0, longitude: 0 }, 0)).toEqual([128, 128])
 })
 
 test("undoes its own projection (#60)", () => {
@@ -45,7 +44,7 @@ test.each([
   ["a wide screen's map (#112)", mapFor({ width: 1100, height: 480 })],
   ["a tall screen's map (#112)", mapFor({ width: 640, height: 900 })],
 ])("covers %s with tiles and no more", (_, map) => {
-  const tiles = tilesFor(atlanta, ZOOM, map)
+  const tiles = tilesFor(atlanta, map)
   for (const t of tiles) {
     expect(t.left).toBeLessThan(map.width)
     expect(t.top).toBeLessThan(map.height)

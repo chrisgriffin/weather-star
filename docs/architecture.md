@@ -30,7 +30,7 @@ tokens/json  ── npm run build:tokens ──  tokens/css/tokens.css
 | File                    | Does                                                                      |
 | ----------------------- | ------------------------------------------------------------------------- |
 | `app.tsx`               | Shows the title card while data loads, then cycles the screens            |
-| `intro.ts`              | Holds the title card at least 4.5 seconds, and again for a new place      |
+| `intro.ts`              | Holds the title card at least 5 seconds, and again for a new place        |
 | `cycle.ts`              | Moves to the next screen every 10 seconds or on an arrow key              |
 | `screen-guard.tsx`      | Shows "Weather unavailable" when a screen crashes                         |
 | `stage.tsx`             | Scales the 640×480 screen to the window and keeps a strip for the footer  |
@@ -47,7 +47,7 @@ tokens/json  ── npm run build:tokens ──  tokens/css/tokens.css
 ### Controls
 
 - `settings-panel.tsx` is the gear in the corner. Its dialog holds units, the clock format, the CRT toggle, the location search and the music credit. `settings.ts` saves the choices in `localStorage`.
-- `music.ts` loops ten lo-fi tracks, and `music-button.tsx` plays and pauses them. Browsers hold sound until the page gets a click or a key, so the music starts on the first one.
+- `music.ts` loops ten lo-fi tracks, and `music-button.tsx` plays and pauses them. Browsers hold sound until the page gets a click or a key, so the music starts on the first one. It downloads nothing until it plays.
 - `fullscreen.tsx` is the Fullscreen button, left out in browsers that can't go fullscreen.
 - `footer.tsx` is the "Made by Chris Griffin" credit in the bottom-left corner.
 - `dev-controls.tsx` adds a bar to pause and step through screens, in `npm run dev` only.
@@ -57,18 +57,18 @@ tokens/json  ── npm run build:tokens ──  tokens/css/tokens.css
 
 All in `app/weather/`.
 
-| File              | Does                                                                             |
-| ----------------- | -------------------------------------------------------------------------------- |
-| `location.ts`     | Reads `?lat=&lon=`, saves the chosen place and searches cities and ZIPs          |
-| `use-location.ts` | Picks the place from the address, the saved place or the browser, else Atlanta   |
-| `nws.ts`          | Gets the latest observation from the nearest station that reports a temperature  |
-| `metar.ts`        | Fills in readings the service leaves out, from the station's raw METAR report    |
-| `forecast.ts`     | Gets the forecast, active alerts and the travel cities' forecasts                |
-| `use-load.ts`     | Loads data for the place, refreshes it and retries failures                      |
-| `units.ts`        | Converts the service's metric values to US units                                 |
-| `display.ts`      | Rounds each value once, in the viewer's units                                    |
-| `fixtures.ts`     | Canned responses for tests                                                       |
-| `recorded/`       | Real responses from four cities for tests, re-recorded with `npm run record:nws` |
+| File              | Does                                                                                                                            |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `location.ts`     | Reads `?lat=&lon=`, saves the chosen place and searches cities and ZIPs                                                         |
+| `use-location.ts` | Picks the place from the address, the saved place or the browser, else Atlanta                                                  |
+| `nws.ts`          | Gets the latest observation from the nearest station that reports a temperature. Each forecast point is fetched once and shared |
+| `metar.ts`        | Fills in readings the service leaves out, from the station's raw METAR report                                                   |
+| `forecast.ts`     | Gets the forecast, active alerts and the travel cities' forecasts                                                               |
+| `use-load.ts`     | Loads data for the place, refreshes it and retries failures                                                                     |
+| `units.ts`        | Converts the service's metric values to US units                                                                                |
+| `display.ts`      | Rounds each value once, in the viewer's units                                                                                   |
+| `fixtures.ts`     | Canned responses for tests                                                                                                      |
+| `recorded/`       | Real responses from four cities for tests, re-recorded with `npm run record:nws`                                                |
 
 ### Local Radar
 
@@ -88,7 +88,7 @@ All in `app/radar/`.
 ### Tokens
 
 - `tokens/json/primitives/` holds raw values for color, spacing, type, radii and motion.
-- `tokens/json/semantics/` names those values by role, like `color.bg.canvas` or `inset.md`. Components use only these.
+- `tokens/json/semantics/` names those values by role, like `color.bg.default` or `inset.md`. Components use only these. A color has a light and a dark value, except the `color.broadcast.*` ones, which are the same in both.
 - `npm run build:tokens` builds them with [Terrazzo](https://terrazzo.app) into `tokens/css/tokens.css`, one `--ws-*` property per semantic token. Primitives are inlined and never ship ([ADR-001](adr/ADR-001-semantic-tokens-ship.md)).
 
 ### Components
@@ -119,14 +119,14 @@ Stylelint fails any color, size or font in a stylesheet that isn't a `--ws-*` to
 
 ## Tooling
 
-- **design-delta** installs from npm on a caret range, so moving to a new minor version is a deliberate upgrade ([ADR-003](adr/ADR-003-engine-from-the-registry.md)).
+- **design-delta** installs from npm on a caret range, so moving to a new minor version is a deliberate upgrade, with `npx design-delta dock` run after it ([ADR-003](adr/ADR-003-engine-from-the-registry.md)).
 - **Prettier, ESLint and TypeScript** settings come from the shared `@chrisgriffin/config`.
-- **Coding agents** read `CLAUDE.md` first. `.claude/settings.json` runs design-delta after every edit, and `npm run scaffold -- <name>` creates a component folder with a draft contract.
+- **Coding agents** read `CLAUDE.md` first, or the design-delta section `dock` writes in `AGENTS.md`. `.claude/settings.json` runs design-delta after every edit, and `npm run scaffold -- <name>` creates a component folder with a draft contract.
 
 ## Other folders
 
 - `docs/` holds these docs, and `docs/adr/` the decision records.
-- `specs/` holds the spec, plan and tasks behind each change.
+- `specs/` holds the spec, plan and tasks for work in flight. A finished folder is retired, and git history keeps it.
 - `test-utils/` holds shared test helpers and repo-wide checks.
 - `scripts/` holds the component scaffolder and the radar city builder.
 - `types/` holds TypeScript declarations for CSS Module imports.

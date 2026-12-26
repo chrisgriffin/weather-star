@@ -113,15 +113,20 @@ describe("extendedDays (#47)", () => {
     sky: null,
   })
 
+  /** Sunday through Tuesday's day, the run both week-long forecasts share. */
+  const sundayToTuesday = [
+    p("Sunday", true, 60, 13),
+    p("Sunday Night", false, 54, 13),
+    p("Monday", true, 48, 14),
+    p("Monday Night", false, 30, 14),
+    p("Tuesday", true, 45, 15),
+  ]
+
   test("the three days after today, each with the night after it", () => {
     const days = extendedDays([
       p("Today", true, 57, 12),
       p("Tonight", false, 41, 12),
-      p("Sunday", true, 60, 13),
-      p("Sunday Night", false, 54, 13),
-      p("Monday", true, 48, 14),
-      p("Monday Night", false, 30, 14),
-      p("Tuesday", true, 45, 15),
+      ...sundayToTuesday,
       p("Tuesday Night", false, 28, 15),
       p("Wednesday", true, 50, 16),
     ])
@@ -150,11 +155,7 @@ describe("extendedDays (#47)", () => {
       p("Overnight", false, 38, 12, 2),
       p("Saturday", true, 57, 12),
       p("Saturday Night", false, 41, 12),
-      p("Sunday", true, 60, 13),
-      p("Sunday Night", false, 54, 13),
-      p("Monday", true, 48, 14),
-      p("Monday Night", false, 30, 14),
-      p("Tuesday", true, 45, 15),
+      ...sundayToTuesday,
     ])
     expect(days.map(d => d.name)).toEqual(["SUN", "MON", "TUE"])
   })

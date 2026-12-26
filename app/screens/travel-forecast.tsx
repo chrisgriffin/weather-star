@@ -2,6 +2,7 @@ import { ConditionIcon } from "../../components/condition-icon"
 import type { Units } from "../settings"
 import * as display from "../weather/display"
 import type { TravelCity } from "../weather/forecast"
+import hidden from "../visually-hidden.module.css"
 import styles from "./travel-forecast.module.css"
 
 const temperature = (value: number | null, units: Units) =>
@@ -21,10 +22,10 @@ export function TravelForecastPanel({
         <thead>
           <tr>
             <th scope="col">
-              <span className={styles.hidden}>City</span>
+              <span className={hidden.hidden}>City</span>
             </th>
             <th scope="col" className={styles.sky}>
-              <span className={styles.hidden}>Sky</span>
+              <span className={hidden.hidden}>Sky</span>
             </th>
             <th scope="col" className={styles.low}>
               Low

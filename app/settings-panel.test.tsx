@@ -153,7 +153,7 @@ test("the dialog never grows past a short window's top: it scrolls instead (#118
   )
   const panel = css.match(/\n\.panel\s*{([^}]*)}/)![1].replace(/\s+/g, " ")
   expect(panel).toMatch(
-    /max-height: calc\( 100vh - 4 \* var\(--ws-inset-md\) - 2 \* var\(--ws-border-default\) \);/,
+    /max-height: calc\( 100vh - 4 \* var\(--ws-inset-md\) - 2 \* var\(--ws-border-width-thin\) \);/,
   )
   expect(panel).toContain("overflow-y: auto;")
 })

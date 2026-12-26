@@ -11,7 +11,6 @@ import {
   radarTileUrl,
   type Tile,
   tilesFor,
-  ZOOM,
 } from "../radar/map"
 import { type RadarColors, smoothRadar } from "../radar/smooth"
 import type { Units } from "../settings"
@@ -136,7 +135,7 @@ function RadarFrame({
   useEffect(() => {
     let cancelled = false
     const map = { width, height }
-    const tiles = tilesFor({ latitude, longitude }, ZOOM, map)
+    const tiles = tilesFor({ latitude, longitude }, map)
     Promise.all(
       tiles.map(tile =>
         loadTile(radarTileUrl(frame, tile)).then(
@@ -187,7 +186,7 @@ export function LocalRadarPanel({
   const size = mapFor(useScreenSize())
   const map = useBasemap(center, size)
   const frame = useLoopFrame()
-  const { project } = projector(center, ZOOM, size)
+  const { project } = projector(center, size)
   const seamMask = `seam-${useId().replace(/[^a-zA-Z0-9-]/g, "")}`
 
   return (
